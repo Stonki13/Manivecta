@@ -4,6 +4,75 @@ All notable changes to Velox are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is
 frozen for backward compatibility. Breaking changes require a major version bump.
 
+## [Unreleased]
+
+### Added — Vehicle physics realism (research-backed)
+
+- **Steering ratio** (16:1 default), **speed-dependent steering reduction**,
+  and **Ackermann geometry** (70% default) for realistic road-wheel behaviour.
+  Sources: Gillespie §6.1, Bosch §Steering Systems.
+- **Asymmetric suspension damping**: separate compression (bump) and rebound
+  damping coefficients. Compression is lighter (~60% of rebound), matching
+  real monotube dampers. Sources: Bosch Chassis Handbook, Milliken Ch. 6.
+- **Front/rear suspension frequency split** (2.1 Hz front, 2.3 Hz rear)
+  with 55/45 weight distribution. Source: Gillespie Table 5-1.
+- **Separate front/rear anti-roll bar stiffness** for understeer/oversteer
+  balance tuning. Source: Gillespie §6.6.
+- **Tire load sensitivity**: friction coefficient decreases sub-linearly
+  with increasing normal load (μ ∝ Fz^−0.12). Source: Gillespie §5.7.
+- **Improved tire slip curve**: ~35% post-peak grip loss with exponential
+  decay toward sliding friction, replacing the previous 15% linear drop.
+  Source: Pacejka Ch. 4.
+- **Friction ellipse** (separate longitudinal/lateral μ budgets) replacing
+  the circular friction limit. Source: Pacejka Ch. 5.
+- **Engine braking** torque (compression drag off-throttle).
+- **Aerodynamic drag and lift** (½ρC_dAv² model). Source: Hucho.
+- **Rolling resistance** (C_rr = 0.012). Source: Bosch.
+- **Front/rear brake bias** (65/35 default) with configurable per-axle
+  brake torque. Source: Gillespie §7.5.
+- **Handbrake** input wired to rear wheels.
+- **LSD preload torque** now functional in the differential model.
+- **Realistic engine torque curve**: rises to peak at configurable RPM,
+  tapers ~15% by redline.
+- **Drivetrain efficiency** factor (88% default).
+- `WheelState` gains `slipAngle` and `slipRatio` telemetry fields.
+- `VehicleConfig` gains: `steeringRatio`, `maxSteerAngle`,
+  `speedSteerReduction`, `speedSteerRefSpeed`, `ackermannFactor`,
+  `brakeBiasFront`, `brakeTorqueFront`, `brakeTorqueRear`,
+  `dragCoefficient`, `frontalArea`, `liftCoefficient`,
+  `rollingResistanceCoeff`, `tireLoadSensitivity`, `tireSlidingFriction`,
+  `peakSlipAngle`, `peakSlipRatio`, `enginePeakRPM`,
+  `engineBrakingTorque`, `drivetrainEfficiency`,
+  `suspensionFrequencyFrontHz`, `suspensionFrequencyRearHz`,
+  `compressionDampingRatio`, `reboundDampingRatio`,
+  `antiRollStiffnessFront`, `antiRollStiffnessRear`.
+- `WheelConfig` gains: `compressionDamping`, `isFront`.
+
+### Changed — Vehicle defaults (realistic MX-5 class)
+
+- `chassisMass`: 1500 → 900 kg.
+- `engineMaxTorque`: 500 → 150 N·m.
+- `engineMaxRPM`: 8000 → 7000.
+- `defaultTireFriction`: 1.4 → 1.1 (dry asphalt sports tire).
+- `suspensionFrequencyHz`: 1.35 → 2.1 Hz.
+- `WheelConfig.radius`: 0.35 → 0.29 m.
+- `WheelConfig.suspensionStiffness`: 45000 → 20000 N/m.
+- Removed `angularDamping = 0.25` hack on chassis; replaced with real
+  aerodynamic drag in `Step()`.
+
+### Added — Sandbox visual improvements
+
+- **Shadow mapping**: 2048×2048 depth-only shadow pass with 4-tap PCF
+  soft shadows, hardware compare sampler, and depth bias.
+- **Blinn-Phong specular highlights** on all lit surfaces.
+- **Hemisphere ambient lighting** (sky-blue above, warm ground bounce below).
+- **ACES filmic tone mapping** and **gamma correction** (linear → sRGB).
+- **Improved ground grid**: two-scale (1 m + 5 m) with exponential distance
+  fade and radial darkening.
+- **Contact point markers**: bright yellow 3D crosses at active contacts
+  when debug lines are enabled.
+- **Improved sky**: matched tone mapping pipeline for consistent color.
+
 ## [1.0.0] - 2026-07-22
 
 ### Added

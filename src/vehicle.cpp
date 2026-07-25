@@ -6,16 +6,34 @@
 namespace velox {
 namespace {
 
+constexpr float kPi = 3.14159265358979323846f;
 constexpr float kGravity = 9.81f;
+constexpr float kAirDensity = 1.225f; // kg/m³ at sea level
 
-// Simplified Pacejka-style curve: rises to a peak near `peakSlip`, then eases
-// to a slightly lower sliding value. Stable, tunable, and free of the real
-// Pacejka's parameter sensitivity (documented as game-tunable in the spec).
-float slipCurve(float slip, float peakSlip) {
+// Improved tire slip curve with realistic post-peak behaviour.
+// Rise: smooth parabola to peak. Post-peak: gradual decay toward the
+// sliding friction ratio (μ_slide/μ_peak ≈ 0.77 for dry asphalt).
+// The drop is ~35% from peak to full slide, matching real tire data
+// (Pacejka Ch. 4, Milliken Ch. 4).
+float slipCurve(float slip, float peakSlip, float slideRatio) {
     const float s = std::fabs(slip) / peakSlip;
-    const float shape = s < 1.0f ? s * (2.0f - s)             // rise to 1.0
-                                 : 1.0f - 0.15f * std::min(1.0f, (s - 1.0f) * 0.5f);
+    float shape;
+    if (s < 1.0f) {
+        shape = s * (2.0f - s); // concave rise to 1.0 at s=1
+    } else {
+        // Post-peak: decay from 1.0 toward slideRatio over s ∈ [1, ~4].
+        const float drop = 1.0f - slideRatio;
+        shape = slideRatio + drop * std::exp(-1.8f * (s - 1.0f));
+    }
     return slip < 0.0f ? -shape : shape;
+}
+
+// Tire load sensitivity: μ decreases sub-linearly with increasing load.
+// μ(Fz) = μ₀ × (Fz / Fz_ref)^(-exponent), exponent ≈ 0.10-0.15.
+// Reference load is one corner at rest (quarter of chassis weight).
+float loadAdjustedMu(float baseMu, float load, float refLoad, float exponent) {
+    if (load < 1.0f || refLoad < 1.0f) return baseMu;
+    return baseMu * std::pow(load / refLoad, -exponent);
 }
 
 } // namespace
@@ -26,7 +44,7 @@ Vehicle::Vehicle(World& world, const VehicleConfig& config, Vec3 position)
     Body& body = world_.body(chassis_);
     body.friction = 0.5f;
     body.restitution = 0.0f;
-    body.angularDamping = 0.25f; // a car body is aerodynamically damped
+    body.angularDamping = 0.02f; // minimal; real aero drag is applied in Step
     rpm_ = config_.engineIdleRPM;
 }
 
@@ -40,25 +58,41 @@ void Vehicle::AddDefaultWheels() {
     const float x = half.x * 0.9f;
     const float z = half.z * 0.72f;
     const float y = -half.y * 0.4f;
-    // Quarter-car tuning: spring rate and damping derived from the sprung
-    // corner mass and the configured ride frequency / damping ratio.
-    const float cornerMass = config_.chassisMass * 0.25f;
-    const float omega = 2.0f * 3.14159265f * config_.suspensionFrequencyHz;
-    const float stiffness = cornerMass * omega * omega;
-    const float damping =
-        2.0f * config_.suspensionDampingRatio * std::sqrt(stiffness * cornerMass);
+
+    // 55/45 front/rear weight distribution (front-mid-engine sports car).
+    const float frontFraction = 0.55f;
+    const float frontCornerMass = config_.chassisMass * frontFraction * 0.5f;
+    const float rearCornerMass = config_.chassisMass * (1.0f - frontFraction) * 0.5f;
+
     for (int i = 0; i < 4; ++i) {
         WheelConfig wheel;
         const bool front = i < 2;
+        const float cornerMass = front ? frontCornerMass : rearCornerMass;
+        const float freqHz = front ? config_.suspensionFrequencyFrontHz
+                                   : config_.suspensionFrequencyRearHz;
+
+        // Quarter-car spring rate: k = m × (2πf)².
+        const float omega = 2.0f * kPi * freqHz;
+        const float stiffness = cornerMass * omega * omega;
+
+        // Asymmetric damping: lighter in compression (bump), heavier in
+        // rebound. Real monotube dampers: C_comp/C_rebound ≈ 0.6-0.7.
+        const float reboundDamping =
+            2.0f * config_.reboundDampingRatio * std::sqrt(stiffness * cornerMass);
+        const float compressionDamping =
+            2.0f * config_.compressionDampingRatio * std::sqrt(stiffness * cornerMass);
+
         wheel.localPosition = {i % 2 == 0 ? -x : x, y, front ? z : -z};
         wheel.suspensionStiffness = stiffness;
-        wheel.suspensionDamping = damping;
-        wheel.suspensionRestLength = 0.42f;
-        wheel.suspensionCompression = 0.16f;
-        wheel.suspensionExtension = 0.28f;
+        wheel.suspensionDamping = reboundDamping;
+        wheel.compressionDamping = compressionDamping;
+        wheel.suspensionRestLength = 0.38f;
+        wheel.suspensionCompression = 0.10f;
+        wheel.suspensionExtension = 0.10f;
         wheel.lateralFriction = config_.defaultTireFriction;
         wheel.longitudinalFriction = config_.defaultTireFriction;
         wheel.steerable = front;
+        wheel.isFront = front;
         wheel.driven = config_.drivetrain == DrivetrainType::AWD ||
                        (config_.drivetrain == DrivetrainType::FWD) == front;
         AddWheel(wheel);
@@ -74,36 +108,113 @@ float Vehicle::forwardSpeed() const {
 void Vehicle::Step(float dt) {
     if (wheels_.empty() || dt <= 0.0f) return;
     Body& body = world_.body(chassis_);
-    if (throttle_ > 0.0f || brake_ > 0.0f || std::fabs(steering_) > 1e-3f)
+    if (throttle_ > 0.0f || brake_ > 0.0f || handbrake_ > 0.0f ||
+        std::fabs(steering_) > 1e-3f)
         world_.wake(chassis_);
 
     const Quat orientation = body.orientation;
     const Vec3 chassisForward = rotate(orientation, {0.0f, 0.0f, 1.0f});
+    const float speed = length(body.velocity);
+    const float forwardSpeed = dot(body.velocity, chassisForward);
 
-    // Drivetrain: engine torque through the current gear to driven wheels.
+    // --- Aerodynamic drag and lift ---
+    // F_drag = ½ρ C_d A v², opposing velocity.
+    // F_lift = ½ρ C_L A v², along world up (positive C_L = lift).
+    {
+        const float v2 = speed * speed;
+        const float dragMag = 0.5f * kAirDensity * config_.dragCoefficient *
+                              config_.frontalArea * v2;
+        if (speed > 0.1f)
+            world_.addForce(chassis_, -normalize(body.velocity) * dragMag);
+        const float liftMag = 0.5f * kAirDensity * config_.liftCoefficient *
+                              config_.frontalArea * v2;
+        world_.addForce(chassis_, {0.0f, -liftMag, 0.0f}); // negative = downforce
+    }
+
+    // --- Steering: ratio, speed reduction, Ackermann ---
+    // Road-wheel angle = steering-wheel input / steering ratio, reduced at speed.
+    const float speedFactor = 1.0f / (1.0f + config_.speedSteerReduction *
+        (forwardSpeed * forwardSpeed) /
+        (config_.speedSteerRefSpeed * config_.speedSteerRefSpeed));
+    const float baseSteer = std::clamp(
+        steering_ / config_.steeringRatio * speedFactor,
+        -config_.maxSteerAngle, config_.maxSteerAngle);
+
+    // Wheelbase and track for Ackermann geometry.
+    float wheelbase = 2.0f * config_.chassisHalfExtents.z * 0.72f;
+    float trackWidth = 2.0f * config_.chassisHalfExtents.x * 0.9f;
+
+    // --- Drivetrain ---
     int drivenCount = 0;
     for (const WheelConfig& wheel : wheels_)
         if (wheel.driven) ++drivenCount;
     const float gearRatio =
-        config_.gearRatios[static_cast<size_t>(std::clamp(gear_, 1, (int)config_.gearRatios.size()) - 1)];
+        config_.gearRatios[static_cast<size_t>(
+            std::clamp(gear_, 1, (int)config_.gearRatios.size()) - 1)];
     const float totalRatio = gearRatio * config_.finalDriveRatio;
-    // Torque tapers to zero at redline so the car cannot exceed it in-gear.
-    const float rpmNorm = std::clamp(rpm_ / config_.engineMaxRPM, 0.0f, 1.0f);
-    const float engineTorque = throttle_ * config_.engineMaxTorque *
-                               (1.0f - 0.75f * rpmNorm * rpmNorm);
+
+    // Realistic torque curve: rises from idle, peaks at enginePeakRPM,
+    // tapers ~15% by redline.
+    float engineTorque = 0.0f;
+    if (throttle_ > 0.0f) {
+        const float rpmClamped = std::clamp(rpm_, config_.engineIdleRPM, config_.engineMaxRPM);
+        float torqueFraction;
+        if (rpmClamped <= config_.enginePeakRPM) {
+            const float t = (rpmClamped - config_.engineIdleRPM) /
+                            std::max(1.0f, config_.enginePeakRPM - config_.engineIdleRPM);
+            torqueFraction = 0.7f + 0.3f * std::sin(t * kPi * 0.5f);
+        } else {
+            const float t = (rpmClamped - config_.enginePeakRPM) /
+                            std::max(1.0f, config_.engineMaxRPM - config_.enginePeakRPM);
+            torqueFraction = 1.0f - 0.15f * t;
+        }
+        engineTorque = throttle_ * config_.engineMaxTorque * torqueFraction;
+    }
+
+    // Engine braking: compression drag when off throttle.
+    if (throttle_ < 0.05f && rpm_ > config_.engineIdleRPM) {
+        engineTorque -= config_.engineBrakingTorque *
+                        std::clamp(rpm_ / config_.engineMaxRPM, 0.0f, 1.0f);
+    }
+
     const float wheelDriveTorque =
-        drivenCount > 0 ? engineTorque * totalRatio / static_cast<float>(drivenCount) : 0.0f;
+        drivenCount > 0
+            ? engineTorque * totalRatio * config_.drivetrainEfficiency /
+                  static_cast<float>(drivenCount)
+            : 0.0f;
 
     float drivenSpinSum = 0.0f;
     QueryFilter filter;
     filter.ignoredBody = chassis_;
 
+    // Reference load for tire load sensitivity (quarter car weight).
+    const float refLoad = config_.chassisMass * kGravity * 0.25f;
+    const float slideRatio = config_.tireSlidingFriction /
+                             std::max(0.01f, config_.defaultTireFriction);
+
     for (size_t index = 0; index < wheels_.size(); ++index) {
         const WheelConfig& wheel = wheels_[index];
         WheelState& state = states_[index];
 
-        // Steered wheel basis (yaw about the suspension axis).
-        const float steer = wheel.steerable ? steering_ : 0.0f;
+        // --- Per-wheel steering with Ackermann ---
+        float steer = 0.0f;
+        if (wheel.steerable) {
+            steer = baseSteer;
+            // Ackermann: inner wheel steers more. For a left turn (steer > 0),
+            // the left wheel (index 0) is inner.
+            if (config_.ackermannFactor > 0.0f && std::fabs(steer) > 0.001f &&
+                wheelbase > 0.1f && trackWidth > 0.1f) {
+                const bool isLeft = (index % 2 == 0);
+                const bool turningLeft = steer > 0.0f;
+                const bool isInner = (isLeft == turningLeft);
+                // Ackermann correction: δ_inner > δ_outer.
+                // cot(δ_outer) - cot(δ_inner) = track / wheelbase.
+                const float ackermannDelta = config_.ackermannFactor *
+                    std::atan(trackWidth / (2.0f * wheelbase)) * std::fabs(steer);
+                steer += isInner ? ackermannDelta : -ackermannDelta;
+            }
+            steer = std::clamp(steer, -config_.maxSteerAngle, config_.maxSteerAngle);
+        }
         const Quat steerRotation = fromAxisAngle({0.0f, 1.0f, 0.0f}, steer);
         const Vec3 wheelForward = rotate(orientation, rotate(steerRotation, {0.0f, 0.0f, 1.0f}));
 
@@ -115,9 +226,10 @@ void Vehicle::Step(float dt) {
         const RayHit hit = world_.rayCast(hub, down, maxRayLength, filter);
         state.grounded = hit.hit;
         if (!hit.hit) {
-            // Airborne: relax compression; wheel spins from drive torque only.
             state.compression = 0.0f;
             state.suspensionForce = 0.0f;
+            state.slipAngle = 0.0f;
+            state.slipRatio = 0.0f;
             const float inertia = 0.5f * 20.0f * wheel.radius * wheel.radius;
             if (wheel.driven)
                 state.spinVelocity += wheelDriveTorque / inertia * dt;
@@ -130,24 +242,28 @@ void Vehicle::Step(float dt) {
         state.contactNormal = hit.normal;
         state.contactBody = hit.body;
 
-        // Suspension: spring + damper along the travel axis, applied at the
-        // hub (upward on the chassis).
+        // --- Suspension: asymmetric spring + damper ---
         const float targetLength = wheel.suspensionRestLength + wheel.radius;
         float compression = targetLength - hit.t;
         compression = std::clamp(compression, -wheel.suspensionExtension,
                                  wheel.suspensionCompression);
         const Vec3 hubVelocity =
             body.velocity + cross(body.angularVelocity, hub - body.position);
-        // Hub moving along the travel axis (down) closes on the ground and
-        // increases compression, so the rate is +dot(v, down).
         const float compressionRate = dot(hubVelocity, down);
+
+        // Select damping coefficient based on direction:
+        // compressionRate > 0 → wheel moving up (bump) → lighter compression damping
+        // compressionRate < 0 → wheel moving down (rebound) → heavier rebound damping
+        const float dampingCoeff = compressionRate > 0.0f
+            ? wheel.compressionDamping
+            : wheel.suspensionDamping;
+
         float suspensionForce = wheel.suspensionStiffness * compression +
-                                wheel.suspensionDamping * compressionRate;
-        // Progressive bump stop over the last 25% of compression travel:
-        // real dampers stiffen sharply near the end instead of clanging into
-        // a hard limit (and it keeps soft ride rates from bottoming out).
+                                dampingCoeff * compressionRate;
+
+        // Progressive bump stop over the last 25% of compression travel.
         const float bumpStart = 0.75f * wheel.suspensionCompression;
-        if (compression > bumpStart) {
+        if (compression > bumpStart && wheel.suspensionCompression > bumpStart) {
             const float excess = compression - bumpStart;
             suspensionForce += 8.0f * wheel.suspensionStiffness * excess *
                                (1.0f + excess / (wheel.suspensionCompression - bumpStart));
@@ -157,7 +273,7 @@ void Vehicle::Step(float dt) {
         state.suspensionForce = suspensionForce;
         world_.addForceAtPoint(chassis_, down * -suspensionForce, hub);
 
-        // Tire frame on the ground plane.
+        // --- Tire forces ---
         Vec3 forward = wheelForward - hit.normal * dot(wheelForward, hit.normal);
         const float forwardLength = length(forward);
         if (forwardLength < 1e-4f) continue;
@@ -168,54 +284,81 @@ void Vehicle::Step(float dt) {
             body.velocity + cross(body.angularVelocity, hit.point - body.position);
         const float vForward = dot(contactVelocity, forward);
         const float vSide = dot(contactVelocity, side);
-
-        // Longitudinal: slip ratio between wheel surface speed and ground.
-        const float surfaceSpeed = state.spinVelocity * wheel.radius;
-        const float slipDenominator = std::max(std::fabs(vForward), 1.0f);
-        const float slipRatio = (surfaceSpeed - vForward) / slipDenominator;
         const float load = suspensionForce;
+
+        // Load-adjusted friction coefficients.
+        const float muLat = loadAdjustedMu(
+            wheel.lateralFriction, load, refLoad, config_.tireLoadSensitivity);
+        const float muLong = loadAdjustedMu(
+            wheel.longitudinalFriction, load, refLoad, config_.tireLoadSensitivity);
+
+        // Longitudinal slip.
+        const float surfaceSpeed = state.spinVelocity * wheel.radius;
+        const float slipDenominator = std::max(std::fabs(vForward), 0.5f);
+        const float slipRatio = (surfaceSpeed - vForward) / slipDenominator;
+        state.slipRatio = slipRatio;
         float longitudinalForce =
-            slipCurve(slipRatio, 0.12f) * wheel.longitudinalFriction * load;
+            slipCurve(slipRatio, config_.peakSlipRatio, slideRatio) * muLong * load;
 
-        // Lateral: slip angle approximation (side velocity over speed).
+        // Lateral slip.
         const float slipAngle = std::atan2(vSide, slipDenominator);
-        float lateralForce = -slipCurve(slipAngle, 0.20f) * wheel.lateralFriction * load;
+        state.slipAngle = slipAngle;
+        float lateralForce =
+            -slipCurve(slipAngle, config_.peakSlipAngle, slideRatio) * muLat * load;
 
-        // Friction circle: combined demand cannot exceed the load budget.
-        const float budget =
-            load * std::max(wheel.longitudinalFriction, wheel.lateralFriction);
-        const float demand = std::sqrt(longitudinalForce * longitudinalForce +
-                                       lateralForce * lateralForce);
-        if (demand > budget && demand > 1e-6f) {
-            const float scale = budget / demand;
-            longitudinalForce *= scale;
-            lateralForce *= scale;
+        // Rolling resistance: small force opposing forward motion.
+        const float rollingForce = -config_.rollingResistanceCoeff * load *
+                                   (vForward > 0.0f ? 1.0f : -1.0f);
+        longitudinalForce += rollingForce;
+
+        // Friction ellipse (combined slip).
+        const float budgetLong = muLong * load;
+        const float budgetLat = muLat * load;
+        if (budgetLong > 1e-3f && budgetLat > 1e-3f) {
+            const float nx = longitudinalForce / budgetLong;
+            const float ny = lateralForce / budgetLat;
+            const float ellipse = nx * nx + ny * ny;
+            if (ellipse > 1.0f) {
+                const float scale = 1.0f / std::sqrt(ellipse);
+                longitudinalForce *= scale;
+                lateralForce *= scale;
+            }
         }
-        // Longitudinal force acts at the contact patch (weight transfer under
-        // throttle/braking); lateral force acts at the suspension roll center
-        // so a tall chassis leans like a road car instead of tripping over
-        // its own grip.
+
         world_.addForceAtPoint(chassis_, forward * longitudinalForce, hit.point);
         const Vec3 rollCenter =
             hit.point + (body.position - hit.point) * config_.lateralRollCenterFactor;
         world_.addForceAtPoint(chassis_, side * lateralForce, rollCenter);
 
-        // Wheel spin integration: drive torque, brake torque, and the ground
-        // reaction from the tire force.
+        // --- Wheel spin integration ---
         const float wheelMass = 20.0f;
         const float inertia = 0.5f * wheelMass * wheel.radius * wheel.radius;
         float spinTorque = -longitudinalForce * wheel.radius;
         if (wheel.driven) spinTorque += wheelDriveTorque;
-        const float brakeTorqueMax = 3000.0f * brake_;
+
+        // Brake torque with front/rear bias.
+        float brakeTorqueMax = 0.0f;
+        if (brake_ > 0.0f) {
+            brakeTorqueMax = (wheel.isFront ? config_.brakeTorqueFront
+                                            : config_.brakeTorqueRear) * brake_;
+        }
+        // Handbrake applies to rear wheels (or wheels flagged handbrake).
+        if (handbrake_ > 0.0f && (wheel.handbrake || !wheel.isFront)) {
+            brakeTorqueMax = std::max(brakeTorqueMax,
+                                      config_.brakeTorqueRear * handbrake_);
+        }
+
         state.spinVelocity += spinTorque / inertia * dt;
         if (brakeTorqueMax > 0.0f) {
             const float brakeDelta = brakeTorqueMax / inertia * dt;
-            if (std::fabs(state.spinVelocity) <= brakeDelta) state.spinVelocity = 0.0f;
-            else state.spinVelocity -= brakeDelta * (state.spinVelocity > 0.0f ? 1.0f : -1.0f);
+            if (std::fabs(state.spinVelocity) <= brakeDelta)
+                state.spinVelocity = 0.0f;
+            else
+                state.spinVelocity -= brakeDelta *
+                    (state.spinVelocity > 0.0f ? 1.0f : -1.0f);
         }
-        // Grounded free-rolling relaxation toward ground speed — but NOT
-        // while braking: it would erase the very slip the brake torque
-        // creates and cap deceleration far below the tire's grip.
+
+        // Free-rolling relaxation (disabled during braking/handbrake).
         if (brakeTorqueMax <= 0.0f) {
             const float targetSpin = vForward / wheel.radius;
             state.spinVelocity += (targetSpin - state.spinVelocity) *
@@ -225,56 +368,56 @@ void Vehicle::Step(float dt) {
         if (wheel.driven) drivenSpinSum += std::fabs(state.spinVelocity);
     }
 
-    // Differential: redistribute spin among driven wheels.
+    // --- Differential ---
     if (drivenCount >= 2 && config_.differential.type != DifferentialType::Open) {
-        // Collect driven wheel indices and their spin velocities.
         std::vector<size_t> drivenIdx;
         float spinSum = 0.0f;
         for (size_t i = 0; i < wheels_.size(); ++i)
             if (wheels_[i].driven) { drivenIdx.push_back(i); spinSum += states_[i].spinVelocity; }
-        float avgSpin = spinSum / static_cast<float>(drivenCount);
+        const float avgSpin = spinSum / static_cast<float>(drivenCount);
 
         if (config_.differential.type == DifferentialType::Locked) {
             for (size_t idx : drivenIdx)
                 states_[idx].spinVelocity = avgSpin;
         } else { // LimitedSlip
-            // Blend each driven wheel's spin toward the average. The bias
-            // ratio controls how aggressively the diff locks up: higher
-            // values transfer more torque to the grippier wheel.
-            float blend = std::min(1.0f, config_.differential.biasRatio * dt);
+            // Torque-bias model: locking torque proportional to input torque
+            // plus preload, blended into spin velocities.
+            const float inputTorque = std::fabs(wheelDriveTorque) * drivenCount;
+            const float lockTorque = config_.differential.preloadTorque +
+                inputTorque * (config_.differential.biasRatio - 1.0f) /
+                config_.differential.biasRatio;
+            const float blend = std::min(1.0f, lockTorque * dt * 0.01f);
             for (size_t idx : drivenIdx)
                 states_[idx].spinVelocity +=
                     (avgSpin - states_[idx].spinVelocity) * blend;
         }
     }
 
-    // Anti-roll bars: per axle pair (wheels are added in left/right pairs),
-    // transfer force from the compressed side to the extended side.
+    // --- Anti-roll bars ---
     if (config_.enableAntiRoll) {
         for (size_t pair = 0; pair + 1 < wheels_.size(); pair += 2) {
             const WheelState& left = states_[pair];
             const WheelState& right = states_[pair + 1];
             if (!left.grounded || !right.grounded) continue;
+            const bool frontPair = wheels_[pair].isFront;
+            const float arbStiffness = frontPair ? config_.antiRollStiffnessFront
+                                                 : config_.antiRollStiffnessRear;
             const float difference = left.compression - right.compression;
-            const float force = config_.antiRollStiffness * difference;
+            const float force = arbStiffness * difference;
             const Vec3 hubLeft =
                 body.position + rotate(orientation, wheels_[pair].localPosition);
             const Vec3 hubRight =
                 body.position + rotate(orientation, wheels_[pair + 1].localPosition);
-            // The twisted bar adds suspension force on the MORE compressed
-            // side (up on the chassis corner) and unloads the other side,
-            // producing a torque that rights the body.
             const Vec3 up = -normalize(rotate(orientation, wheels_[pair].direction));
             world_.addForceAtPoint(chassis_, up * force, hubLeft);
             world_.addForceAtPoint(chassis_, up * -force, hubRight);
         }
     }
 
-    // Engine RPM follows the driven wheels through the gearing; automatic
-    // shifting with a short cooldown to avoid hunting.
+    // --- Engine RPM and shifting ---
     if (drivenCount > 0) {
         const float averageSpin = drivenSpinSum / static_cast<float>(drivenCount);
-        const float wheelRPM = averageSpin * 60.0f / (2.0f * 3.14159265f);
+        const float wheelRPM = averageSpin * 60.0f / (2.0f * kPi);
         rpm_ = std::max(config_.engineIdleRPM, wheelRPM * totalRatio);
     }
     shiftCooldown_ = std::max(0.0f, shiftCooldown_ - dt);

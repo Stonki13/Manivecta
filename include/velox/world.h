@@ -155,6 +155,26 @@ enum DebugDrawFlags : uint32_t {
                           DebugDrawIslands | DebugDrawSleep
 };
 
+// --- Physics-driven rendering LOD (Feature 1) ---
+
+/** @brief Recommended rendering detail level derived from physics stress. */
+enum class PhysicsLod : uint8_t {
+    Full = 0,     ///< High stress — render full-detail mesh.
+    Medium = 1,   ///< Moderate stress — simplified mesh.
+    Low = 2,      ///< Low stress — bounding-box or impostor.
+    Impostor = 3  ///< Sleeping / negligible — billboard or skip.
+};
+
+/** @brief Per-body stress telemetry for rendering LOD decisions. */
+struct BodyStressInfo {
+    BodyId body;
+    float stressScore;       ///< Weighted sum of velocity, contact force, constraint error.
+    PhysicsLod lod;          ///< Recommended LOD level (with hysteresis).
+    float maxContactImpulse; ///< Largest contact impulse this step.
+    float speed;             ///< Linear speed magnitude.
+    float angularSpeed;      ///< Angular speed magnitude.
+};
+
 /** @brief Mutable per-contact data handed to a @ref ContactModifier. */
 struct ContactModifyData {
     BodyId a, b;          ///< The two bodies in contact.
@@ -690,6 +710,19 @@ public:
 
     /// Contact and sensor Begin/Persist/End events from the most recent step().
     const std::vector<ContactEvent>& contactEvents() const { return events_; }
+
+    /**
+     * @brief Query per-body physics stress scores for rendering LOD.
+     *
+     * Returns stress telemetry for every active (non-sleeping) body. The
+     * rendering system can use the recommended LOD level to select mesh
+     * detail: full-detail for high-stress bodies, impostors for sleeping ones.
+     * Stress scores incorporate velocity, contact impulse, and angular speed.
+     * LOD levels include hysteresis to prevent flickering.
+     *
+     * @param out Filled with one entry per active body, sorted by stress (highest first).
+     */
+    void queryStressScores(std::vector<BodyStressInfo>& out) const;
     /**
      * @brief Install a per-contact modifier callback.
      *

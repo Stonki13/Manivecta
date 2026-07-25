@@ -80,6 +80,8 @@ struct alignas(64) Contact {
     float tangentImpulse2;
     float rollingImpulse1, rollingImpulse2;
     float spinningImpulse;
+    uint16_t age = 0;           ///< Frames this contact has persisted (predictive solving).
+    uint8_t predicted = 0;      ///< 1 when carried forward by prediction (narrowphase skipped).
 };
 
 // Cpu is portable across supported Intel and AMD processor hosts. Cuda is an

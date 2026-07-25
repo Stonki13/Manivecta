@@ -5,6 +5,7 @@ layout(set = 0, binding = 0) uniform Globals {
     mat4 invViewProj;
     vec4 cameraPos;
     vec4 sunDir;
+    mat4 lightViewProj;
 } g;
 
 layout(location = 0) in vec3 inPosition;
@@ -18,6 +19,7 @@ layout(location = 5) in vec4 inColor; // rgb color, w: 1 = lit body, 2 = ground 
 layout(location = 0) out vec3 vNormal;
 layout(location = 1) out vec3 vWorldPos;
 layout(location = 2) out vec4 vColor;
+layout(location = 3) out vec4 vLightPos;
 
 void main() {
     vec3 world = vec3(dot(inRow0, vec4(inPosition, 1.0)),
@@ -29,5 +31,6 @@ void main() {
     vNormal = normal;
     vWorldPos = world;
     vColor = inColor;
+    vLightPos = g.lightViewProj * vec4(world, 1.0);
     gl_Position = g.viewProj * vec4(world, 1.0);
 }

@@ -158,6 +158,15 @@ struct alignas(64) Body {
     uint8_t asleep = 0;          ///< Sleeping bodies skip integration and solving.
     float sleepTimer = 0.0f;     ///< Seconds below the motion threshold.
 
+    // --- Physics-driven LOD (Feature 1) ---
+    float stressScore = 0.0f;    ///< Per-body simulation stress, updated each step.
+    uint8_t lodLevel = 0;        ///< Recommended rendering LOD: 0=full, 1=medium, 2=low, 3=impostor.
+    uint8_t lodHysteresis = 0;   ///< Frames the current LOD has been stable (anti-flicker).
+
+    // --- Adaptive time stepping (Feature 3) ---
+    uint8_t rateLevel = 0;       ///< Integration rate: 0=every frame, 1=every 2nd, 2=every 4th, 3=every 8th.
+    float dtAccumulator = 0.0f;  ///< Accumulated dt for deferred integration.
+
     ShapeType shape = ShapeType::Sphere; ///< Active collider primitive.
     float radius = 0.5f;         ///< Sphere, Capsule (and hull bounding radius).
     Vec3 halfExtents{0.5f, 0.5f, 0.5f}; ///< Box half extents.

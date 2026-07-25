@@ -483,6 +483,8 @@ private:
         config.chassisMass = 900.0f;
         config.chassisHalfExtents = {0.9f, 0.35f, 1.9f};
         config.drivetrain = velox::DrivetrainType::RWD;
+        config.differential.type = velox::DifferentialType::LimitedSlip;
+        config.differential.biasRatio = 2.5f;
         vehicle_ = std::make_unique<velox::Vehicle>(*world_, config,
                                                     Vec3{0.0f, 1.2f, -6.0f});
         vehicle_->AddDefaultWheels();
@@ -547,6 +549,16 @@ std::array<float, 16> perspective(float verticalFovRadians, float aspect, float 
             0.0f, f, 0.0f, 0.0f,
             0.0f, 0.0f, (farPlane + nearPlane) / (nearPlane - farPlane), -1.0f,
             0.0f, 0.0f, (2.0f * farPlane * nearPlane) / (nearPlane - farPlane), 0.0f};
+}
+
+std::array<float, 16> orthographic(float left, float right, float bottom, float top,
+                                    float nearPlane, float farPlane) {
+    return {2.0f / (right - left), 0.0f, 0.0f, 0.0f,
+            0.0f, 2.0f / (top - bottom), 0.0f, 0.0f,
+            0.0f, 0.0f, -2.0f / (farPlane - nearPlane), 0.0f,
+            -(right + left) / (right - left),
+            -(top + bottom) / (top - bottom),
+            -(farPlane + nearPlane) / (farPlane - nearPlane), 1.0f};
 }
 
 std::array<float, 16> lookAt(Vec3 eye, Vec3 forward) {
@@ -1087,9 +1099,9 @@ int runInteractive(const SceneParameters& parameters) {
         // Vehicle controls: smoothed steering, throttle/brake on the arrows.
         if (velox::Vehicle* vehicle = scene.vehicle()) {
             const float steerTarget =
-                (input.down(sandbox::Action::DriveLeft) ? 0.45f : 0.0f) +
-                (input.down(sandbox::Action::DriveRight) ? -0.45f : 0.0f);
-            steering += (steerTarget - steering) * std::min(1.0f, 10.0f * frameSeconds);
+                (input.down(sandbox::Action::DriveLeft) ? 3.5f : 0.0f) +
+                (input.down(sandbox::Action::DriveRight) ? -3.5f : 0.0f);
+            steering += (steerTarget - steering) * std::min(1.0f, 6.0f * frameSeconds);
             vehicle->SetSteering(steering);
             vehicle->SetThrottle(input.down(sandbox::Action::DriveForward) ? 1.0f : 0.0f);
             vehicle->SetBrake(input.down(sandbox::Action::DriveBrake) ? 1.0f : 0.0f);
@@ -1129,6 +1141,16 @@ int runInteractive(const SceneParameters& parameters) {
         globals.sunDir[2] = sun.z;
         globals.sunDir[3] = 0.0f;
 
+        // Sun-space orthographic VP for shadow mapping: a fixed frustum
+        // centered on the origin covering the typical play area.
+        {
+            const Vec3 lightEye = sun * 40.0f;
+            const auto lightView = lookAt(lightEye, -sun);
+            const auto lightProj = orthographic(-22.0f, 22.0f, -22.0f, 22.0f, 1.0f, 80.0f);
+            const auto lightVP = multiply(lightProj, lightView);
+            std::copy(lightVP.begin(), lightVP.end(), globals.lightViewProj);
+        }
+
         std::vector<sandbox::DrawBatch> batches;
         buildBatches(scene, cache, batches);
 
@@ -1136,7 +1158,7 @@ int runInteractive(const SceneParameters& parameters) {
         if (showLines) {
             std::vector<DebugLine> lines;
             scene.world().debugLines(lines);
-            lineVertices.reserve(lines.size() * 2);
+            lineVertices.reserve(lines.size() * 2 + 256);
             for (const DebugLine& line : lines) {
                 const float r = static_cast<float>((line.color >> 24) & 0xff) / 255.0f;
                 const float g = static_cast<float>((line.color >> 16) & 0xff) / 255.0f;
@@ -1144,6 +1166,22 @@ int runInteractive(const SceneParameters& parameters) {
                 const float a = static_cast<float>(line.color & 0xff) / 255.0f;
                 lineVertices.push_back({line.a.x, line.a.y, line.a.z, r, g, b, a});
                 lineVertices.push_back({line.b.x, line.b.y, line.b.z, r, g, b, a});
+            }
+            // Contact point markers: small bright crosses at each contact.
+            const auto& events = scene.world().contactEvents();
+            for (const auto& event : events) {
+                if (event.type != velox::ContactEventType::Begin &&
+                    event.type != velox::ContactEventType::Persist)
+                    continue;
+                const Vec3 p = event.point;
+                const float s = 0.06f;
+                const float cr = 1.0f, cg = 0.9f, cb = 0.2f; // bright yellow
+                lineVertices.push_back({p.x - s, p.y, p.z, cr, cg, cb, 1.0f});
+                lineVertices.push_back({p.x + s, p.y, p.z, cr, cg, cb, 1.0f});
+                lineVertices.push_back({p.x, p.y - s, p.z, cr, cg, cb, 1.0f});
+                lineVertices.push_back({p.x, p.y + s, p.z, cr, cg, cb, 1.0f});
+                lineVertices.push_back({p.x, p.y, p.z - s, cr, cg, cb, 1.0f});
+                lineVertices.push_back({p.x, p.y, p.z + s, cr, cg, cb, 1.0f});
             }
         }
 

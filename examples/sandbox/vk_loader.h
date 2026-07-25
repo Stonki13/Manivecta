@@ -38,6 +38,8 @@ namespace sandbox {
     X(vkDestroyImage) \
     X(vkCreateImageView) \
     X(vkDestroyImageView) \
+    X(vkCreateSampler) \
+    X(vkDestroySampler) \
     X(vkCreateRenderPass) \
     X(vkDestroyRenderPass) \
     X(vkCreateFramebuffer) \
@@ -87,7 +89,8 @@ namespace sandbox {
     X(vkCmdDraw) \
     X(vkCmdDrawIndexed) \
     X(vkCmdSetViewport) \
-    X(vkCmdSetScissor)
+    X(vkCmdSetScissor) \
+    X(vkCmdPipelineBarrier)
 
 struct VkFunctions {
     PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr = nullptr;

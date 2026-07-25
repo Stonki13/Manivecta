@@ -52,6 +52,7 @@ add_library(velox
     src/manifold.cpp
     src/sleep.cpp
     src/softbody.cpp
+    src/sound.cpp
 )
 if(WIN32 AND BUILD_SHARED_LIBS)
     # The C++ API is header-declared rather than individually annotated with

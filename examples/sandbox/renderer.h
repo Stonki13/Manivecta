@@ -32,6 +32,7 @@ struct FrameGlobals {
     float invViewProj[16];
     float cameraPos[4];
     float sunDir[4];
+    float lightViewProj[16]; // sun-space orthographic VP for shadow mapping
 };
 
 struct DrawBatch {
