@@ -8,7 +8,7 @@
 
 #include <manivecta/api_version.h>
 #include <manivecta/stable_api.h>
-#include <manivecta/MANIVECTA_c.h>
+#include <manivecta/manivecta_c.h>
 #include <manivecta/version.h>
 
 #include <cstddef>
@@ -50,7 +50,7 @@ MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, w, 12);
 
 // BodyId / JointId are uint64_t.
 static_assert(sizeof(manivecta_BodyId) == 8, "manivecta_BodyId must be 8 bytes");
-static_assert(sizeof(MANIVECTA_JointId) == 8, "MANIVECTA_JointId must be 8 bytes");
+static_assert(sizeof(manivecta_JointId) == 8, "manivecta_JointId must be 8 bytes");
 
 // Enum underlying sizes.
 static_assert(sizeof(manivecta_BackendType) == sizeof(int), "BackendType size");
@@ -128,14 +128,14 @@ TEST_CASE("manivecta_Quat layout") {
     CHECK(offsetof(manivecta_Quat, w) == 12);
 }
 
-TEST_CASE("MANIVECTA_RayHit layout stability") {
+TEST_CASE("manivecta_RayHit layout stability") {
     // The exact size depends on platform padding rules, but the field
     // offsets that consumers rely on must be stable.
-    CHECK(offsetof(MANIVECTA_RayHit, hit) == 0);
+    CHECK(offsetof(manivecta_RayHit, hit) == 0);
     // body is a uint64_t; its offset must be stable.
-    CHECK(offsetof(MANIVECTA_RayHit, body) == offsetof(MANIVECTA_RayHit, hit) + 8);
+    CHECK(offsetof(manivecta_RayHit, body) == offsetof(manivecta_RayHit, hit) + 8);
     // distance follows body.
-    CHECK(offsetof(MANIVECTA_RayHit, distance) == offsetof(MANIVECTA_RayHit, body) + 8);
+    CHECK(offsetof(manivecta_RayHit, distance) == offsetof(manivecta_RayHit, body) + 8);
 }
 
 TEST_CASE("Enum values are stable") {
@@ -160,18 +160,18 @@ TEST_CASE("Enum values are stable") {
 // Stable C API vtable tests
 // =========================================================================
 
-TEST_CASE("MANIVECTA_Api_Init populates version fields") {
-    MANIVECTA_Api api;
-    int rc = MANIVECTA_Api_Init(&api);
+TEST_CASE("manivecta_Api_Init populates version fields") {
+    manivecta_Api api;
+    int rc = manivecta_Api_Init(&api);
     CHECK(rc == 0);
     CHECK(api.version_major == 1);
     CHECK(api.version_minor == 0);
     CHECK(api.version_patch == 0);
 }
 
-TEST_CASE("MANIVECTA_Api_Init populates all function pointers") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+TEST_CASE("manivecta_Api_Init populates all function pointers") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // World lifecycle
     CHECK(api.World_Create != nullptr);
@@ -226,48 +226,48 @@ TEST_CASE("MANIVECTA_Api_Init populates all function pointers") {
     CHECK(api.ReplayRecording_Verify != nullptr);
 }
 
-TEST_CASE("MANIVECTA_Api_Init rejects NULL") {
-    CHECK(MANIVECTA_Api_Init(nullptr) != 0);
+TEST_CASE("manivecta_Api_Init rejects NULL") {
+    CHECK(manivecta_Api_Init(nullptr) != 0);
 }
 
-TEST_CASE("MANIVECTA_Api_IsCompatible") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+TEST_CASE("manivecta_Api_IsCompatible") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // Same major, same minor: compatible.
-    CHECK(MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
 
     // Same major, lower minor: compatible.
-    CHECK(MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 99)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 99)));
 
     // Different major: incompatible.
-    CHECK_FALSE(MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
-    CHECK_FALSE(MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(0, 9, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(0, 9, 0)));
 
     // Higher minor than runtime: incompatible.
-    CHECK_FALSE(MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 1, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 1, 0)));
 
     // NULL api: incompatible.
-    CHECK_FALSE(MANIVECTA_Api_IsCompatible(nullptr, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(nullptr, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
 }
 
 TEST_CASE("MANIVECTA_Api_Version returns encoded version") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
     CHECK(MANIVECTA_Api_Version(&api) == MANIVECTA_VERSION);
     CHECK(MANIVECTA_Api_Version(nullptr) == 0);
 }
 
 TEST_CASE("MANIVECTA_Api_VersionString returns correct string") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
     CHECK(std::strcmp(MANIVECTA_Api_VersionString(&api), "1.0.0") == 0);
     CHECK(std::strcmp(MANIVECTA_Api_VersionString(nullptr), "1.0.0") == 0);
 }
 
-TEST_CASE("MANIVECTA_Api vtable function pointers match direct C API") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+TEST_CASE("manivecta_Api vtable function pointers match direct C API") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // Static builds expose the direct implementation addresses. On Windows,
     // a shared-library import uses executable-local thunks, so pointer
@@ -293,11 +293,11 @@ TEST_CASE("MANIVECTA_Api vtable function pointers match direct C API") {
 #endif
 }
 
-TEST_CASE("MANIVECTA_Api vtable is functional end-to-end") {
-    MANIVECTA_Api api;
-    MANIVECTA_Api_Init(&api);
+TEST_CASE("manivecta_Api vtable is functional end-to-end") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
-    MANIVECTA_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
+    manivecta_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
     REQUIRE(w != nullptr);
 
     manivecta_Vec3 gravity = {0.0f, -9.81f, 0.0f};
@@ -324,7 +324,7 @@ TEST_CASE("MANIVECTA_Api vtable is functional end-to-end") {
 
 TEST_CASE("Legacy shims forward correctly") {
     // manivecta_World_Create_Legacy with int backend
-    MANIVECTA_World* w = manivecta_World_Create_Legacy(1); // 1 == MANIVECTA_BACKEND_CPU
+    manivecta_World* w = manivecta_World_Create_Legacy(1); // 1 == MANIVECTA_BACKEND_CPU
     REQUIRE(w != nullptr);
 
     // manivecta_World_SetGravity_Legacy with three floats
@@ -402,9 +402,9 @@ TEST_CASE("MANIVECTA_REMOVAL_IN macro expands correctly") {
 TEST_CASE("Public C types are trivially copyable") {
     CHECK(std::is_trivially_copyable<manivecta_Vec3>::value);
     CHECK(std::is_trivially_copyable<manivecta_Quat>::value);
-    CHECK(std::is_trivially_copyable<MANIVECTA_RayHit>::value);
+    CHECK(std::is_trivially_copyable<manivecta_RayHit>::value);
 }
 
-TEST_CASE("MANIVECTA_Api is trivially copyable (POD-like vtable)") {
-    CHECK(std::is_trivially_copyable<MANIVECTA_Api>::value);
+TEST_CASE("manivecta_Api is trivially copyable (POD-like vtable)") {
+    CHECK(std::is_trivially_copyable<manivecta_Api>::value);
 }

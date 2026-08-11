@@ -1,6 +1,6 @@
 ﻿/**
  * @file stable_api.cpp
- * @brief Implementation of the versioned stable C API (MANIVECTA_Api_Init, etc.).
+ * @brief Implementation of the versioned stable C API (manivecta_Api_Init, etc.).
  */
 
 #include <manivecta/stable_api.h>
@@ -8,12 +8,12 @@
 
 extern "C" {
 
-int MANIVECTA_Api_Init(MANIVECTA_Api* api) {
+int manivecta_Api_Init(manivecta_Api* api) {
     if (!api) return -1;
 
     // Zero the entire struct so any trailing fields unknown to this header
     // version are NULL / 0 rather than garbage.
-    std::memset(api, 0, sizeof(MANIVECTA_Api));
+    std::memset(api, 0, sizeof(manivecta_Api));
 
     api->version_major = MANIVECTA_VERSION_MAJOR;
     api->version_minor = MANIVECTA_VERSION_MINOR;
@@ -74,7 +74,7 @@ int MANIVECTA_Api_Init(MANIVECTA_Api* api) {
     return 0;
 }
 
-bool MANIVECTA_Api_IsCompatible(const MANIVECTA_Api* api, uint32_t requiredEncoded) {
+bool manivecta_Api_IsCompatible(const manivecta_Api* api, uint32_t requiredEncoded) {
     if (!api) return false;
 
     uint32_t reqMajor = requiredEncoded / 10000u;
@@ -86,12 +86,12 @@ bool MANIVECTA_Api_IsCompatible(const MANIVECTA_Api* api, uint32_t requiredEncod
     return true;
 }
 
-uint32_t MANIVECTA_Api_Version(const MANIVECTA_Api* api) {
+uint32_t MANIVECTA_Api_Version(const manivecta_Api* api) {
     if (!api) return 0;
     return MANIVECTA_VERSION_ENCODE(api->version_major, api->version_minor, api->version_patch);
 }
 
-const char* MANIVECTA_Api_VersionString(const MANIVECTA_Api* /*api*/) {
+const char* MANIVECTA_Api_VersionString(const manivecta_Api* /*api*/) {
     return MANIVECTA_VERSION_STRING;
 }
 

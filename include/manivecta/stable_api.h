@@ -16,9 +16,9 @@
  * the end, existing entries never change position or signature.
  *
  * @code{.c}
- * MANIVECTA_Api api;
- * MANIVECTA_Api_Init(&api);
- * if (!MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0))) {
+ * manivecta_Api api;
+ * manivecta_Api_Init(&api);
+ * if (!manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0))) {
  *     fprintf(stderr, "Incompatible Manivecta runtime\n");
  *     return 1;
  * }
@@ -28,7 +28,7 @@
  * @endcode
  */
 
-#include "MANIVECTA_c.h"
+#include "manivecta_c.h"
 #include "api_version.h"
 
 #include <stdint.h>
@@ -50,9 +50,9 @@ extern "C" {
  * Within a major version the struct is append-only; consumers compiled
  * against an older header will simply ignore trailing fields.
  *
- * @note All pointers are non-NULL after MANIVECTA_Api_Init succeeds.
+ * @note All pointers are non-NULL after manivecta_Api_Init succeeds.
  */
-typedef struct MANIVECTA_Api {
+typedef struct manivecta_Api {
     /* --- Version 1.0.0 --- */
     uint32_t version_major;
     uint32_t version_minor;
@@ -113,24 +113,24 @@ typedef struct MANIVECTA_Api {
     /* --- Version 1.1.0 (future — append here) --- */
     /* void (*World_StepFixed)(manivecta_World* w); */
 
-} MANIVECTA_Api;
+} manivecta_Api;
 
 /* ----------------------------------------------------------------------- */
 /* Initialization and version negotiation                                  */
 /* ----------------------------------------------------------------------- */
 
 /**
- * @brief Populate a MANIVECTA_Api table with the current runtime's function
+ * @brief Populate a manivecta_Api table with the current runtime's function
  *        pointers and version numbers.
  *
  * Zero-initializes the struct first, then fills every entry known to this
  * header version. Callers compiled against an older header will see a
  * smaller struct; the extra trailing bytes are zeroed and harmless.
  *
- * @param[out] api  Pointer to a caller-owned MANIVECTA_Api (may be stack or heap).
+ * @param[out] api  Pointer to a caller-owned manivecta_Api (may be stack or heap).
  * @return 0 on success, non-zero on failure (e.g. NULL argument).
  */
-int MANIVECTA_Api_Init(MANIVECTA_Api* api);
+int manivecta_Api_Init(manivecta_Api* api);
 
 /**
  * @brief Check whether the runtime API is compatible with a required version.
@@ -142,21 +142,21 @@ int MANIVECTA_Api_Init(MANIVECTA_Api* api);
  * @param requiredEncoded Version produced by MANIVECTA_VERSION_ENCODE.
  * @return true if compatible.
  */
-bool MANIVECTA_Api_IsCompatible(const MANIVECTA_Api* api, uint32_t requiredEncoded);
+bool manivecta_Api_IsCompatible(const manivecta_Api* api, uint32_t requiredEncoded);
 
 /**
  * @brief Return the runtime version as an encoded integer.
  * @param api Initialized API table.
  * @return MANIVECTA_VERSION_ENCODE(major, minor, patch).
  */
-uint32_t MANIVECTA_Api_Version(const MANIVECTA_Api* api);
+uint32_t MANIVECTA_Api_Version(const manivecta_Api* api);
 
 /**
  * @brief Return a human-readable version string for the runtime.
  * @param api Initialized API table (may be NULL for a static string).
  * @return Static string like "1.0.0".
  */
-const char* MANIVECTA_Api_VersionString(const MANIVECTA_Api* api);
+const char* MANIVECTA_Api_VersionString(const manivecta_Api* api);
 
 /* ----------------------------------------------------------------------- */
 /* Backward-compatibility shims                                            */
@@ -210,10 +210,10 @@ static inline void manivecta_World_SetGravity_Legacy(manivecta_World* world,
  * Consumers can add their own checks after including this header.
  */
 #ifdef __cplusplus
-static_assert(sizeof(MANIVECTA_Api) > 0, "MANIVECTA_Api must be a complete type");
-static_assert(offsetof(MANIVECTA_Api, version_major) == 0,
+static_assert(sizeof(manivecta_Api) > 0, "manivecta_Api must be a complete type");
+static_assert(offsetof(manivecta_Api, version_major) == 0,
               "ABI: version_major must be the first field");
-static_assert(offsetof(MANIVECTA_Api, World_Create) > offsetof(MANIVECTA_Api, version_patch),
+static_assert(offsetof(manivecta_Api, World_Create) > offsetof(manivecta_Api, version_patch),
               "ABI: function pointers follow version fields");
 #endif
 
