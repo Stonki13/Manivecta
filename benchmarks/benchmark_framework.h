@@ -1,5 +1,5 @@
 ﻿#pragma once
-// Velox benchmark framework (header-only).
+// Manivecta benchmark framework (header-only).
 //
 // A small, dependency-free harness shared by every benchmark_*.cpp program in
 // this directory. It provides:
@@ -37,7 +37,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 // Keep windows.h from defining min/max macros, which would break std::max and
-// numeric_limits<>::max() used inside the Velox headers.
+// numeric_limits<>::max() used inside the manivecta headers.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -62,7 +62,7 @@
 #define MANIVECTA_GIT_COMMIT "unknown"
 #endif
 
-namespace veloxbench {
+namespace manivectabench {
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -507,4 +507,4 @@ inline std::vector<Regression> detectRegressions(
     return regressions;
 }
 
-} // namespace veloxbench
+} // namespace manivectabench

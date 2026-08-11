@@ -15,7 +15,7 @@
 
 #include <string>
 
-using namespace veloxbench;
+using namespace manivectabench;
 
 namespace {
 

@@ -195,12 +195,12 @@ treat non-convex meshes.
 ## Build
 
 ```bash
-cmake -S . -B build -DVELOX_ENABLE_CUDA=OFF
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-This builds the portable CPU backend. Set `-DVELOX_ENABLE_CUDA=ON` on an NVIDIA
+This builds the portable CPU backend. Set `-DMANIVECTA_ENABLE_CUDA=ON` on an NVIDIA
 system with a CUDA toolkit to build CUDA acceleration. On Visual Studio, run
 `build\\examples\\Release\\bullet_demo.exe` for the CCD example; on a
 single-config generator, run `./build/examples/bullet_demo`.

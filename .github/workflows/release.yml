@@ -38,12 +38,12 @@ jobs:
         run: |
           $name = "manivecta-${{ github.ref_name }}-${{ runner.os }}-${{ runner.arch }}"
           Push-Location package
-          cmake -E tar cf "../$name.zip" --format=zip velox
+          cmake -E tar cf "../$name.zip" --format=zip manivecta
           Pop-Location
           (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" | Set-Content "$name.sha256"
       - uses: actions/upload-artifact@v4
         with:
-          name: velox-${{ runner.os }}-${{ runner.arch }}
+          name: manivecta-${{ runner.os }}-${{ runner.arch }}
           path: |
             manivecta-*.zip
             manivecta-*.sha256

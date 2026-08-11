@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // Shared command-line handling and output dispatch for the benchmark suite.
 //
 // Every benchmark_*.cpp program parses its argv through Options::parse so the
@@ -21,7 +21,7 @@
 #include <sstream>
 #include <string>
 
-namespace veloxbench {
+namespace manivectabench {
 
 struct Options {
     bool json = false;
@@ -106,4 +106,4 @@ inline int finish(const Options& opts, const BenchmarkReport& report) {
     return 0;
 }
 
-} // namespace veloxbench
+} // namespace manivectabench

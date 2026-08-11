@@ -1,5 +1,5 @@
 ﻿#pragma once
-// Shared scene builders for the Velox benchmark suite.
+// Shared scene builders for the manivecta benchmark suite.
 //
 // Each helper populates a freshly constructed manivecta::World with a reproducible
 // layout so the individual benchmark_*.cpp programs stay focused on what they
@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace veloxbench {
+namespace manivectabench {
 namespace scenes {
 
 /// A walled floor that keeps falling bodies contained. Used by the rain scenes.
@@ -100,4 +100,4 @@ inline void meshTerrain(manivecta::World& w, int n, int grid) {
 }
 
 } // namespace scenes
-} // namespace veloxbench
+} // namespace manivectabench

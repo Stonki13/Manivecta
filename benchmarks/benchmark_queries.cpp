@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-using namespace veloxbench;
+using namespace manivectabench;
 
 namespace {
 
