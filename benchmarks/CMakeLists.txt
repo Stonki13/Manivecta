@@ -1,4 +1,4 @@
-﻿# Velox benchmark suite.
+﻿# manivecta benchmark suite.
 #
 # Each benchmark is a standalone executable sharing the header-only framework
 # (benchmark_framework.h), the scene builders (benchmark_scenes.h), and the
@@ -33,7 +33,7 @@ endif()
 
 foreach(bench IN LISTS MANIVECTA_BENCHMARKS)
     add_executable(${bench} ${bench}.cpp)
-    target_link_libraries(${bench} PRIVATE velox)
+    target_link_libraries(${bench} PRIVATE manivecta)
     # The framework's memory tracker uses GetProcessMemoryInfo on Windows,
     # which lives in psapi.
     target_link_libraries(${bench} PRIVATE $<$<PLATFORM_ID:Windows>:psapi>)

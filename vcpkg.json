@@ -1,8 +1,8 @@
 {
-  "name": "velox",
+  "name": "manivecta",
   "version": "1.0.0",
   "description": "C++17 3D rigid-body physics with CCD, persistent manifolds, strict CPU replay, and optional NVIDIA CUDA acceleration.",
-  "homepage": "https://github.com/Stonki13/velox",
+  "homepage": "https://github.com/Stonki13/manivecta",
   "license": "MIT",
   "dependencies": [
     {

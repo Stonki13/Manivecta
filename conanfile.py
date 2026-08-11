@@ -4,9 +4,9 @@ import re
 
 
 class ManivectaConan(ConanFile):
-    name = "velox"
+    name = "manivecta"
     license = "MIT"
-    url = "https://github.com/Stonki13/velox"
+    url = "https://github.com/Stonki13/manivecta"
     description = (
         "C++17 3D rigid-body physics with CCD and optional NVIDIA CUDA acceleration"
     )
@@ -20,13 +20,13 @@ class ManivectaConan(ConanFile):
     exports_sources = "CMakeLists.txt", "cmake/*", "include/*", "src/*", "LICENSE*"
 
     def set_version(self):
-        with open("include/velox/version.h", encoding="utf-8") as header:
+        with open("include/manivecta/version.h", encoding="utf-8") as header:
             source = header.read()
         components = []
         for component in ("Major", "Minor", "Patch"):
             match = re.search(r"kVersion%s = ([0-9]+)" % component, source)
             if not match:
-                raise ValueError("Velox version header is malformed")
+                raise ValueError("Manivecta version header is malformed")
             components.append(match.group(1))
         self.version = ".".join(components)
 
@@ -54,6 +54,6 @@ class ManivectaConan(ConanFile):
         cmake.install()
 
     def package_info(self):
-        self.cpp_info.set_property("cmake_file_name", "Velox")
-        self.cpp_info.set_property("cmake_target_name", "manivecta::velox")
-        self.cpp_info.libs = ["velox"]
+        self.cpp_info.set_property("cmake_file_name", "Manivecta")
+        self.cpp_info.set_property("cmake_target_name", "manivecta::manivecta")
+        self.cpp_info.libs = ["manivecta"]

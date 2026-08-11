@@ -1,5 +1,5 @@
 ﻿if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/doctest.h")
-    message(STATUS "velox: downloading doctest single header")
+    message(STATUS "manivecta: downloading doctest single header")
     file(DOWNLOAD
         "https://raw.githubusercontent.com/doctest/doctest/v2.4.11/doctest/doctest.h"
         "${CMAKE_CURRENT_SOURCE_DIR}/doctest.h"
@@ -15,10 +15,10 @@ target_include_directories(doctest INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 function(MANIVECTA_add_unit_test name)
     add_executable(${name} ${name}.cpp test_main.cpp)
-    target_link_libraries(${name} PRIVATE velox doctest)
+    target_link_libraries(${name} PRIVATE manivecta doctest)
     target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/src)
-    add_test(NAME velox.unit.${name} COMMAND ${name})
-    set_tests_properties(velox.unit.${name} PROPERTIES TIMEOUT 30)
+    add_test(NAME manivecta.unit.${name} COMMAND ${name})
+    set_tests_properties(manivecta.unit.${name} PROPERTIES TIMEOUT 30)
 endfunction()
 
 MANIVECTA_add_unit_test(test_math)

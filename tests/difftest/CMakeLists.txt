@@ -1,7 +1,7 @@
 ﻿include(FetchContent)
 
 # Jolt Physics as the differential reference engine. Fetched only when
-# MANIVECTA_BUILD_DIFFTEST=ON; keep options minimal and match velox's /MD runtime.
+# MANIVECTA_BUILD_DIFFTEST=ON; keep options minimal and match manivecta's /MD runtime.
 set(CROSS_PLATFORM_DETERMINISTIC ON CACHE BOOL "" FORCE)
 set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF CACHE BOOL "" FORCE)
 set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
@@ -28,7 +28,7 @@ add_executable(MANIVECTA_difftest
     MANIVECTA_runner.cpp
     jolt_runner.cpp
 )
-target_link_libraries(MANIVECTA_difftest PRIVATE velox Jolt)
+target_link_libraries(MANIVECTA_difftest PRIVATE manivecta Jolt)
 target_compile_features(MANIVECTA_difftest PRIVATE cxx_std_17)
 
 add_executable(MANIVECTA_difftest_diag EXCLUDE_FROM_ALL
@@ -38,8 +38,8 @@ add_executable(MANIVECTA_difftest_diag EXCLUDE_FROM_ALL
     MANIVECTA_runner.cpp
     jolt_runner.cpp
 )
-target_link_libraries(MANIVECTA_difftest_diag PRIVATE velox Jolt)
+target_link_libraries(MANIVECTA_difftest_diag PRIVATE manivecta Jolt)
 
 if(BUILD_TESTING)
-    add_test(NAME velox.difftest COMMAND MANIVECTA_difftest)
+    add_test(NAME manivecta.difftest COMMAND MANIVECTA_difftest)
 endif()

@@ -40,7 +40,7 @@ add_executable(MANIVECTA_sandbox
 
 target_include_directories(MANIVECTA_sandbox PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(MANIVECTA_sandbox PRIVATE
-    velox
+    manivecta
     glfw
     Vulkan::Headers)
 target_compile_definitions(MANIVECTA_sandbox PRIVATE VK_NO_PROTOTYPES)
@@ -57,7 +57,7 @@ add_custom_command(TARGET MANIVECTA_sandbox POST_BUILD
 )
 
 if(BUILD_TESTING)
-    add_test(NAME velox.sandbox COMMAND MANIVECTA_sandbox --selftest)
-    set_tests_properties(velox.sandbox PROPERTIES
+    add_test(NAME manivecta.sandbox COMMAND MANIVECTA_sandbox --selftest)
+    set_tests_properties(manivecta.sandbox PROPERTIES
         WORKING_DIRECTORY $<TARGET_FILE_DIR:MANIVECTA_sandbox>)
 endif()
