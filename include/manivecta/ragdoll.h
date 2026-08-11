@@ -6,7 +6,7 @@
 
 namespace manivecta {
 
-// A ragdoll bone refers to an existing body. Velox bodies are authored around
+// A ragdoll bone refers to an existing body. Manivecta bodies are authored around
 // their center of mass, so localCenterOfMass is retained as source-asset
 // metadata and validated but does not move the collider.
 struct RagdollBone {

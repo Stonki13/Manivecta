@@ -10,7 +10,7 @@ namespace manivecta {
  * @brief Flexible collision filtering: 32 named layers, positive/negative
  *        group indices, custom filter callbacks, and combination rules.
  *
- * Velox collision filtering evaluates three independent criteria in a fixed
+ * Manivecta collision filtering evaluates three independent criteria in a fixed
  * priority order:
  *
  * 1. **Group index** (`Body::groupIndex`): when two bodies share a non-zero

@@ -1006,7 +1006,7 @@ std::vector<std::string> overlay(const SandboxScene& scene, int substeps, bool p
 // --- interactive loop ------------------------------------------------------------
 
 int runInteractive(const SceneParameters& parameters) {
-    sandbox::Window window(1280, 720, "Velox Interactive Sandbox");
+    sandbox::Window window(1280, 720, "Manivecta Interactive Sandbox");
     sandbox::Renderer renderer(window);
     RenderCache cache(renderer);
     sandbox::Input input;

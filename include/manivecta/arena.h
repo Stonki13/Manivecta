@@ -30,7 +30,7 @@ public:
     explicit ArenaAllocator(size_t capacityBytes = kDefaultCapacity)
         : capacity_(capacityBytes), offset_(0) {
         if (capacityBytes == 0)
-            throw std::invalid_argument("velox: arena capacity must be > 0");
+            throw std::invalid_argument("Manivecta: arena capacity must be > 0");
         // The allocator promises power-of-two alignments up to 128 bytes.
         // Align the backing block itself so the first allocation can satisfy
         // every supported alignment.

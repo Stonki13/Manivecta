@@ -409,7 +409,7 @@ SerializedScene unpackScene(const std::vector<uint8_t>& bytes) {
     reader.pod(magic);
     if (magic != kMagic)
         MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedBadMagic,
-                    "not a serialized velox scene");
+                    "not a serialized Manivecta scene");
     SerializedScene scene;
     reader.pod(scene.version);
     if (scene.version != kSerializationVersion)
@@ -437,7 +437,7 @@ SerializedScene unpackScene(const std::vector<uint8_t>& bytes) {
 }
 
 void beginReplay(ReplayRecording& recording, const World& world, float dt) {
-    recording.initialScene = serializeWorld(world, "velox replay");
+    recording.initialScene = serializeWorld(world, "Manivecta replay");
     recording.dt = dt;
     recording.frames.clear();
 }

@@ -1,4 +1,4 @@
-#include "diff_test.h"
+﻿#include "diff_test.h"
 
 #include <cmath>
 #include <cstdio>
@@ -6,8 +6,8 @@
 #include <string>
 
 // Differential test driver. Gates:
-//  1. Velox vs Velox self-comparison must be bitwise identical (determinism).
-//  2. Each canonical scene runs in Velox and Jolt; statistical comparison
+//  1. Manivecta vs Manivecta self-comparison must be bitwise identical (determinism).
+//  2. Each canonical scene runs in Manivecta and Jolt; statistical comparison
 //     against per-scene tolerances, plus behavioral checks for scenes where
 //     pointwise cross-engine comparison is meaningless (chaotic stacks, CCD).
 
@@ -46,7 +46,7 @@ Tolerances tolerancesFor(const std::string& name) {
         t.minCorrelation = 0.0f;
         t.maxEnergyDrift = 0.02f;
     } else if (name == "pendulum") {
-        // Joint solvers differ (Velox TGS vs Jolt); phase drifts over 6 s.
+        // Joint solvers differ (Manivecta TGS vs Jolt); phase drifts over 6 s.
         t.maxPositionDelta = 1.0f;
         t.maxVelocityDelta = 3.0f;
         t.minCorrelation = 0.90f;
@@ -59,10 +59,10 @@ Tolerances tolerancesFor(const std::string& name) {
     } else if (name == "gyro_spin") {
         // Pure rotation at the origin: compare angular velocity, not the
         // (constant) position. Jolt's explicit gyroscopic force visibly
-        // DECAYS the spin (|w| 8.0 -> 5.6 over 8 s) while Velox's
+        // DECAYS the spin (|w| 8.0 -> 5.6 over 8 s) while Manivecta's
         // momentum-preserving integrator precesses in a closed orbit, so
         // pointwise agreement is bounded by Jolt's drift; the real gate is
-        // the angular-momentum conservation behavioral check on Velox.
+        // the angular-momentum conservation behavioral check on Manivecta.
         t.maxPositionDelta = 0.05f;
         t.maxVelocityDelta = 0.5f;
         t.maxAngularDelta = 5.0f;
@@ -161,9 +161,9 @@ bool behavioralChecks(const SceneDesc& scene, const char* engine,
             }
         }
     }
-    if (scene.name == "gyro_spin" && std::string(engine) == "velox") {
+    if (scene.name == "gyro_spin" && std::string(engine) == "Manivecta") {
         // Torque-free rigid rotation must conserve world angular momentum.
-        // (Asserted for Velox only: Jolt's opt-in gyroscopic force is
+        // (Asserted for Manivecta only: Jolt's opt-in gyroscopic force is
         // documented as approximate and demonstrably bleeds momentum.)
         const BodyDesc& box = scene.bodies[static_cast<size_t>(scene.tracked[0])];
         const float hx = box.halfExtents.x, hy = box.halfExtents.y, hz = box.halfExtents.z;
@@ -308,22 +308,22 @@ int main() {
     // Gate 1: determinism.
     for (const SceneDesc& scene : scenes) {
         if (!selfDeterminism(scene)) {
-            std::fprintf(stderr, "FAIL determinism: %s (velox vs velox differs)\n",
+            std::fprintf(stderr, "FAIL determinism: %s (Manivecta vs Manivecta differs)\n",
                          scene.name.c_str());
             ++failures;
         }
     }
-    std::printf("determinism: velox self-comparison bitwise identical on %zu scenes\n",
+    std::printf("determinism: Manivecta self-comparison bitwise identical on %zu scenes\n",
                 scenes.size());
 
-    // Gate 2: velox vs jolt.
+    // Gate 2: Manivecta vs jolt.
     std::printf("%-14s %10s %10s %9s %9s %6s  %s\n", "scene", "maxPosD", "maxVelD",
                 "eDriftVx", "eDriftJl", "corr", "verdict");
     for (const SceneDesc& scene : scenes) {
-        const Trajectory velox = runVelox(scene);
+        const Trajectory Manivecta = runVelox(scene);
         const Trajectory jolt = runJolt(scene);
-        const DiffResult result = compare(scene, velox, jolt, tolerancesFor(scene.name));
-        const bool behaviorVelox = behavioralChecks(scene, "velox", velox);
+        const DiffResult result = compare(scene, Manivecta, jolt, tolerancesFor(scene.name));
+        const bool behaviorVelox = behavioralChecks(scene, "Manivecta", Manivecta);
         const bool behaviorJolt = behavioralChecks(scene, "jolt", jolt);
         const bool pass = result.passed && behaviorVelox && behaviorJolt;
         std::printf("%-14s %10.4f %10.3f %9.4f %9.4f %6.3f  %s\n", scene.name.c_str(),
@@ -338,13 +338,13 @@ int main() {
     std::printf("\n%-24s %8s %8s %10s %8s  %s\n", "character scene",
                 "grounded", "climb?", "posDelta", "agree", "verdict");
     for (const CharacterSceneDesc& scene : charScenes) {
-        const CharacterResult velox = runVeloxCharacter(scene);
+        const CharacterResult Manivecta = runVeloxCharacter(scene);
         const CharacterResult jolt = runJoltCharacter(scene);
-        const CharacterDiffResult result = compareCharacter(scene, velox, jolt);
+        const CharacterDiffResult result = compareCharacter(scene, Manivecta, jolt);
         std::printf("%-24s %5s/%-5s %5s/%-5s %10.3f %8s  %s\n",
                     scene.name.c_str(),
-                    velox.grounded ? "Y" : "N", jolt.grounded ? "Y" : "N",
-                    velox.heightGained > 0.1f ? "Y" : "N",
+                    Manivecta.grounded ? "Y" : "N", jolt.grounded ? "Y" : "N",
+                    Manivecta.heightGained > 0.1f ? "Y" : "N",
                     jolt.heightGained > 0.1f ? "Y" : "N",
                     result.positionDelta,
                     result.agreeOnClimb ? "Y" : "N",

@@ -1,4 +1,4 @@
-﻿// Cross-platform determinism tests for Velox.
+﻿// Cross-platform determinism tests for Manivecta.
 //
 // Verifies that the CPU backend produces bitwise-identical simulation results
 // across Windows, Linux, and macOS on both x86_64 and ARM64. These tests

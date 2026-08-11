@@ -1,5 +1,5 @@
 ﻿#pragma once
-// Renderer-agnostic debug visualization for Velox.
+// Renderer-agnostic debug visualization for Manivecta.
 //
 // World::debugLines() turns the simulation state into colored line lists for a
 // set of independently selectable layers (see DebugDrawFlags in world.h):

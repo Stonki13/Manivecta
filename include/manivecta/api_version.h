@@ -2,7 +2,7 @@
 
 /**
  * @file api_version.h
- * @brief API stability guarantees for the Velox physics engine.
+ * @brief API stability guarantees for the Manivecta physics engine.
  *
  * This header provides:
  *   - Semantic versioning macros (compile-time and preprocessor)
@@ -11,7 +11,7 @@
  *   - Feature detection macros
  *
  * Include this header in any translation unit that needs to verify it was
- * compiled against a compatible version of Velox.
+ * compiled against a compatible version of Manivecta.
  */
 
 #include "version.h"
@@ -65,7 +65,7 @@
 #define MANIVECTA_REQUIRE_VERSION(major, minor, patch)                            \
     static_assert(                                                            \
         MANIVECTA_VERSION >= MANIVECTA_VERSION_ENCODE(major, minor, patch),           \
-        "Velox headers are older than required (" #major "." #minor "." #patch ")")
+        "Manivecta headers are older than required (" #major "." #minor "." #patch ")")
 
 /**
  * @brief Static-assert that the headers are not newer than a maximum version.
@@ -75,7 +75,7 @@
 #define MANIVECTA_MAX_VERSION(major, minor, patch)                                \
     static_assert(                                                            \
         MANIVECTA_VERSION <= MANIVECTA_VERSION_ENCODE(major, minor, patch),           \
-        "Velox headers are newer than the maximum supported version")
+        "Manivecta headers are newer than the maximum supported version")
 
 // ---------------------------------------------------------------------------
 // ABI compatibility checks

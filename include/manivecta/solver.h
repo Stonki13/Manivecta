@@ -25,7 +25,7 @@ struct SolverOptions {
     float stackStiffness = 1000.0f;
     float stackDamping = 10.0f;
     int velocityIterations = 8;
-    // Three is the established Velox default. Higher values are available
+    // Three is the established Manivecta default. Higher values are available
     // through presets without perturbing existing worlds at upgrade time.
     int positionIterations = 3;
     FrictionModel frictionModel = FrictionModel::TwoAxisCoulomb;

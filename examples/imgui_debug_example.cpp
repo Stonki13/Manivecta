@@ -12,7 +12,7 @@
 //   c++ -std=c++17 imgui_debug_example.cpp -I<path-to>/imgui \
 //       <path-to>/imgui/imgui.cpp <path-to>/imgui/imgui_draw.cpp \
 //       <path-to>/imgui/imgui_widgets.cpp <path-to>/imgui/imgui_tables.cpp \
-//       -I<velox>/include -L<velox>/build -lvelox
+//       -I<Manivecta>/include -L<Manivecta>/build -lvelox
 //
 // In a real windowed app you would also create an ImGui backend (imgui_impl_glfw
 // + imgui_impl_opengl3, etc.). The headless path below renders one frame without

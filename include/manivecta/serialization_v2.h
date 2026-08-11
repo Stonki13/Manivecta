@@ -1,5 +1,5 @@
 ﻿#pragma once
-// Serialization V2 — production-grade scene persistence for Velox.
+// Serialization V2 — production-grade scene persistence for Manivecta.
 //
 // Improvements over the V1 format (serialization.h):
 //   • Versioned container with explicit migration path (V1 scenes load

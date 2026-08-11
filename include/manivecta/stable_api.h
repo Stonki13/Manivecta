@@ -4,7 +4,7 @@
 /**
  * @file stable_api.h
  * @brief Stable C API with versioned function pointers and backward
- *        compatibility shims for the Velox physics engine.
+ *        compatibility shims for the Manivecta physics engine.
  *
  * This header wraps the flat C API from MANIVECTA_c.h behind a versioned vtable
  * so that consumers can:
@@ -19,7 +19,7 @@
  * MANIVECTA_Api api;
  * MANIVECTA_Api_Init(&api);
  * if (!MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0))) {
- *     fprintf(stderr, "Incompatible Velox runtime\n");
+ *     fprintf(stderr, "Incompatible Manivecta runtime\n");
  *     return 1;
  * }
  * MANIVECTA_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);

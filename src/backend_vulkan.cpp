@@ -417,7 +417,7 @@ private:
 
     bool initialize() {
         VkApplicationInfo appInfo{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-        appInfo.pApplicationName = "velox";
+        appInfo.pApplicationName = "Manivecta";
         appInfo.apiVersion = VK_API_VERSION_1_1;
         VkInstanceCreateInfo instanceInfo{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
         instanceInfo.pApplicationInfo = &appInfo;

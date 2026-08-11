@@ -36,9 +36,9 @@ int main() {
 
     if (!world.isValid(sphere) || !world.isValid(wall) || !finite || !restored ||
         !hit.hit || nearby.empty() || manivecta::versionString()[0] == '\0') {
-        std::fputs("installed Velox package consumer failed\n", stderr);
+        std::fputs("installed Manivecta package consumer failed\n", stderr);
         return 1;
     }
-    std::puts("installed Velox package consumer passed");
+    std::puts("installed Manivecta package consumer passed");
     return 0;
 }

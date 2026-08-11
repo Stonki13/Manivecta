@@ -1,4 +1,4 @@
-﻿// A compact catalogue of Velox joint types. Each independent assembly uses
+﻿// A compact catalogue of Manivecta joint types. Each independent assembly uses
 // a static anchor so the example remains stable and easy to inspect.
 #include <manivecta/manivecta.h>
 

@@ -1,7 +1,7 @@
 ﻿// water.cpp — buoyancy, drag, and a surface current.
 //
 // Physics demonstrated:
-//   * Velox has no built-in fluid, so water is modeled with per-body forces
+//   * Manivecta has no built-in fluid, so water is modeled with per-body forces
 //     applied before each step. For every body we estimate the submerged
 //     fraction from how far its centre sits below the water plane (y = 0).
 //   * Buoyancy pushes up with Archimedes' force: waterDensity * submergedVolume

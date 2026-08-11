@@ -83,7 +83,7 @@ std::vector<uint8_t> compressBytes(const std::vector<uint8_t>& input,
         int rc = compress2(out.data(), &bound, input.data(),
                            static_cast<uLong>(input.size()), zlevel);
         if (rc != Z_OK)
-            throw std::runtime_error("velox: zlib compression failed (rc=" +
+            throw std::runtime_error("Manivecta: zlib compression failed (rc=" +
                                      std::to_string(rc) + ")");
         out.resize(bound);
         return out;
@@ -99,7 +99,7 @@ std::vector<uint8_t> compressBytes(const std::vector<uint8_t>& input,
                                   input.size(), zlevel);
         if (ZSTD_isError(rc))
             throw std::runtime_error(
-                std::string("velox: zstd compression failed: ") +
+                std::string("Manivecta: zstd compression failed: ") +
                 ZSTD_getErrorName(rc));
         out.resize(rc);
         return out;
@@ -107,7 +107,7 @@ std::vector<uint8_t> compressBytes(const std::vector<uint8_t>& input,
 #endif
 
     throw std::runtime_error(
-        "velox: compression codec not compiled into this build");
+        "Manivecta: compression codec not compiled into this build");
 }
 
 std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
@@ -123,7 +123,7 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
         int rc = uncompress(out.data(), &destLen, input.data(),
                             static_cast<uLong>(input.size()));
         if (rc != Z_OK)
-            throw std::runtime_error("velox: zlib decompression failed (rc=" +
+            throw std::runtime_error("Manivecta: zlib decompression failed (rc=" +
                                      std::to_string(rc) + ")");
         out.resize(destLen);
         return out;
@@ -137,7 +137,7 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
                                     input.data(), input.size());
         if (ZSTD_isError(rc))
             throw std::runtime_error(
-                std::string("velox: zstd decompression failed: ") +
+                std::string("Manivecta: zstd decompression failed: ") +
                 ZSTD_getErrorName(rc));
         out.resize(rc);
         return out;
@@ -145,7 +145,7 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
 #endif
 
     throw std::runtime_error(
-        "velox: compression codec not compiled into this build");
+        "Manivecta: compression codec not compiled into this build");
 }
 
 // ===========================================================================
@@ -201,7 +201,7 @@ struct Reader {
 
     void need(size_t n) const {
         if (static_cast<size_t>(end - cursor) < n)
-            throw std::runtime_error("velox v2: truncated archive");
+            throw std::runtime_error("Manivecta v2: truncated archive");
     }
 
     template <typename T>
@@ -346,7 +346,7 @@ std::vector<uint8_t> decodeSection(const ArchiveSection& sec,
         uint32_t actual = crc32(data.data(), data.size());
         if (actual != sec.crc)
             throw std::runtime_error(
-                "velox v2: CRC mismatch in section " +
+                "Manivecta v2: CRC mismatch in section " +
                 std::to_string(static_cast<uint32_t>(sec.type)) +
                 " (expected " + std::to_string(sec.crc) + ", got " +
                 std::to_string(actual) + ")");
@@ -355,7 +355,7 @@ std::vector<uint8_t> decodeSection(const ArchiveSection& sec,
 }
 
 // V1 migration marker stored in the Metadata section.
-constexpr const char* kV1MigrationMarker = "velox-v1-migrated";
+constexpr const char* kV1MigrationMarker = "Manivecta-v1-migrated";
 
 } // namespace
 
@@ -405,7 +405,7 @@ void deserializeWorldV2(World& world, const ArchiveV2& archive) {
     if (archive.version < kSerializationV2MinVersion ||
         archive.version > kSerializationV2Version)
         throw std::runtime_error(
-            "velox v2: archive version " + std::to_string(archive.version) +
+            "Manivecta v2: archive version " + std::to_string(archive.version) +
             " is not supported (expected " +
             std::to_string(kSerializationV2MinVersion) + ".." +
             std::to_string(kSerializationV2Version) + ")");
@@ -413,7 +413,7 @@ void deserializeWorldV2(World& world, const ArchiveV2& archive) {
     // --- Bodies (required) ---
     const ArchiveSection* bodiesSec = archive.find(SectionType::Bodies);
     if (!bodiesSec)
-        throw std::runtime_error("velox v2: archive missing Bodies section");
+        throw std::runtime_error("Manivecta v2: archive missing Bodies section");
 
     std::vector<uint8_t> blob;
     for (const ArchiveSection& section : archive.sections) {
@@ -507,21 +507,21 @@ std::vector<uint8_t> packArchiveV2(const ArchiveV2& archive) {
 
 ArchiveV2 unpackArchiveV2(const std::vector<uint8_t>& bytes) {
     if (bytes.size() < 24)
-        throw std::runtime_error("velox v2: archive too small");
+        throw std::runtime_error("Manivecta v2: archive too small");
 
     Reader r{bytes.data(), bytes.data() + bytes.size()};
 
     uint32_t magic = 0;
     r.pod(magic);
     if (magic != kSerializationV2Magic)
-        throw std::runtime_error("velox v2: bad magic (not a VLX2 archive)");
+        throw std::runtime_error("Manivecta v2: bad magic (not a VLX2 archive)");
 
     ArchiveV2 archive;
     r.pod(archive.version);
     if (archive.version < kSerializationV2MinVersion ||
         archive.version > kSerializationV2Version)
         throw std::runtime_error(
-            "velox v2: unsupported archive version " +
+            "Manivecta v2: unsupported archive version " +
             std::to_string(archive.version));
 
     uint32_t flags = 0;
@@ -530,7 +530,7 @@ ArchiveV2 unpackArchiveV2(const std::vector<uint8_t>& bytes) {
     uint64_t sectionCount = r.u64();
     // Sanity: each section header is at least 25 bytes.
     if (sectionCount > (bytes.size() / 25) + 1)
-        throw std::runtime_error("velox v2: implausible section count");
+        throw std::runtime_error("Manivecta v2: implausible section count");
 
     archive.sections.reserve(static_cast<size_t>(sectionCount));
     for (uint64_t i = 0; i < sectionCount; ++i) {
@@ -559,7 +559,7 @@ ArchiveV2 unpackArchiveV2(const std::vector<uint8_t>& bytes) {
         uint32_t computedCrc = crc32(bytes.data(), crcOffset);
         if (storedCrc != computedCrc)
             throw std::runtime_error(
-                "velox v2: archive CRC mismatch (corrupted data)");
+                "Manivecta v2: archive CRC mismatch (corrupted data)");
     }
 
     // Extract metadata from the Metadata section if present.
@@ -678,7 +678,7 @@ bool IncrementalSerializer::nextChunk(size_t maxBodies) {
 
 ArchiveV2 IncrementalSerializer::finish() {
     if (finished_)
-        throw std::runtime_error("velox v2: IncrementalSerializer already finished");
+        throw std::runtime_error("Manivecta v2: IncrementalSerializer already finished");
     finished_ = true;
 
     ArchiveV2 archive;
@@ -733,7 +733,7 @@ bool IncrementalDeserializer::nextChunk() {
 
 void IncrementalDeserializer::finish() {
     if (finished_)
-        throw std::runtime_error("velox v2: IncrementalDeserializer already finished");
+        throw std::runtime_error("Manivecta v2: IncrementalDeserializer already finished");
     finished_ = true;
 
     // Reassemble all body chunks into a single V1 blob.
@@ -783,7 +783,7 @@ std::string exportWorldJson(const World& world, int indent) {
     const std::string i2 = manivecta::indent(2, indent);
 
     os << i0 << "{\n";
-    os << i1 << "\"format\": \"velox-scene-v2\",\n";
+    os << i1 << "\"format\": \"Manivecta-scene-v2\",\n";
     os << i1 << "\"version\": " << kSerializationV2Version << ",\n";
 
     // Gravity & settings.
@@ -849,7 +849,7 @@ std::string exportArchiveJson(const ArchiveV2& archive, int indent) {
     const std::string i2 = manivecta::indent(2, indent);
 
     os << i0 << "{\n";
-    os << i1 << "\"format\": \"velox-archive-v2\",\n";
+    os << i1 << "\"format\": \"Manivecta-archive-v2\",\n";
     os << i1 << "\"version\": " << archive.version << ",\n";
     os << i1 << "\"metadata\": \"" << jsonEscape(archive.metadata) << "\",\n";
     os << i1 << "\"sectionCount\": " << archive.sections.size() << ",\n";

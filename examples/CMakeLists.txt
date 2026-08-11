@@ -168,7 +168,7 @@ if(BUILD_TESTING)
 endif()
 
 # Optional Dear ImGui interactive debug overlay. Off by default so the core
-# build never depends on ImGui; enable with -DVELOX_BUILD_IMGUI_EXAMPLE=ON and
+# build never depends on ImGui; enable with -DMANIVECTA_BUILD_IMGUI_EXAMPLE=ON and
 # make ImGui discoverable (e.g. -DCMAKE_PREFIX_PATH=<imgui-install>).
 option(MANIVECTA_BUILD_IMGUI_EXAMPLE "Build the Dear ImGui debug overlay example" OFF)
 if(MANIVECTA_BUILD_IMGUI_EXAMPLE)

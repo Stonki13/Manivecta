@@ -7,7 +7,7 @@
  *        properties, a self-contained GJK/EPA narrow phase, and a lightweight
  *        V-HACD-style convex decomposition.
  *
- * The module is header-only and depends solely on `velox/math.h`. Every
+ * The module is header-only and depends solely on `Manivecta/math.h`. Every
  * geometry routine that the narrow phase needs is marked @ref MANIVECTA_HD so the
  * exact same code runs on the CPU and CUDA backends. Mass-property and
  * decomposition *builders* are host-only (they allocate) and are guarded out

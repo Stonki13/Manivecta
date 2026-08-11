@@ -5,7 +5,7 @@
 namespace manivecta {
 
 // External task system interface for game engine integration.
-// Implement this to use your engine's job scheduler instead of Velox's
+// Implement this to use your engine's job scheduler instead of Manivecta's
 // internal worker pool. This is critical for engines like Unreal or Godot
 // that have their own task graphs and want to avoid thread oversubscription.
 class TaskSystem {

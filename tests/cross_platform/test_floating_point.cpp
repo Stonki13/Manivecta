@@ -1,4 +1,4 @@
-﻿// Cross-platform floating-point behavior tests for Velox.
+﻿// Cross-platform floating-point behavior tests for Manivecta.
 //
 // Verifies that IEEE 754 single-precision semantics are consistent across
 // platforms and compilers. These tests catch:
@@ -191,7 +191,7 @@ TEST_SUITE("cross_platform.floating_point") {
         CHECK(std::nearbyint(-1.5f) == -2.0f);
     }
 
-    TEST_CASE("Velox math functions produce consistent results") {
+    TEST_CASE("Manivecta math functions produce consistent results") {
         SUBCASE("normalize produces unit length") {
             Vec3 v{3.0f, 4.0f, 0.0f};
             Vec3 n = normalize(v);

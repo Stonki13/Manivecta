@@ -12,7 +12,7 @@ namespace manivecta {
  * @brief Island-based sleeping with configurable thresholds, gradual sleep,
  *        contact stability tracking, sleep/wake callbacks, and statistics.
  *
- * The @ref SleepManager encapsulates Velox's improved sleep algorithm. Bodies
+ * The @ref SleepManager encapsulates Manivecta's improved sleep algorithm. Bodies
  * whose island stays below configurable motion thresholds for long enough are
  * put to sleep (zero simulation cost until something touches them). An optional
  * *drowsy* intermediate state reduces the simulation rate before full sleep,
@@ -217,7 +217,7 @@ struct SleepCallbacks {
 /**
  * @brief Island-based sleep manager with configurable thresholds and gradual sleep.
  *
- * The SleepManager encapsulates the improved Velox sleep algorithm:
+ * The SleepManager encapsulates the improved Manivecta sleep algorithm:
  *
  * 1. **Island formation**: Union-find over dynamic-dynamic contacts and joints
  *    groups bodies into independent islands.

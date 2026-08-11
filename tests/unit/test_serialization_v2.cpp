@@ -331,7 +331,7 @@ TEST_CASE("v2 JSON export produces valid structure") {
 
     std::string json = exportWorldJson(world);
     CHECK_FALSE(json.empty());
-    CHECK(json.find("\"velox-scene-v2\"") != std::string::npos);
+    CHECK(json.find("\"Manivecta-scene-v2\"") != std::string::npos);
     CHECK(json.find("\"bodyCount\": 2") != std::string::npos);
     CHECK(json.find("\"Sphere\"") != std::string::npos);
     CHECK(json.find("\"Box\"") != std::string::npos);
@@ -345,7 +345,7 @@ TEST_CASE("v2 archive JSON export") {
                                                   true, true, true, "json test"});
     std::string json = exportArchiveJson(archive);
     CHECK_FALSE(json.empty());
-    CHECK(json.find("\"velox-archive-v2\"") != std::string::npos);
+    CHECK(json.find("\"Manivecta-archive-v2\"") != std::string::npos);
     CHECK(json.find("\"sectionCount\"") != std::string::npos);
 }
 

@@ -1,4 +1,4 @@
-﻿// Profiler demo — shows how to instrument a Velox simulation, read the
+﻿// Profiler demo — shows how to instrument a Manivecta simulation, read the
 // per-frame time breakdown, track memory, mark GPU/CPU sync points, and export
 // a Chrome Trace Event Format file for interactive visualization.
 //

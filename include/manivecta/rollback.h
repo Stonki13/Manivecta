@@ -2,7 +2,7 @@
 // Deterministic multiplayer toolkit: canonical state hashing, compact delta
 // snapshots, a bounded local rollback buffer, and first-divergence
 // diagnostics — the missing pieces for client-side prediction and
-// server-reconciliation netcode on top of Velox's existing deterministic
+// server-reconciliation netcode on top of Manivecta's existing deterministic
 // replay foundation (serialization.h) and cross-platform bitwise CPU
 // determinism guarantee.
 //

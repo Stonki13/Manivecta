@@ -1,4 +1,4 @@
-﻿// Velox benchmark: CPU vs CUDA backend on three scenes.
+﻿// Manivecta benchmark: CPU vs CUDA backend on three scenes.
 //   A) N-sphere rain into a walled floor (dense dynamic-dynamic contact)
 //   B) sphere rain onto a procedurally bumpy triangle-mesh terrain (BVH)
 //   C) independent distance constraints (joint solver throughput)
@@ -102,7 +102,7 @@ static void sceneMeshArchipelago(manivecta::World& w, int meshCount,
 int main(int argc, char** argv) {
     const int steps = argc > 1 ? std::max(1, std::atoi(argv[1])) : 10;
     const int samples = argc > 2 ? std::max(1, std::atoi(argv[2])) : 3;
-    std::printf("Velox benchmark: median ms per step, %d steps, %d samples, 60 Hz\n\n",
+    std::printf("Manivecta benchmark: median ms per step, %d steps, %d samples, 60 Hz\n\n",
                 steps, samples);
 
     struct Configuration {

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// Velox structured error handling.
+// Manivecta structured error handling.
 //
 // Every exception thrown by the engine derives from ManivectaException, which
 // carries a machine-readable ErrorCode, source-location context (file, line,
@@ -305,10 +305,10 @@ inline const char* defaultSuggestion(ErrorCode code) {
         return "The blob contains extra bytes after the scene payload. "
                "Verify the data was not concatenated with unrelated content.";
     case ErrorCode::SerializedBadMagic:
-        return "The data does not start with the Velox magic number. "
-               "Verify this is a Velox scene blob, not another format.";
+        return "The data does not start with the Manivecta magic number. "
+               "Verify this is a Manivecta scene blob, not another format.";
     case ErrorCode::SerializedVersionMismatch:
-        return "The scene was serialized by a newer Velox version. "
+        return "The scene was serialized by a newer Manivecta version. "
                "Upgrade the engine or re-export with a compatible version.";
     case ErrorCode::SerializedLayoutMismatch:
         return "A serialized struct size does not match this build. "
@@ -426,7 +426,7 @@ public:
 
     // Multi-line diagnostic string including the recovery suggestion.
     std::string detailed() const {
-        std::string d = "velox error ";
+        std::string d = "Manivecta error ";
         d += errorCodeName(code_);
         d += " (";
         d += std::to_string(static_cast<uint32_t>(code_));
@@ -447,7 +447,7 @@ private:
     // Compose the single-line what() string.
     static std::string buildWhat(ErrorCode code, const char* msg,
                                  const char* file, int line) {
-        std::string w = "velox: ";
+        std::string w = "Manivecta: ";
         w += msg;
         w += " [";
         w += errorCodeName(code);

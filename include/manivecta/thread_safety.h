@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// Thread-safety utilities for the Velox public API.
+// Thread-safety utilities for the Manivecta public API.
 //
 // This header is host-only (it is not part of the CUDA narrow-phase path) and
 // provides four groups of building blocks that gameplay and tooling code can
@@ -17,7 +17,7 @@
 //
 // Everything here is header-only and depends only on the C++17 standard
 // library, so it can be included from any translation unit without linking
-// additional Velox objects.
+// additional Manivecta objects.
 
 #include <array>
 #include <atomic>

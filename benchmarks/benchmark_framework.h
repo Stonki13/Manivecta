@@ -16,7 +16,7 @@
 //                             the schema scripts/run_benchmarks.py expects) or
 //                             as a human-readable table / CSV.
 //
-// The framework deliberately does not depend on Velox; each benchmark supplies
+// The framework deliberately does not depend on Manivecta; each benchmark supplies
 // its own scene setup and a callable that performs one measured iteration and
 // returns a duration in milliseconds. This keeps the statistics portable and
 // lets the same harness time whole steps, individual phases, or scene queries.

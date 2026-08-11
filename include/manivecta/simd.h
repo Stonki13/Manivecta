@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// Velox SIMD acceleration layer.
+// Manivecta SIMD acceleration layer.
 //
 // Provides SSE2/AVX2 (x86), NEON (AArch64), and portable scalar
 // implementations of the vector/matrix primitives used by the physics

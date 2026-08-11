@@ -1,5 +1,5 @@
 ﻿#pragma once
-// Velox — hierarchical performance profiler.
+// Manivecta — hierarchical performance profiler.
 //
 // A self-contained, header-only instrumentation toolkit whose job is to make
 // the engine's performance bottlenecks *visible and actionable*. It is built
@@ -372,7 +372,7 @@ public:
         FrameBreakdown frame = lastBreakdown();
         MemoryStats memory = memoryStats();
 
-        std::printf("\n==== Velox Profiler Report ====\n");
+        std::printf("\n==== Manivecta Profiler Report ====\n");
         std::printf("Frame #%llu: %.3f ms\n",
                     static_cast<unsigned long long>(frame.frameIndex), frame.frameMs);
 
@@ -441,7 +441,7 @@ public:
         // Process label.
         comma();
         file << "{\"name\":\"process_name\",\"ph\":\"M\",\"pid\":0,\"tid\":0,"
-             << "\"args\":{\"name\":\"Velox\"}}";
+             << "\"args\":{\"name\":\"Manivecta\"}}";
 
         for (const detail::RawZone& zone : zones_) {
             comma();

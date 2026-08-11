@@ -1,4 +1,4 @@
-#include "diff_test.h"
+﻿#include "diff_test.h"
 
 // Jolt execution of the shared scene descriptors. Boilerplate follows Jolt's
 // HelloWorld sample: two broad-phase layers (static / moving).
@@ -156,7 +156,7 @@ Trajectory runJolt(const SceneDesc& scene) {
             isStatic ? Layers::NON_MOVING : Layers::MOVING);
         settings.mRestitution = desc.restitution;
         settings.mFriction = desc.friction;
-        // Match Velox: no implicit velocity damping (Jolt defaults to 0.05).
+        // Match Manivecta: no implicit velocity damping (Jolt defaults to 0.05).
         settings.mLinearDamping = 0.0f;
         settings.mAngularDamping = 0.0f;
         settings.mAllowSleeping = desc.allowSleep;
@@ -166,7 +166,7 @@ Trajectory runJolt(const SceneDesc& scene) {
             settings.mMassPropertiesOverride.mMass = desc.mass;
             settings.mLinearVelocity = toJolt(desc.initialVelocity);
             settings.mAngularVelocity = toJolt(desc.initialAngularVelocity);
-            // Velox always integrates gyroscopic precession (momentum-
+            // Manivecta always integrates gyroscopic precession (momentum-
             // preserving orientation advance); Jolt makes it opt-in.
             settings.mApplyGyroscopicForce = desc.gyroscopic;
             if (desc.gyroscopic) settings.mMaxAngularVelocity = 100.0f;
@@ -198,7 +198,7 @@ Trajectory runJolt(const SceneDesc& scene) {
             // Jolt's HingeConstraint internally negates the target velocity
             // relative to its hinge-axis sign convention (see
             // HingeConstraint.cpp's CalculateConstraintProperties call),
-            // opposite to Velox's convention where motorSpeed is the
+            // opposite to Manivecta's convention where motorSpeed is the
             // relative angular velocity of B about A directly along
             // worldAxis. Compensate here so both engines spin the same way.
             hinge->SetTargetAngularVelocity(-joint.motorSpeed);

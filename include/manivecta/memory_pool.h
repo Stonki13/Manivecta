@@ -134,7 +134,7 @@ public:
         : alignment_(alignment ? alignment : alignof(std::max_align_t)),
           blocksPerChunk_(blocksPerChunk ? blocksPerChunk : 1) {
         if (blockSize == 0)
-            throw std::invalid_argument("velox: pool block size must be > 0");
+            throw std::invalid_argument("Manivecta: pool block size must be > 0");
         // A free block must hold the intrusive next-pointer.
         size_t minSize = std::max(blockSize, sizeof(void*));
         stride_ = detail::roundUp(minSize, alignment_);
@@ -357,7 +357,7 @@ public:
           maxSize_(maxSize ? maxSize : kDefaultMaxSize) {
         if (maxSize_ < minSize_)
             throw std::invalid_argument(
-                "velox: slab maxSize must be >= minSize");
+                "Manivecta: slab maxSize must be >= minSize");
         // Build one pool per power-of-two class in [minSize_, maxSize_].
         for (size_t classSize = minSize_; classSize <= maxSize_; classSize <<= 1) {
             classes_.emplace_back(

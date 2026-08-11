@@ -4,7 +4,7 @@
 
 namespace manivecta {
 
-// Semantic version of the public Velox API. CMake reads these constants when
+// Semantic version of the public Manivecta API. CMake reads these constants when
 // configuring the package, so installed package metadata cannot drift from the
 // headers consumers compile against.
 inline constexpr uint32_t kVersionMajor = 1;

@@ -10,9 +10,9 @@ extern "C" {
 
 /**
  * @file MANIVECTA_c.h
- * @brief C language binding for the Velox physics engine.
+ * @brief C language binding for the Manivecta physics engine.
  *
- * This header exposes a flat, opaque-handle API for embedding Velox in C
+ * This header exposes a flat, opaque-handle API for embedding Manivecta in C
  * programs or foreign-language runtimes (C#, Python, Rust, ...). It wraps a
  * subset of the C++ `manivecta::World` surface. All state lives behind the opaque
  * @ref MANIVECTA_World handle; bodies and joints are referenced by integer ids.
