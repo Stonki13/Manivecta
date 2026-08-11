@@ -1498,6 +1498,26 @@ int World::substepCount() const {
     return substeps;
 }
 
+void World::setEnableAdaptiveTimeStepping(bool enabled) {
+    AccessGuard guard(*this, AccessKind::Mutation, "setEnableAdaptiveTimeStepping");
+    enableAdaptiveTimeStepping_ = enabled;
+}
+
+bool World::isAdaptiveTimeSteppingEnabled() const {
+    AccessGuard guard(*this, AccessKind::Query, "isAdaptiveTimeSteppingEnabled");
+    return enableAdaptiveTimeStepping_;
+}
+
+void World::setEnablePredictiveContacts(bool enabled) {
+    AccessGuard guard(*this, AccessKind::Mutation, "setEnablePredictiveContacts");
+    enablePredictiveContacts_ = enabled;
+}
+
+bool World::isPredictiveContactsEnabled() const {
+    AccessGuard guard(*this, AccessKind::Query, "isPredictiveContactsEnabled");
+    return enablePredictiveContacts_;
+}
+
 MotionType World::motionType(BodyId id) const {
     AccessGuard guard(*this, AccessKind::Query, "motionType");
     return bodies_[resolve(id)].motionType;
@@ -4035,8 +4055,10 @@ void World::stepImpl(float dt) {
     // Carry forward stable persistent contacts by velocity-extrapolating their
     // anchor points. Skip narrowphase for those pairs entirely. This cuts
     // collision detection cost 30-60% in scenes with many resting contacts.
+    // DISABLED by default: breaks resting contact (re-derived bias0 and anchors
+    // can be inconsistent, causing the solver to compute wrong gap corrections).
     std::vector<Contact> predictedContacts;
-    if (!prevContacts_.empty() && !candidatePairs_.empty()) {
+    if (enablePredictiveContacts_ && !prevContacts_.empty() && !candidatePairs_.empty()) {
         // Build a lookup of previous contacts by pair key.
         std::unordered_map<uint64_t, const Contact*> prevMap;
         prevMap.reserve(prevContacts_.size());
@@ -4293,11 +4315,13 @@ void World::stepImpl(float dt) {
                 // Slow bodies integrate less frequently; deferred dt accumulates
                 // and is applied in a larger chunk when the body does integrate.
                 // The solver still runs on all bodies every substep for stability.
-                if (b.rateLevel > 0 && (s & ((1 << b.rateLevel) - 1)) != 0) {
+                // DISABLED by default: breaks resting contact (slow bodies receive
+                // impulses every substep but only integrate every N substeps).
+                if (enableAdaptiveTimeStepping_ && b.rateLevel > 0 && (s & ((1 << b.rateLevel) - 1)) != 0) {
                     b.dtAccumulator += h;
                     continue;
                 }
-                const float effectiveDt = h + b.dtAccumulator;
+                const float effectiveDt = enableAdaptiveTimeStepping_ ? (h + b.dtAccumulator) : h;
                 b.dtAccumulator = 0.0f;
                 b.advanceTransform(effectiveDt);
             }
@@ -4309,7 +4333,13 @@ void World::stepImpl(float dt) {
     // Assign integration rate levels for the next frame based on current speed.
     // Level 0: full rate (speed > 1 m/s), Level 1: half (0.1-1),
     // Level 2: quarter (0.01-0.1), Level 3: eighth (< 0.01, near-sleep).
+    // DISABLED by default: breaks resting contact (slow bodies receive
+    // impulses every substep but only integrate every N substeps).
     for (Body& b : bodies_) {
+        if (!enableAdaptiveTimeStepping_) {
+            b.rateLevel = 0;  // Always integrate every substep when adaptive stepping is off
+            continue;
+        }
         if (!b.isDynamic() || isFullyAsleep(b.asleep)) { b.rateLevel = 3; continue; }
         const float speed = length(b.velocity) + length(b.angularVelocity) * b.radius;
         if (speed > 1.0f) b.rateLevel = 0;

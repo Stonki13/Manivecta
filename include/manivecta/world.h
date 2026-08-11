@@ -466,6 +466,22 @@ public:
     Vec3 gravityValue() const;     ///< Thread-safe gravity getter.
     void setSubsteps(int value);   ///< Thread-safe substep setter.
     int substepCount() const;      ///< Thread-safe substep getter.
+
+    /// @brief Enable adaptive time stepping (disabled by default).
+    /// When enabled, slow bodies integrate less frequently. CAUTION: disabled by
+    /// default because it breaks resting contact — slow bodies receive contact
+    /// impulses every substep but apply velocity updates only every N substeps,
+    /// leading to unresolved penetration. See GitHub issue: 10 novel features commit.
+    void setEnableAdaptiveTimeStepping(bool enabled);
+    bool isAdaptiveTimeSteppingEnabled() const;
+
+    /// @brief Enable predictive contact carrying (disabled by default).
+    /// When enabled, persistent contacts skip narrowphase and extrapolate anchors
+    /// and bias. CAUTION: disabled by default because it breaks resting contact —
+    /// re-derived bias0 and local anchors can be inconsistent, causing the solver
+    /// to compute wrong gap corrections. See GitHub issue: 10 novel features commit.
+    void setEnablePredictiveContacts(bool enabled);
+    bool isPredictiveContactsEnabled() const;
     /// @}
 
     /// @name Body creation
@@ -951,6 +967,8 @@ private:
     GPUResidentMode gpuResidentMode_ = GPUResidentMode::Disabled;
     TaskSystem* taskSystem_ = nullptr;
     bool fallbackToCPU_ = false;
+    bool enableAdaptiveTimeStepping_ = false;  ///< Adaptive time stepping (disabled by default, breaks resting contact).
+    bool enablePredictiveContacts_ = false;    ///< Predictive contact carrying (disabled by default, breaks resting contact).
     WorldCcdDefaults ccdDefaults_;
     WorldMultiToiSettings multiToiSettings_;
     SolverOptions solverOptions_;
