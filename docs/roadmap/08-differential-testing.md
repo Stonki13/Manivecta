@@ -2,7 +2,7 @@
 
 ## Goal
 
-Run identical simulation scenes in Velox, Jolt Physics, and Bullet Physics simultaneously and compare trajectories, energies, and contact forces statistically. This catches regressions that unit tests miss (e.g., a solver change that subtly alters stacking behavior) by providing a ground-truth reference from battle-tested engines.
+Run identical simulation scenes in Manivecta, Jolt Physics, and Bullet Physics simultaneously and compare trajectories, energies, and contact forces statistically. This catches regressions that unit tests miss (e.g., a solver change that subtly alters stacking behavior) by providing a ground-truth reference from battle-tested engines.
 
 ## Public API
 
@@ -53,7 +53,7 @@ struct DiffTestResult {
     bool passed = false;                 // true if all deltas within tolerance
 };
 
-// Run a scene through Velox and return the per-frame state log.
+// Run a scene through Manivecta and return the per-frame state log.
 std::vector<FrameState> runVeloxScene(const DiffTestScene& scene);
 
 // Compare two engine outputs; returns statistical diff result.
@@ -98,7 +98,7 @@ struct FrameState {
 **Differential testing workflow:**
 
 1. **Define scenes as data.** Each scene is a plain struct (DiffTestScene) that can be serialized to JSON for sharing between CI runs and human review. Scenes include: gravity, substeps, dt, body descriptions with deterministic random seeds, force events at specific frames, and which bodies to track.
-2. **Run Velox deterministically.** Execute the scene through `World::step()` with fixed dt and substeps. At each frame, sample tracked bodies' positions, orientations, velocities, angular velocities into a FrameState.
+2. **Run Manivecta deterministically.** Execute the scene through `World::step()` with fixed dt and substeps. At each frame, sample tracked bodies' positions, orientations, velocities, angular velocities into a FrameState.
 3. **Run reference engine (Jolt/Bullet).** A separate test binary links against Jolt or Bullet, runs the same DiffTestScene description (parsed from JSON), and produces FrameStates in the same format. The scene parser is engine-agnostic; only the execution layer differs.
 4. **Compare statistically.** For each tracked body, compute:
    - Max absolute position delta across all frames
@@ -118,7 +118,7 @@ struct FrameState {
 
 **New files:**
 - `tests/diff_test.h` — DiffTestScene, DiffTestResult, FrameState definitions
-- `tests/diff_test.cpp` — Velox execution and comparison logic
+- `tests/diff_test.cpp` — Manivecta execution and comparison logic
 - `tests/scenes/stack_of_boxes.json` — canonical test scene data
 - `tests/scenes/pendulum.json`
 - `tests/scenes/rain.json`
@@ -132,9 +132,9 @@ struct FrameState {
 
 ## Tests
 
-1. **Velox vs Velox self-comparison:** Run the same scene twice through Velox with identical seeds. Max delta must be < 1e-8 (machine epsilon). Catches non-determinism in the solver.
-2. **Stack of boxes: Velox vs Jolt.** Both engines simulate a 10-box tower for 10 seconds. Position deltas < 5 mm, energy drift < 2%. Catches stacking regressions.
-3. **Pendulum energy conservation.** 60-second pendulum swing; energy drift must be < 0.5% in both engines. If Velox drifts at 2% while Jolt drifts at 0.3%, investigate Velox's integration scheme.
+1. **Manivecta vs Manivecta self-comparison:** Run the same scene twice through Manivecta with identical seeds. Max delta must be < 1e-8 (machine epsilon). Catches non-determinism in the solver.
+2. **Stack of boxes: Manivecta vs Jolt.** Both engines simulate a 10-box tower for 10 seconds. Position deltas < 5 mm, energy drift < 2%. Catches stacking regressions.
+3. **Pendulum energy conservation.** 60-second pendulum swing; energy drift must be < 0.5% in both engines. If Manivecta drifts at 2% while Jolt drifts at 0.3%, investigate Manivecta's integration scheme.
 4. **Bullet-through-walls CCD.** Sphere at 2 km/s through 3 walls; both engines must register all 3 impacts within ±1 frame. Catches TOI calculation regressions.
 
 ## Acceptance
@@ -151,4 +151,4 @@ struct FrameState {
 
 - Different engines use different integration schemes (explicit Euler vs symplectic Euler vs RK4); even with identical initial conditions, trajectories will diverge over time. The tolerance must be generous enough to allow this natural divergence while still catching regressions.
 - Jolt and Bullet may not be available in all CI environments. Must make the differential test optional (skip if reference engine not linked) rather than a hard requirement.
-- Scene JSON format must be engine-agnostic; if Velox adds a new shape type, the JSON parser for Jolt/Bullet must be updated too. Consider a shared schema definition file.
+- Scene JSON format must be engine-agnostic; if Manivecta adds a new shape type, the JSON parser for Jolt/Bullet must be updated too. Consider a shared schema definition file.

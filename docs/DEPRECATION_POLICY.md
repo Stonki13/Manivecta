@@ -1,6 +1,6 @@
 ﻿# Deprecation Policy
 
-Velox is pre-1.0 software. Source compatibility is a goal, but the ABI is not
+Manivecta is pre-1.0 software. Source compatibility is a goal, but the ABI is not
 stable until a 1.0 release explicitly says otherwise.
 
 Public APIs scheduled for replacement are marked with

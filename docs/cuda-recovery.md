@@ -15,7 +15,7 @@ if (world.isOnCPUBackend()) {
 }
 ```
 
-`FallbackToCPU` is the default. Before dispatching CUDA work, Velox snapshots
+`FallbackToCPU` is the default. Before dispatching CUDA work, Manivecta snapshots
 the complete observable World state. If CUDA reports out-of-memory, unavailable
 devices, an invalid context, a launch failure, a timeout, or an unknown runtime
 failure, it discards the partial host state, switches to CPU, and re-runs the

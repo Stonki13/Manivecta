@@ -45,10 +45,10 @@ inline SolverPreset PresetStacking()    { /* stack stabilization on */ }
 
 ## Data structures
 
-- `FrictionModel`, `IterationPolicy` — new enums in `include/velox/solver.h`.
-- `SolverOptions` struct — new file `include/velox/solver.h`.
-- `SolverPreset` struct — new file `include/velox/solver.h`.
-- `World::solverOptions_` member — added to `include/velox/world.h`.
+- `FrictionModel`, `IterationPolicy` — new enums in `include/Manivecta/solver.h`.
+- `SolverOptions` struct — new file `include/Manivecta/solver.h`.
+- `SolverPreset` struct — new file `include/Manivecta/solver.h`.
+- `World::solverOptions_` member — added to `include/Manivecta/world.h`.
 
 ## Algorithm
 
@@ -71,7 +71,7 @@ inline SolverPreset PresetStacking()    { /* stack stabilization on */ }
 
 ## Files
 
-- `include/velox/solver.h` — new header with SolverOptions, presets
+- `include/Manivecta/solver.h` — new header with SolverOptions, presets
 - `src/solver.cpp` — implement friction cone solver path, adaptive iteration loop
 - `tests/solver_options.cpp` — test file
 

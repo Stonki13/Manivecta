@@ -1,4 +1,4 @@
-# Velox Next-Gen Feature Roadmap
+﻿# Manivecta Next-Gen Feature Roadmap
 
 **Status:** DRAFT — pending AI/ML fork design agent
 **Date:** 2026-07-25
@@ -10,7 +10,7 @@
 
 No physics engine offers more than 2 of 10 advanced capabilities. The intersection
 of GPU-native + differentiable + adaptive + unified is **completely empty**.
-Velox can own this space.
+Manivecta can own this space.
 
 ---
 
@@ -99,7 +99,7 @@ Velox can own this space.
 
 ---
 
-## AI/ML Fork: "Velox AI" (separate repo)
+## AI/ML Fork: "Manivecta AI" (separate repo)
 
 *Pending design agent — will cover:*
 - Differentiable physics via adjoint/unrolled backprop
@@ -130,7 +130,7 @@ v2.0 (6-12 months):
   #9 Differentiable Physics  [8 weeks]  ← builds on #6
   #10 JGS2 GPU Solver       [8 weeks]  ← GPU deformables
 
-Velox AI (parallel track):
+Manivecta AI (parallel track):
   Phase 1: Python bindings + batched sim
   Phase 2: Differentiable solver
   Phase 3: Robotics features (URDF, actuators, sensors)
@@ -139,10 +139,10 @@ Velox AI (parallel track):
 
 ---
 
-## What Makes Velox Special (Positioning)
+## What Makes Manivecta Special (Positioning)
 
 > "The only physics engine that is simultaneously GPU-native, differentiable,
 > adaptive, and perceptually rich — with physics-driven LOD, physics-based
 > sound, and material-level simulation that no other engine offers."
 
-No competitor offers even 2 of these 10 features. Velox can own all 10.
+No competitor offers even 2 of these 10 features. Manivecta can own all 10.

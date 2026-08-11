@@ -59,10 +59,10 @@ struct ManifoldResult {
 
 ## Data structures
 
-- `ContactFeature` enum — new, lives in `include/velox/world.h` alongside `ContactEventType`.
-- `ManifoldPoint` struct — new file `include/velox/manifold.h`. Carries feature ids and per-point material values.
-- `Manifold` struct — new file `include/velox/manifold.h`. Holds up to 8 points with a stable feature key for warm-start lookup against the previous frame's contact array.
-- `Body::featureData` field (optional) — stores QuickHull mass-face indices computed at creation, used as persistent face ids during clipping. Lives in `include/velox/body.h`.
+- `ContactFeature` enum — new, lives in `include/Manivecta/world.h` alongside `ContactEventType`.
+- `ManifoldPoint` struct — new file `include/Manivecta/manifold.h`. Carries feature ids and per-point material values.
+- `Manifold` struct — new file `include/Manivecta/manifold.h`. Holds up to 8 points with a stable feature key for warm-start lookup against the previous frame's contact array.
+- `Body::featureData` field (optional) — stores QuickHull mass-face indices computed at creation, used as persistent face ids during clipping. Lives in `include/Manivecta/body.h`.
 
 ## Algorithm
 
@@ -80,13 +80,13 @@ For convex-hull pairs specifically: use QuickHull mass faces as the polygon vert
 ## Files
 
 **New files:**
-- `include/velox/manifold.h` — ManifoldPoint, Manifold, ContactFeature definitions
+- `include/Manivecta/manifold.h` — ManifoldPoint, Manifold, ContactFeature definitions
 - `src/manifold.cpp` — Sutherland-Hodgman clipping implementation
 - `src/manifold.h` — inline manifold generation helpers (MANIVECTA_HD)
 
 **Modified files:**
-- `include/velox/body.h` — add optional feature data fields for hull face indices
-- `include/velox/world.h` — add ContactFeature enum, ManifoldResult type alias
+- `include/Manivecta/body.h` — add optional feature data fields for hull face indices
+- `include/Manivecta/world.h` — add ContactFeature enum, ManifoldResult type alias
 - `src/narrowphase.h` — replace `planeConvex` / `convexConvex` emit logic with manifold generation; keep GJK/EPA as the penetration oracle that feeds the clipping plane
 - `src/solver.cpp` — consume Manifold arrays instead of flat Contact arrays for warm starting
 

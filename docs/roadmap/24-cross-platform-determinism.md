@@ -2,7 +2,7 @@
 
 ## Goal
 
-Ensure that Velox produces bit-identical simulation results on Windows (MSVC), Linux (GCC, Clang), and any future platform. This is required for lockstep multiplayer where multiple clients must simulate the same scene in sync. Achieved by enforcing fixed-order floating-point operations, disabling FMA instructions, and using deterministic data structures.
+Ensure that Manivecta produces bit-identical simulation results on Windows (MSVC), Linux (GCC, Clang), and any future platform. This is required for lockstep multiplayer where multiple clients must simulate the same scene in sync. Achieved by enforcing fixed-order floating-point operations, disabling FMA instructions, and using deterministic data structures.
 
 ## Public API
 
@@ -25,7 +25,7 @@ public:
 
 ## Data structures
 
-- `DeterminismMode` enum — new, lives in `include/velox/world.h`.
+- `DeterminismMode` enum — new, lives in `include/Manivecta/world.h`.
 - `World::determinismMode_` member — added to World.
 
 ## Algorithm
@@ -50,7 +50,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add DeterminismMode enum and accessor
+- `include/Manivecta/world.h` — add DeterminismMode enum and accessor
 - `cmake/determinism.cmake` — new file with compiler flag configuration for strict determinism
 - `src/math.h` — add MANIVECTA_FMA_DISABLE macro that prevents FMA contraction
 

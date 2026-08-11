@@ -1,8 +1,8 @@
-# Platform Support
+﻿# Platform Support
 
 ## CPU
 
-Velox's CPU backend is the portable reference backend. It uses C++17 and the
+Manivecta's CPU backend is the portable reference backend. It uses C++17 and the
 standard threading library, with no Intel- or AMD-specific instruction-set
 requirement. Configure a portable build with:
 
@@ -19,7 +19,7 @@ across Intel and AMD systems should select `BackendType::Cpu` explicitly.
 ## GPU
 
 The current accelerator implementation is NVIDIA CUDA only. AMD and Intel GPUs
-run Velox through the CPU backend today. They are not CUDA-compatible and must
+run Manivecta through the CPU backend today. They are not CUDA-compatible and must
 not be presented as GPU-accelerated targets.
 
 Supporting their GPUs requires a separate portable accelerator backend with

@@ -1,4 +1,4 @@
-# CUDA Error Recovery Notes
+﻿# CUDA Error Recovery Notes
 
 ## Design
 
@@ -19,7 +19,7 @@ reported free value can be zero despite a valid allocation.
 
 ## Verification
 
-`cuda_recovery_demo` is registered as `velox.cuda_recovery`. It skips on a
+`cuda_recovery_demo` is registered as `Manivecta.cuda_recovery`. It skips on a
 CPU-only system. With CUDA it injects simulated allocation failure and device
 loss independently, checks the world retries on CPU with finite body state,
 restores CUDA and steps again, then injects simulated device loss under

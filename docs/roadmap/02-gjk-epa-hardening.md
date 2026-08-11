@@ -37,9 +37,9 @@ GeometryDiagnostics queryGeometryDiagnostics(const Body& body) const;
 
 ## Data structures
 
-- `GeometryQuality` enum — new, lives in `include/velox/body.h`. Per-body quality hint stored as a uint8_t field on `Body`.
+- `GeometryQuality` enum — new, lives in `include/Manivecta/body.h`. Per-body quality hint stored as a uint8_t field on `Body`.
 - `GeometryDiagnostics` struct — new file `src/geometry_diagnostics.h`. Computed lazily and cached per body.
-- `Body::geometryQuality` field — added to `include/velox/body.h`, default `Normal`.
+- `Body::geometryQuality` field — added to `include/Manivecta/body.h`, default `Normal`.
 - `Body::diagnosticsCache` — optional cached diagnostics, lives in `src/world.cpp` as a parallel vector keyed by dense index.
 
 ## Algorithm
@@ -67,7 +67,7 @@ GeometryDiagnostics queryGeometryDiagnostics(const Body& body) const;
 - `cmake/fuzz_targets.cmake` — CMake target for fuzz build
 
 **Modified files:**
-- `include/velox/body.h` — add `GeometryQuality` field to Body struct
+- `include/Manivecta/body.h` — add `GeometryQuality` field to Body struct
 - `src/gjk.h` — add degeneracy guards in `gjkDistance`, `expandOverlapSimplex`, `epaPenetration`
 - `CMakeLists.txt` — add fuzz test target (note: per hard rules we do NOT modify CMakeLists; instead document the addition in Files section)
 

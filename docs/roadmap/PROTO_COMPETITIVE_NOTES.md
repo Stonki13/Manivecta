@@ -1,8 +1,8 @@
-﻿# Competitive Positioning: Velox vs Jolt Physics
+﻿# Competitive Positioning: Manivecta vs Jolt Physics
 
 ## Status
 
-Phase 0 audit on `feature/competitive-velox`, branched from `main` at commit
+Phase 0 audit on `feature/competitive-Manivecta`, branched from `main` at commit
 `9dc8f8e`. This document is the working plan for phases 1-5; it is updated
 with exact evidence after every phase's gate.
 
@@ -13,11 +13,11 @@ roadmap items + their `PROTO*_NOTES.md`), `docs/production-readiness.md`,
 `docs/api-stability.md`, `docs/serialization.md`, `docs/threading.md`,
 `docs/performance.md`, `.github/workflows/{ci,cuda,release}.yml`,
 `tests/difftest/` (the existing Jolt differential suite), the full public
-API surface under `include/velox/`, and `benchmarks/`. Jolt's public
+API surface under `include/Manivecta/`, and `benchmarks/`. Jolt's public
 documentation and header comments (from prior general knowledge, not a fresh
 clone) inform the gap analysis; no Jolt source was modified or vendored.
 
-## Velox strengths already implemented (verified by reading code, not marketing copy)
+## Manivecta strengths already implemented (verified by reading code, not marketing copy)
 
 - **Predictive Contact Sweeping CCD**: speculative contacts + iterative
   velocity solve + a conservative-advancement TOI rewind safety net for any
@@ -34,10 +34,10 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
   compute backend at all.
 - **Deterministic replay foundation already exists**: `WorldSnapshot`
   (`World::saveSnapshot/restoreSnapshot`), a versioned binary
-  `SerializedScene` format (`include/velox/serialization.h`), and a
+  `SerializedScene` format (`include/Manivecta/serialization.h`), and a
   `ReplayRecording`/`verifyReplay` pair that re-simulates and reports the
   first mismatching **frame**. Serialization V2
-  (`include/velox/serialization_v2.h`) adds CRC-32 section integrity,
+  (`include/Manivecta/serialization_v2.h`) adds CRC-32 section integrity,
   chunked/incremental serialization for large worlds, JSON/scene-graph
   export, and a V1 migration path.
 - **Cross-platform bitwise determinism is already CI-gated**: strict
@@ -48,8 +48,8 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
 - **Differential correctness vs Jolt** already covers six scenes
   (`sphere_drop`, `box_stack`, `pendulum`, `sphere_roll`, `ccd_wall`,
   `gyro_spin`) with behavioral invariants and statistical tolerances, not
-  brittle identical-trajectory checks, plus a hard bitwise Velox-vs-Velox
-  determinism gate. It already found and fixed four real Velox defects
+  brittle identical-trajectory checks, plus a hard bitwise Manivecta-vs-Manivecta
+  determinism gate. It already found and fixed four real Manivecta defects
   (GJK false overlap, early speculative restitution, CCD losing its
   bounce, rolling-contact anchor lag) — the mechanism this project extends
   in Phase 4 has already paid for itself once.
@@ -60,7 +60,7 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
 - Character controller, raycast vehicle, and a ragdoll authoring builder are
   shipped in the core library with dedicated unit tests.
 - Error handling is a structured `ErrorCode` hierarchy with actionable
-  recovery suggestions (`include/velox/error.h`), a documented ABI-stability
+  recovery suggestions (`include/Manivecta/error.h`), a documented ABI-stability
   policy (`docs/api-stability.md`), and a C API (`MANIVECTA_c.h`) plus a
   versioned stable vtable (`stable_api.h`) for FFI/dynamic-loading
   consumers.
@@ -68,20 +68,20 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
 ## Real gaps vs Jolt (honest, not defensive)
 
 - **Production history.** Jolt has shipped in a real title (Horizon Forbidden
-  West) and is Godot 4's default physics engine. Velox has shipped in
+  West) and is Godot 4's default physics engine. Manivecta has shipped in
   nothing. No amount of internal testing substitutes for that.
-- **Soft bodies.** Jolt has a full soft-body solver. Velox now has a minimal
+- **Soft bodies.** Jolt has a full soft-body solver. Manivecta now has a minimal
   XPBD solver (Phase B): cloth and deformable spheres with distance
   constraints, collision against static rigid bodies. No self-collision,
   no tetrahedral FEM, no two-way rigid-body coupling — see
-  `include/velox/softbody.h` and `docs/known-limitations.md`.
+  `include/Manivecta/softbody.h` and `docs/known-limitations.md`.
 - **Vehicle depth.** Jolt ships `WheeledVehicleController`,
   `TrackedVehicleController`, and `MotorcycleController` with differential
-  and anti-roll-bar tuning. Velox has one raycast vehicle model
-  (`include/velox/vehicle.h`). This is a real, acknowledged gap, not a
+  and anti-roll-bar tuning. Manivecta has one raycast vehicle model
+  (`include/Manivecta/vehicle.h`). This is a real, acknowledged gap, not a
   target for this plan.
 - **Ecosystem maturity.** Jolt has years of public issue history, third-party
-  bindings, and battle-tested edge cases from real shipped games. Velox's
+  bindings, and battle-tested edge cases from real shipped games. Manivecta's
   hardening today comes from its own fuzzers, soaks, and a six-scene Jolt
   differential suite — thorough for its age, but not the same as years of
   production fire.
@@ -89,10 +89,10 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
   gap this plan targets. Jolt does not ship a canonical state hash, a
   bounded rollback ring buffer, delta-snapshot encoding, or first-divergence
   diagnostics either — engines generally leave this to the game's netcode
-  layer. Velox is not behind Jolt here; it is choosing to build the missing
+  layer. Manivecta is not behind Jolt here; it is choosing to build the missing
   piece explicitly rather than leaving it to every integrator to reinvent.
 - **GPU advantage is NVIDIA-only.** CUDA has no AMD/Intel compute path.
-  Framed honestly: Velox's GPU-scale claim only applies to users with an
+  Framed honestly: Manivecta's GPU-scale claim only applies to users with an
   NVIDIA GPU; everyone else compares CPU thread pool to CPU thread pool,
   where the case is far less clear-cut.
 
@@ -102,11 +102,11 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
 GPU-scale rigid-body throughput on NVIDIA hardware, with a debugging
 workflow built for finding the first frame where two runs disagree.**
 
-This is defensible because (a) Velox already has the precondition — CI-gated
+This is defensible because (a) Manivecta already has the precondition — CI-gated
 bitwise cross-platform determinism — that Jolt integrators would have to
 verify themselves before trusting rollback netcode on it; (b) Jolt has zero
 GPU compute path, so any CUDA rigid-body throughput number is an
-apples-to-nothing comparison rather than an apples-to-apples one Velox could
+apples-to-nothing comparison rather than an apples-to-apples one Manivecta could
 lose; and (c) neither engine ships the actual rollback/delta/hash tooling a
 netcode integrator needs, so building it is additive, not a re-litigated
 feature race.
@@ -120,13 +120,13 @@ feature race.
 | 1 | Bounded rollback ring buffer | Configured capacity is a hard cap; pushing past capacity evicts the oldest frame; memory use verified by test, not just documented. |
 | 1 | First-divergence diagnostics | Given two recordings that diverge at a known frame/body/field, the tool reports that exact frame, body index, and field name. |
 | 1 | Prediction-correction sample | Headless CTest demonstrates predict -> diverge -> rollback -> resimulate -> match, with an assertion on the corrected state. |
-| 1 | Determinism preserved | `velox.difftest`-style bitwise Velox-vs-Velox check across 1, 2, and N worker counts in strict mode still passes. |
+| 1 | Determinism preserved | `Manivecta.difftest`-style bitwise Manivecta-vs-Manivecta check across 1, 2, and N worker counts in strict mode still passes. |
 | 2 | Benchmark provenance | JSON output includes hardware identity (CPU name, GPU name if CUDA), git commit hash, scene name, median, p95. |
 | 2 | No unexplained regression | Any CPU scene regressing >10% vs the pre-phase baseline has a written reason in this document or the change is reverted. |
-| 2 | CPU/CUDA parity | Existing `velox.cuda_smoke`-style tolerance check still passes; a new fallback test confirms CPU behavior is unchanged when CUDA is unavailable. |
+| 2 | CPU/CUDA parity | Existing `Manivecta.cuda_smoke`-style tolerance check still passes; a new fallback test confirms CPU behavior is unchanged when CUDA is unavailable. |
 | 3 | Samples run headlessly | Every new example has a CTest entry that runs without a display and exits 0/1 on success/failure. |
 | 3 | No new mandatory dependency | Core library CMake target list is unchanged; new tools are optional targets. |
-| 4 | Regression-per-defect | Every Velox bug the extended differential corpus finds gets one minimized scene added to `tests/difftest/scene_library.cpp`. |
+| 4 | Regression-per-defect | Every Manivecta bug the extended differential corpus finds gets one minimized scene added to `tests/difftest/scene_library.cpp`. |
 | 4 | Invariants, not trajectories | New Jolt-comparison scenes assert behavioral bounds/statistical tolerances, matching the existing `tests/difftest/main.cpp` pattern. |
 | 5 | Feedback scaffolding | Issue templates and a known-limitations doc exist; no telemetry code path executes without an explicit opt-in flag. |
 
@@ -137,8 +137,8 @@ Command: `cmake --build build_verify --config Release -j 16` then
 RTX 5080, CUDA 13.2, MSVC 19.44, 16 logical cores).
 
 Result: clean Release+CUDA build (0 compiler errors). **51/53 CTest suites
-pass (96%).** Two named checks inside `velox.stress` fail reproducibly (same
-failure on both `velox.stress` and its `velox.stress_repeat` rerun):
+pass (96%).** Two named checks inside `Manivecta.stress` fail reproducibly (same
+failure on both `Manivecta.stress` and its `Manivecta.stress_repeat` rerun):
 
 - `sleeping pile (sleeps, wakes on impact)` — FAIL
 - `contact events (begin fires once per touch)` — FAIL
@@ -154,9 +154,9 @@ independently addressing recent regressions on the same subsystems.
 
 ## Phase 1: deterministic multiplayer toolkit — evidence
 
-Added, all in the isolated worktree on `feature/competitive-velox`:
+Added, all in the isolated worktree on `feature/competitive-Manivecta`:
 
-- `include/velox/rollback.h` / `src/rollback.cpp` — a network-facing layer
+- `include/Manivecta/rollback.h` / `src/rollback.cpp` — a network-facing layer
   above the existing `WorldSnapshot` (same-instance rollback) and
   `SerializedScene` (cross-instance/cross-machine transfer):
   - `CanonicalHash computeCanonicalHash(const World&)` / `hashCanonicalBodyState(...)`:
@@ -177,13 +177,13 @@ Added, all in the isolated worktree on `feature/competitive-velox`:
     field-by-field, and reports the first (frame, bodyIndex, field,
     magnitude) that exceeds tolerance — or a `bodyCount`/`frameCount`
     mismatch if the recordings differ in shape before any field does.
-  - `include/velox/serialization.h` gained one new public function,
+  - `include/Manivecta/serialization.h` gained one new public function,
     `captureCanonicalBodyState`, a thin wrapper over the existing private
     `SerializationAccess::captureBodies` used internally by
     `recordReplayFrame`/`verifyReplay` — no second definition of the
     canonical byte format was introduced.
 - `examples/rollback_demo.cpp` (registered as headless CTest
-  `velox.rollback_demo`): a server/client prediction-correction scenario —
+  `Manivecta.rollback_demo`): a server/client prediction-correction scenario —
   client predicts every frame, server applies a late impulse the client
   didn't predict, client detects the resulting canonical-hash mismatch,
   adopts the server's `SerializedScene` via `deserializeWorld`, and both
@@ -191,7 +191,7 @@ Added, all in the isolated worktree on `feature/competitive-velox`:
   `findFirstDivergence` against a predicted-vs-authoritative recording pair
   and asserts it locates the exact frame/body/field the late input first
   affects.
-- `tests/unit/test_rollback.cpp` (registered as CTest `velox.unit.test_rollback`,
+- `tests/unit/test_rollback.cpp` (registered as CTest `Manivecta.unit.test_rollback`,
   16 `TEST_CASE`s): hash stability across identical replays, hash divergence
   once a body's state differs, delta round-trip (single step and a 20-frame
   delta chain), delta rejection on mismatched body counts, `applyDelta`
@@ -209,11 +209,11 @@ Added, all in the isolated worktree on `feature/competitive-velox`:
   compiler errors.
 - `ctest --test-dir build_phase1 -C Release --output-on-failure`:
   **52/52 CTest suites pass (100%)**, including the two new
-  `velox.rollback_demo` and `velox.unit.test_rollback` entries. (This is a
+  `Manivecta.rollback_demo` and `Manivecta.unit.test_rollback` entries. (This is a
   CPU-only configuration; it does not include the CUDA-only suites counted
-  in the 53-suite baseline above, and the two `velox.stress` sub-check
+  in the 53-suite baseline above, and the two `Manivecta.stress` sub-check
   failures noted in that baseline did not reproduce as separate CTest
-  failures in this run — `velox.stress` passed here.)
+  failures in this run — `Manivecta.stress` passed here.)
 - `fuzz_demo 40` run twice: `fuzz: 40 scenes, 0 failures` both times.
 - `proto_manifold`: `=== Results: 0 failures ===` (8/8 manifold checks pass,
   including CPU/CUDA parity checked via CPU fallback since this build has
@@ -261,7 +261,7 @@ invoked) — a real but non-repeating cost, invisible in steady state and
 already excluded from the medians above because each benchmark
 configuration runs an untimed warm-up step first. Not "fixed" because
 there is nothing to fix: it is inherent to the CUDA driver's lazy-loading
-behavior, not a Velox inefficiency.
+behavior, not a Manivecta inefficiency.
 
 ### Measured bottleneck found and fixed
 
@@ -294,7 +294,7 @@ the branch where the upload was always a no-op byte-for-byte copy.
 ### CPU/CUDA parity + fallback test (new)
 
 Added `examples/cuda_parity_demo.cpp` (registered as CTest
-`velox.cuda_parity`): runs a matched scene on `BackendType::Cpu` and
+`Manivecta.cuda_parity`): runs a matched scene on `BackendType::Cpu` and
 `BackendType::Auto` and compares final body state within a behavioral
 tolerance (not bitwise — CPU and CUDA use different contact orderings and
 code paths, consistent with the tolerance philosophy already used in
@@ -320,8 +320,8 @@ code paths, consistent with the tolerance philosophy already used in
   compiler errors, both before and after the `backend_cuda.cu` fix.
 - `ctest --test-dir build_cuda -C Release --output-on-failure`:
   **52/54 CTest suites pass**, including the two new
-  `velox.cuda_parity` and the existing `velox.cuda_smoke`. The two
-  failures are `velox.stress` and `velox.stress_repeat` — the same
+  `Manivecta.cuda_parity` and the existing `Manivecta.cuda_smoke`. The two
+  failures are `Manivecta.stress` and `Manivecta.stress_repeat` — the same
   pre-existing `sleeping pile`/`contact events` sub-check failures
   documented in this file's Phase 0 baseline section, unrelated to this
   phase's scope (sleep bookkeeping and contact-event counting, not the
@@ -331,7 +331,7 @@ code paths, consistent with the tolerance philosophy already used in
   observed variance is pre-existing, not fix-induced.
 - `fuzz_demo 40` run twice against `build_cuda`: not re-run in this phase
   (Phase 1's CPU-only fuzz runs already cover the fuzzer's own scope; the
-  CUDA-specific gate here is `velox.cuda_smoke` + the new parity test,
+  CUDA-specific gate here is `Manivecta.cuda_smoke` + the new parity test,
   which is what actually exercises the changed code path).
 
 ### Before/after benchmark evidence (`examples/benchmark.cpp 30 5`, same hardware, same commit range)
@@ -379,18 +379,18 @@ documents the CMake install path, Conan recipe, and vcpkg port/overlay
 usage in full, including static-vs-shared linkage and the optional
 `cuda` feature; `docs/debugging.md` already covers every debug-draw
 layer, headless debugging (`examples/debug_visualizer`,
-`velox.debug_visualizer`), the Dear ImGui integration, and a
+`Manivecta.debug_visualizer`), the Dear ImGui integration, and a
 troubleshooting section. Both already satisfy this phase's "CMake/vcpkg
 consumer documentation" and "profiler/debug visualizer troubleshooting
 guide" requirements — rewriting either would duplicate existing,
 accurate documentation rather than add anything, so neither was touched.
 The rollback/prediction demo this phase's checklist also calls for was
 already built in Phase 1 (`examples/rollback_demo.cpp`,
-`velox.rollback_demo`).
+`Manivecta.rollback_demo`).
 
 What was actually new this phase:
 
-- **`examples/replay_diff_cli.cpp`** (CTest `velox.replay_diff_cli`): a
+- **`examples/replay_diff_cli.cpp`** (CTest `Manivecta.replay_diff_cli`): a
   standalone tool for the debugging workflow this whole plan targets —
   given two recorded traces of nominally the same simulation (a client's
   predicted history vs. the server's authoritative one, or the same
@@ -407,7 +407,7 @@ What was actually new this phase:
   disk, reloads them, and asserts the CLI's diff pipeline reports that
   exact frame/body/field — exercising the real save → load → diff path,
   not just the in-memory comparison.
-- **`examples/gpu_debris_demo.cpp`** (CTest `velox.gpu_debris_demo`): a
+- **`examples/gpu_debris_demo.cpp`** (CTest `Manivecta.gpu_debris_demo`): a
   weld-joint wall that shatters into independent debris bodies under an
   explosion (`World::explode`), then piles up — the large-body,
   dense-contact regime this plan's GPU-scale niche targets. Runs on
@@ -429,14 +429,14 @@ What was actually new this phase:
   `cmake --build build_cuda --config Release -j 16` (CUDA enabled): both
   clean, 0 compiler errors.
 - `ctest --test-dir build_phase1 -C Release`: **55/55 CTest suites pass
-  (100%)**, including the two new `velox.replay_diff_cli` and
-  `velox.gpu_debris_demo` entries.
+  (100%)**, including the two new `Manivecta.replay_diff_cli` and
+  `Manivecta.gpu_debris_demo` entries.
 - `ctest --test-dir build_cuda -C Release`: **54/56 CTest suites pass**;
-  the 2 failures are the same pre-existing `velox.stress`/
-  `velox.stress_repeat` sub-check failures documented in the Phase 0
+  the 2 failures are the same pre-existing `Manivecta.stress`/
+  `Manivecta.stress_repeat` sub-check failures documented in the Phase 0
   baseline and re-confirmed unrelated in Phase 2 — not newly introduced
   by this phase's additions (both new demos build and pass on this
-  configuration too: `velox.gpu_debris_demo` ran with `backend=cuda`).
+  configuration too: `Manivecta.gpu_debris_demo` ran with `backend=cuda`).
 
 ## Phase 4: correctness corpus — extending the Jolt differential suite
 
@@ -445,7 +445,7 @@ succeeded), then configured a dedicated build (`build_difftest`,
 `-DVELOX_BUILD_DIFFTEST=ON`) that fetches and builds real Jolt v5.2.0 via
 `FetchContent` — not a stub. Ran the **existing, unmodified** 6-scene
 corpus first to confirm today's baseline: `MANIVECTA_difftest` build clean,
-all 6 scenes PASS (`determinism: velox self-comparison bitwise identical
+all 6 scenes PASS (`determinism: Manivecta self-comparison bitwise identical
 on 6 scenes`), matching the framework Phase 0 already described.
 
 ### New scenes added to `tests/difftest/`
@@ -459,13 +459,13 @@ category is deferred as an explicit, documented gap rather than forced in:
   must resist, harder than the centered `box_stack`. No new primitives.
 - **`hinge_motor`** (joints and motors): extends `JointDesc` with a
   `HingeMotor` type (`worldAxis`, `motorSpeed`, `maxMotorTorque`), wired
-  to Velox's `World::addHingeJoint` + `Joint::enableMotor/motorSpeed/
+  to Manivecta's `World::addHingeJoint` + `Joint::enableMotor/motorSpeed/
   maxMotorTorque` and Jolt's `HingeConstraint` +
   `EMotorState::Velocity`/`SetTargetAngularVelocity`/`MotorSettings`
   torque limits. Zero-gravity, isolated from contacts, so the comparison
   stays tight (final correlation 1.000).
 - **`terrain_mesh`** (terrain/mesh): extends `BodyDesc` with a `Mesh`
-  shape (`meshVertices`/`meshIndices`), wired to Velox's
+  shape (`meshVertices`/`meshIndices`), wired to Manivecta's
   `World::addStaticMesh` and Jolt's `MeshShapeSettings`. Same bumpy-
   terrain generator shape as `benchmarks/benchmark_scenes.h::meshTerrain`,
   a sphere dropped onto it.
@@ -479,7 +479,7 @@ category is deferred as an explicit, documented gap rather than forced in:
   stack afterward) rather than via an engine-specific sleep flag, so the
   same scene/check works unmodified for both engines.
 - **Serialization/restore** was *not* added as a Jolt-comparison scene —
-  Jolt has no reason to match Velox's serialization format, so a
+  Jolt has no reason to match Manivecta's serialization format, so a
   cross-engine trajectory comparison would not be meaningful here. That
   category is already covered by the dedicated corpus built in Phase 1
   (`tests/unit/test_rollback.cpp`'s delta-chain/corruption/bounded-memory
@@ -491,8 +491,8 @@ category is deferred as an explicit, documented gap rather than forced in:
 
 **Not implemented this phase, flagged explicitly rather than silently
 dropped.** A meaningful character-slopes comparison needs a character
-controller running side-by-side in both engines (Velox's
-`include/velox/character.h` vs. Jolt's `CharacterVirtual`), which is a
+controller running side-by-side in both engines (Manivecta's
+`include/Manivecta/character.h` vs. Jolt's `CharacterVirtual`), which is a
 materially different system from the simple rigid-body `BodyDesc`/
 `JointDesc` descriptors this harness compares — capsule-vs-slope contact
 resolution, step-up handling, and slide thresholds differ enough in
@@ -502,15 +502,15 @@ implementation-detail differences, not a meaningful correctness
 comparison. Building this properly needs its own engine-agnostic
 character-scene abstraction (target velocity, slope angle, expected
 slide/stick outcome) — real work, not something to rush into the existing
-harness in this phase. Velox's own character-controller correctness is
+harness in this phase. Manivecta's own character-controller correctness is
 already covered by `tests/unit/test_character.cpp` and `character_demo`;
 this gap is specifically about the *cross-engine* comparison, not about
-Velox's character controller being unverified.
+Manivecta's character controller being unverified.
 
 ### A real Jolt-integration finding, and how it was handled
 
 While tuning `hinge_motor`, discovered that Jolt's `HingeConstraint`
-target-velocity sign convention is the *opposite* of Velox's
+target-velocity sign convention is the *opposite* of Manivecta's
 (`Joint::motorSpeed`): with matching-magnitude targets the two engines'
 paddles span in opposite directions (statistical comparison showed
 `corr = -1.000`, a perfect anti-correlation, not noise). Fixed by
@@ -524,7 +524,7 @@ angular velocity to zero around frame ~80 (out of an original 180-frame
 scene) even with `BodyCreationSettings::mAllowSleeping` explicitly set to
 `false` for that body — velocity is a clean, stable 2.0 rad/s for 75
 frames, then collapses within a handful of frames. This did not reproduce
-in Velox (Velox's own `hinge_motor` behavioral check passed at the full
+in Manivecta (Manivecta's own `hinge_motor` behavioral check passed at the full
 180-frame length). Root cause not fully isolated (not a sleep-flag issue,
 since it persisted with sleeping explicitly disabled); rather than ship
 an unexplained intermittent Jolt-side behavior as part of the gate,
@@ -539,9 +539,9 @@ silently working around it.
 
 - `cmake --build build_difftest --config Release -j 16` (fetches and
   builds real Jolt v5.2.0): clean, 0 compiler errors.
-- `ctest --test-dir build_difftest -C Release -R difftest`: `velox.difftest`
+- `ctest --test-dir build_difftest -C Release -R difftest`: `Manivecta.difftest`
   **passes**, all **11/11** scenes (6 original + 5 new): determinism gate
-  (Velox self-comparison bitwise identical) holds on all 11; every scene's
+  (Manivecta self-comparison bitwise identical) holds on all 11; every scene's
   statistical + behavioral checks pass.
 - No core library files changed this phase (only `tests/difftest/`), so
   the CPU-only (`build_phase1`, 55/55) and CUDA (`build_cuda`, 54/56, same
@@ -569,7 +569,7 @@ reference doing this but didn't point anywhere). Added:
   crossover point from Phase 2 (~2000+ bodies for dense contact scenes;
   `BackendType::Auto` does not yet choose based on scene shape), the
   deferred character-slopes gap from Phase 4, the two pre-existing
-  `velox.stress` sub-check failures tracked since the Phase 0 baseline,
+  `Manivecta.stress` sub-check failures tracked since the Phase 0 baseline,
   `WorldSnapshot`'s same-instance-only rollback contract (with the
   cross-instance alternative), and a step-by-step guide for attaching a
   reproducible scene or replay trace to a bug report using
@@ -577,7 +577,7 @@ reference doing this but didn't point anywhere). Added:
   `README.md`'s documentation index.
 - Confirmed (grep across `include/`, `src/`) there is no telemetry,
   analytics, or phone-home code path anywhere in the codebase — the one
-  "telemetry" string match (`include/velox/vehicle.h`) refers to
+  "telemetry" string match (`include/Manivecta/vehicle.h`) refers to
   per-wheel state readable for rendering/UI, not reporting. Nothing to
   gate behind opt-in because nothing exists; documented explicitly in
   `known-limitations.md` rather than left unstated.
@@ -625,9 +625,9 @@ Deliberate stage-1 scope, stated plainly rather than oversold:
 Evidence (Windows 11, RTX 5080 driving the Vulkan path — the same binary
 path an AMD/Intel GPU would take; no NVIDIA-specific API involved):
 
-- Configure detects the SDK: `velox: Vulkan compute backend enabled`
+- Configure detects the SDK: `Manivecta: Vulkan compute backend enabled`
   (Vulkan SDK 1.4.341, glslc).
-- `examples/vulkan_smoke.cpp` (CTest `velox.vulkan_smoke`): 20-box
+- `examples/vulkan_smoke.cpp` (CTest `Manivecta.vulkan_smoke`): 20-box
   contact pile, 120 frames, CPU vs Vulkan — `maxPosDelta=0.007372`,
   `maxVelDelta=0.000000`, PASS. Skips cleanly (exit 0) when the backend
   is unavailable, matching `cuda_recovery_demo`'s convention.
@@ -666,7 +666,7 @@ Windows 11, RTX 5080 via the Vulkan driver — the vendor-neutral API path):
 Honest summary: the cross-vendor GPU path now genuinely wins on dense
 large-body contact scenes — the niche this plan targets — with a higher
 crossover (~8000 bodies) than CUDA's (~2000) because collision detection
-has not moved on-device yet. `velox.vulkan_smoke` parity bounds were
+has not moved on-device yet. `Manivecta.vulkan_smoke` parity bounds were
 relaxed to `cuda_parity_demo`'s philosophy (colored vs sequential solve
 order diverges a settling pile by solver-order chaos, not error); the full
 CPU+Vulkan suite remains **56/56 PASS**.
@@ -695,7 +695,7 @@ requires fusing narrow phase + solve into one submission over
 device-resident bodies (eliminating two of the three round-trips), which
 is the real stage 4 and a larger restructuring than this pass.
 
-`velox.vulkan_smoke` now runs three checks: the box-pile trajectory parity
+`Manivecta.vulkan_smoke` now runs three checks: the box-pile trajectory parity
 (CPU narrow phase, tight bounds), and a sphere-pile scene with the GPU
 narrow phase off and on — both behavioral-bounded (free-rolling sphere
 piles scatter chaotically under any solve-order change, so trajectory
@@ -765,16 +765,16 @@ inertia scope guard that stage 2/3 never needed, documented above.
 - `cmake --build build_phase1 --config Release -j 16`: clean, 0 compiler
   errors.
 - `ctest --test-dir build_phase1 -C Release`: **56/56 CTest suites pass
-  (100%)**, including `velox.vulkan_smoke`'s three checks (unaffected by
+  (100%)**, including `Manivecta.vulkan_smoke`'s three checks (unaffected by
   stage 4 — the fused path is exercised implicitly since Scene A's
   benchmark scenes are joint-free, isotropic, and now route through
   `advanceSubsteps` by default; parity/behavioral bounds still hold).
 Full CPU+Vulkan suite: **56/56 PASS**.
 
-## Phase A: fix the two known `velox.stress` regressions
+## Phase A: fix the two known `Manivecta.stress` regressions
 
 The Phase 0 baseline documented two named sub-check failures in
-`velox.stress`: `sleeping pile (sleeps, wakes on impact)` and
+`Manivecta.stress`: `sleeping pile (sleeps, wakes on impact)` and
 `contact events (begin fires once per touch)`. These failed
 reproducibly on GPU-backend builds (CUDA, Vulkan) but passed on
 CPU-only builds — they were backend-specific, not general solver
@@ -822,7 +822,7 @@ now generate contacts, receive gravity, and advance transforms on all
 backends.
 
 Files changed: `src/backend_cuda.cu` (5 kernel sites + `#include
-"velox/sleep.h"`), `src/backend_vulkan.cpp` (2 flag sites +
+"Manivecta/sleep.h"`), `src/backend_vulkan.cpp` (2 flag sites +
 `#include "manivecta/sleep.h"`).
 
 ### Regression tests added
@@ -854,8 +854,8 @@ Diagnostic (same binary, `BackendType::Auto`, Windows 11, RTX 5080):
 - `cmake --build build_cuda --config Release -j 16`: clean, 0
   compiler errors.
 - `ctest --test-dir build_cuda -C Release`: **57/57 CTest suites
-  pass (100%)**, including `velox.stress`, `velox.stress_repeat`,
-  and the new regression tests in `velox.unit.test_sleep`.
+  pass (100%)**, including `Manivecta.stress`, `Manivecta.stress_repeat`,
+  and the new regression tests in `Manivecta.unit.test_sleep`.
 - `cmake --build build_phase1 --config Release -j 16` (CPU+Vulkan):
   clean, 0 compiler errors.
 - `ctest --test-dir build_phase1 -C Release`: **56/56 CTest suites
@@ -871,7 +871,7 @@ gap acknowledged since Phase 0.
 
 ### What was added
 
-- `include/velox/softbody.h` — public API: `SoftBodyId` handle,
+- `include/Manivecta/softbody.h` — public API: `SoftBodyId` handle,
   `SoftBody` runtime state (particles, velocities, constraints, AABB),
   `SoftBodyDesc` creation descriptor, two factory helpers
   (`makeClothSoftBody`, `makeSoftSphereSoftBody`), and the internal
@@ -886,7 +886,7 @@ gap acknowledged since Phase 0.
   `softBodyCount`/`isValid(SoftBodyId)` with the same slot+generation
   handle pattern as `BodyId`/`JointId`. Soft bodies are stepped inside
   `World::stepImpl` after the rigid-body solve and before sleeping.
-- `tests/unit/test_softbody.cpp` (CTest `velox.unit.test_softbody`,
+- `tests/unit/test_softbody.cpp` (CTest `Manivecta.unit.test_softbody`,
   5 `TEST_CASE`s): cloth drapes over a sphere (behavioral: lowest
   particle below equator, no particle inside the sphere), soft sphere
   bounces and settles on a plane (all particles above plane, max
@@ -907,7 +907,7 @@ gap acknowledged since Phase 0.
 - `cmake --build build_phase1 --config Release -j 16`: clean, 0
   compiler errors.
 - `ctest --test-dir build_phase1 -C Release`: **57/57 CTest suites
-  pass (100%)**, including the new `velox.unit.test_softbody`.
+  pass (100%)**, including the new `Manivecta.unit.test_softbody`.
 - `docs/known-limitations.md` updated: "No soft-body solver" replaced
   with an honest description of the minimal solver's scope.
 
@@ -989,7 +989,7 @@ phase builds that abstraction and closes the gap.
 
 ### Evidence (Jolt v5.2.0, `build_difftest`, Windows 11)
 
-| Scene | Velox grounded | Jolt grounded | Velox climb | Jolt climb | posDelta | verdict |
+| Scene | Manivecta grounded | Jolt grounded | Manivecta climb | Jolt climb | posDelta | verdict |
 |---|---|---|---|---|---|---|
 | character_flat_walk | Y | N | N | N | 0.493 | PASS |
 | character_gentle_slope | Y | N | N | N | 4.584 | PASS |
@@ -997,7 +997,7 @@ phase builds that abstraction and closes the gap.
 
 Both engines agree on the behavioral invariant (climb vs. slide) for
 all three slope angles. Grounded-state reporting differs on flat and
-gentle slopes (Velox reports grounded, Jolt does not) — a documented
+gentle slopes (Manivecta reports grounded, Jolt does not) — a documented
 difference in ground-detection thresholds, not a correctness issue.
 The steep-slope position delta (15.6 units) reflects genuinely
 different slide distances under different sweep/slide algorithms.
@@ -1014,13 +1014,13 @@ different slide distances under different sweep/slide algorithms.
 
 ## Phase E: production-readiness proof (physics sandbox)
 
-Nobody can retroactively ship a game on Velox. The honest substitute:
+Nobody can retroactively ship a game on Manivecta. The honest substitute:
 a complete, non-trivial sample application that exercises the engine
 end-to-end under realistic production-shaped load for an extended run.
 
 ### What was built
 
-`examples/physics_sandbox.cpp` (CTest `velox.physics_sandbox`): a
+`examples/physics_sandbox.cpp` (CTest `Manivecta.physics_sandbox`): a
 headless physics sandbox that cycles through 7 scenarios per cycle,
 each exercising a different engine subsystem:
 
@@ -1060,7 +1060,7 @@ claim of production readiness.
 - `cmake --build build_phase1 --config Release -j 16`: clean, 0
   compiler errors.
 - `ctest --test-dir build_phase1 -C Release`: **58/58 CTest suites
-  pass (100%)**, including the new `velox.physics_sandbox`.
+  pass (100%)**, including the new `Manivecta.physics_sandbox`.
 
 ## Phase F (stretch): GPU stage 5 — investigation, not implementation
 

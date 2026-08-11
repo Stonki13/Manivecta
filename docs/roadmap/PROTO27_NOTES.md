@@ -5,10 +5,10 @@
 - Extended the public platform header with explicit macOS Intel/Apple Silicon
   and Linux x86_64/ARM64 identifiers. Every platform and architecture macro is
   always defined as `0` or `1`.
-- Added `cmake/platform.cmake`, invoked for the Velox target, to centralize
+- Added `cmake/platform.cmake`, invoked for the Manivecta target, to centralize
   platform configuration without forcing a host-specific CPU architecture
   flag into redistributable packages.
-- Added `platform_demo` and CTest `velox.platform`; it verifies exactly one
+- Added `platform_demo` and CTest `Manivecta.platform`; it verifies exactly one
   platform and one architecture at compile time.
 - Made macOS coverage explicit in CI job names: `macos-15-intel` is the Intel
   lane and `macos-15` is the Apple Silicon ARM64 lane. Both CPU and strict

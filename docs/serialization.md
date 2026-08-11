@@ -1,15 +1,15 @@
-﻿# Velox Serialization Format Specification
+﻿# Manivecta Serialization Format Specification
 
 **Version:** 2 (V2)
 **Status:** Production
-**Header:** `include/velox/serialization_v2.h`
+**Header:** `include/Manivecta/serialization_v2.h`
 **Implementation:** `src/serialization_v2.cpp`
 
 ---
 
 ## Overview
 
-Velox provides two serialization generations:
+Manivecta provides two serialization generations:
 
 | Feature | V1 (`serialization.h`) | V2 (`serialization_v2.h`) |
 |---|---|---|
@@ -128,7 +128,7 @@ archive:
 
 - The V1 `data` blob is stored in a **Bodies** section with CRC.
 - A **Metadata** section is added containing the marker string
-  `"velox-v1-migrated"` followed by the original V1 metadata.
+  `"Manivecta-v1-migrated"` followed by the original V1 metadata.
 - `isMigratedV1()` detects this marker.
 
 `deserializeWorldV2()` extracts the Bodies section, reconstructs a
@@ -168,7 +168,7 @@ Produces a human-readable JSON object:
 
 ```json
 {
-  "format": "velox-scene-v2",
+  "format": "Manivecta-scene-v2",
   "version": 1,
   "gravity": [0, -9.81, 0],
   "substeps": 4,
@@ -259,17 +259,17 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>&, CompressionV2,
 
 ## Error Handling
 
-All failure paths throw `std::runtime_error` with a `"velox v2: …"` prefix:
+All failure paths throw `std::runtime_error` with a `"Manivecta v2: …"` prefix:
 
 | Condition | Exception message |
 |---|---|
-| Bad magic | `"velox v2: bad magic (not a VLX2 archive)"` |
-| Unsupported version | `"velox v2: unsupported archive version N"` |
-| Truncated data | `"velox v2: truncated archive"` |
-| CRC mismatch (section) | `"velox v2: CRC mismatch in section N"` |
-| CRC mismatch (archive) | `"velox v2: archive CRC mismatch (corrupted data)"` |
-| Missing Bodies section | `"velox v2: archive missing Bodies section"` |
-| Unavailable codec | `"velox: compression codec not compiled into this build"` |
+| Bad magic | `"Manivecta v2: bad magic (not a VLX2 archive)"` |
+| Unsupported version | `"Manivecta v2: unsupported archive version N"` |
+| Truncated data | `"Manivecta v2: truncated archive"` |
+| CRC mismatch (section) | `"Manivecta v2: CRC mismatch in section N"` |
+| CRC mismatch (archive) | `"Manivecta v2: archive CRC mismatch (corrupted data)"` |
+| Missing Bodies section | `"Manivecta v2: archive missing Bodies section"` |
+| Unavailable codec | `"Manivecta: compression codec not compiled into this build"` |
 
 ---
 

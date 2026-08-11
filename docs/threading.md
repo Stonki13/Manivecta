@@ -58,11 +58,11 @@ by ThreadSanitizer.
 World destruction and direct access through any borrowed reference always
 require external synchronization.
 
-## Thread-Safety Utilities (`<velox/thread_safety.h>`)
+## Thread-Safety Utilities (`<Manivecta/thread_safety.h>`)
 
-Velox ships a small, header-only concurrency toolkit for code that shares data
+Manivecta ships a small, header-only concurrency toolkit for code that shares data
 with a `World` or runs its own workers. It depends only on the C++17 standard
-library and is included by the `<velox/velox.h>` umbrella header.
+library and is included by the `<Manivecta/Manivecta.h>` umbrella header.
 
 ### Thread-safe wrapper types
 
@@ -121,7 +121,7 @@ reuse it.
 The header also defines Clang Thread Safety Analysis macros
 (`MANIVECTA_GUARDED_BY`, `MANIVECTA_CAPABILITY`, `MANIVECTA_REQUIRES`, …). They expand to
 nothing unless a translation unit is compiled with `-Wthread-safety`, so they
-never change codegen or break a build on MSVC/GCC. Velox uses them internally
+never change codegen or break a build on MSVC/GCC. Manivecta uses them internally
 to document which lock guards which member (for example, the async-query
 bookkeeping in `World` is `MANIVECTA_GUARDED_BY(asyncQueryMutex_)`). Enable
 `-Wthread-safety` in your own build to have the compiler statically verify that
@@ -153,7 +153,7 @@ guarded data is only touched while its lock is held.
    partially-solved state — it is safe even under `Strict`. Resolve results
    with `getAsyncResult()`.
 
-6. **Do not hold a Velox lock across your own blocking calls.** The world lock
+6. **Do not hold a Manivecta lock across your own blocking calls.** The world lock
    is reentrant only on the owner thread; a worker that blocks while holding
    query serialization can stall the owner's `step()`.
 

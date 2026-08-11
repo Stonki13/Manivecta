@@ -11,7 +11,7 @@ Establish issue templates, a contribution guide, and polished example projects t
 // All changes are in docs/, .github/, and examples/.
 
 // Issue template fields (for GitHub issue form):
-//   Velox version: [e.g., 0.9.0]
+//   Manivecta version: [e.g., 0.9.0]
 //   Platform: [Windows/Linux/macOS, x86_64/ARM]
 //   Backend: [CPU/CUDA/Auto]
 //   Reproduction steps: [numbered list]
@@ -31,7 +31,7 @@ Establish issue templates, a contribution guide, and polished example projects t
 **Issue templates:**
 
 1. **Bug report template (`.github/ISSUE_TEMPLATE/bug_report.md`):**
-   - Requests the user to provide: Velox version, platform, backend type, reproduction steps, expected vs actual behavior, and a repro scene (serialized via `serializeWorld()`).
+   - Requests the user to provide: Manivecta version, platform, backend type, reproduction steps, expected vs actual behavior, and a repro scene (serialized via `serializeWorld()`).
    - The repro scene request is critical: without a scene, debugging tunneling or stacking issues is nearly impossible.
 2. **Feature request template (`.github/ISSUE_TEMPLATE/feature_request.md`):**
    - Asks for: description of the feature, use case, proposed API design (optional), and links to similar features in other engines (Jolt, Bullet, PhysX).
@@ -68,7 +68,7 @@ Establish issue templates, a contribution guide, and polished example projects t
 ## Tests
 
 1. **Issue template rendering:** Render each issue template on GitHub and verify that all fields are present and properly formatted.
-2. **Example compilation:** Compile all 5 example projects; verify they link against Velox and run without errors.
+2. **Example compilation:** Compile all 5 example projects; verify they link against Manivecta and run without errors.
 3. **Contribution guide accuracy:** Follow the contribution guide's steps to set up a development environment; verify that the process works as documented (clone, cmake, build, test).
 
 ## Acceptance
@@ -76,7 +76,7 @@ Establish issue templates, a contribution guide, and polished example projects t
 - [ ] Bug report template requests a repro scene attachment
 - [ ] Contribution guide documents code style, testing requirements, and PR process
 - [ ] All 5 example projects compile and run successfully
-- [ ] `hello_velox.cpp` is self-contained (no external dependencies beyond Velox)
+- [ ] `hello_velox.cpp` is self-contained (no external dependencies beyond Manivecta)
 - [ ] Issue templates are linked from the repository's main README
 
 ## Size: S

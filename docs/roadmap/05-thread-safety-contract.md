@@ -2,7 +2,7 @@
 
 ## Goal
 
-Document and enforce the threading rules for Velox so that users can safely run queries from worker threads while the main thread is stepping, without data races or undefined behavior. The contract must be simple enough to remember, enforced by assertions in debug builds, and performant enough that release builds pay zero overhead.
+Document and enforce the threading rules for Manivecta so that users can safely run queries from worker threads while the main thread is stepping, without data races or undefined behavior. The contract must be simple enough to remember, enforced by assertions in debug builds, and performant enough that release builds pay zero overhead.
 
 ## Public API
 
@@ -34,8 +34,8 @@ ThreadSafetyReport threadSafetyReport() const;  // debug builds only
 
 ## Data structures
 
-- `ThreadSafetyPolicy` enum — new, lives in `include/velox/world.h`.
-- `ThreadSafetyReport` struct — new, lives in `include/velox/world.h`, behind `#ifdef MANIVECTA_DEBUG` guard.
+- `ThreadSafetyPolicy` enum — new, lives in `include/Manivecta/world.h`.
+- `ThreadSafetyReport` struct — new, lives in `include/Manivecta/world.h`, behind `#ifdef MANIVECTA_DEBUG` guard.
 - `World::threadSafetyPolicy_` member — private field on World.
 - `World::stepGeneration_` atomic counter — tracks the current step's generation; queries check this to verify they're not mid-step when mutating.
 - `World::mutationLock_` — `std::mutex` (Concurrent policy only); no-op in Strict/Relaxed.
@@ -67,7 +67,7 @@ ThreadSafetyReport threadSafetyReport() const;  // debug builds only
 - None (all changes are additions to existing headers)
 
 **Modified files:**
-- `include/velox/world.h` — add `ThreadSafetyPolicy`, `ThreadSafetyReport`, accessors, internal members
+- `include/Manivecta/world.h` — add `ThreadSafetyPolicy`, `ThreadSafetyReport`, accessors, internal members
 - `src/world.cpp` — implement threading checks in mutation methods; wrap step() with generation counter
 - `cmake/threads.cmake` — document threading requirements (new cmake snippet, not modifying CMakeLists.txt directly)
 

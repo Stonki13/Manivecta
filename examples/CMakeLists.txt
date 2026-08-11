@@ -1,8 +1,8 @@
 ﻿add_executable(bullet_demo bullet_demo.cpp)
 target_link_libraries(bullet_demo PRIVATE manivecta)
 
-add_executable(hello_velox hello_velox.cpp)
-target_link_libraries(hello_velox PRIVATE manivecta)
+add_executable(hello_manivecta hello_manivecta.cpp)
+target_link_libraries(hello_manivecta PRIVATE manivecta)
 
 add_executable(contact_events contact_events.cpp)
 target_link_libraries(contact_events PRIVATE manivecta)
@@ -32,7 +32,7 @@ add_executable(physics_sandbox physics_sandbox.cpp)
 target_link_libraries(physics_sandbox PRIVATE manivecta)
 
 if(BUILD_TESTING)
-    add_test(NAME manivecta.hello COMMAND hello_velox)
+    add_test(NAME manivecta.hello COMMAND hello_manivecta)
     add_test(NAME manivecta.contact_events COMMAND contact_events)
     add_test(NAME manivecta.queries COMMAND queries_demo)
     add_test(NAME manivecta.multi_threaded COMMAND multi_threaded)

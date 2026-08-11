@@ -1,4 +1,4 @@
-# PROTO11 - Capsule Character Controller: Review Status
+﻿# PROTO11 - Capsule Character Controller: Review Status
 
 ## Status
 
@@ -39,7 +39,7 @@ fuzzer, and persistent-manifold prototype pass.
 
 ## Coverage
 
-`examples/character_demo.cpp` is registered as `velox.character` and covers:
+`examples/character_demo.cpp` is registered as `Manivecta.character` and covers:
 
 - Flat-ground walking and stable zero-displacement grounding.
 - Climbing a 0.25 m step.
@@ -56,8 +56,8 @@ CUDA-enabled Release build:
 
 - `cmake -S . -B build && cmake --build build --config Release`: passed.
 - `ctest --test-dir build -C Release --output-on-failure`: passed
-  `velox.stress`, `velox.fuzz`, `velox.soak`, `velox.geometry_fuzz`, and
-  `velox.character`.
+  `Manivecta.stress`, `Manivecta.fuzz`, `Manivecta.soak`, `Manivecta.geometry_fuzz`, and
+  `Manivecta.character`.
 - `build/examples/Release/fuzz_demo.exe 80`: `80 scenes, 0 failures`.
 - `build/examples/Release/proto_manifold.exe`: passed all eight manifold
   checks, including CPU/CUDA parity.

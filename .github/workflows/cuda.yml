@@ -1,4 +1,4 @@
-name: CUDA hardware validation
+﻿name: CUDA hardware validation
 
 on:
   workflow_dispatch:
@@ -31,6 +31,6 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Require CUDA execution and CPU/CUDA parity
         run: |
-          ctest --test-dir build -C Release -R "^velox.cuda_smoke$" --output-on-failure
+          ctest --test-dir build -C Release -R "^manivecta.cuda_smoke$" --output-on-failure
           build\examples\Release\stress_demo.exe
           build\examples\Release\proto_manifold.exe

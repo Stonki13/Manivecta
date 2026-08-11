@@ -1,6 +1,6 @@
 ﻿# Getting Started
 
-Velox is a C++17 rigid-body physics library. A `World` owns every body,
+Manivecta is a C++17 rigid-body physics library. A `World` owns every body,
 joint, collision cache, and snapshot created through it. Keep its handles in
 your gameplay objects; do not cache references returned from `World::body()`
 across structural changes.
@@ -20,7 +20,7 @@ and AMD processors. Use `BackendType::Cpu` for a predictable reference path.
 ## First Simulation
 
 ```cpp
-#include <manivecta/velox.h>
+#include <manivecta/Manivecta.h>
 
 manivecta::World world(manivecta::BackendType::Cpu);
 world.gravity = {0.0f, -9.81f, 0.0f};
@@ -55,7 +55,7 @@ world.addImpulseAtPoint(crate, {0.0f, 2.0f, 0.0f},
                         world.body(crate).position);
 ```
 
-Velox supports spheres, boxes, capsules, cylinders, cones, convex hulls,
+Manivecta supports spheres, boxes, capsules, cylinders, cones, convex hulls,
 static planes, static triangle meshes, heightfields, and compound rigid
 bodies. Static meshes are level geometry only; dynamic objects must use a
 convex primitive, hull, or compound.

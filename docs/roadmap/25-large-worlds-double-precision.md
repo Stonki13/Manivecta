@@ -35,7 +35,7 @@ inline PrecisionMode recommendPrecisionMode(float maxCoordinate) {
 
 ## Data structures
 
-- `PrecisionMode` enum — new, lives in `include/velox/world.h`.
+- `PrecisionMode` enum — new, lives in `include/Manivecta/world.h`.
 - `World::precisionMode_` member — added to World.
 - Scale-aware tolerance parameters: `gjkTolerance`, `epaTolerance`, `solverBias`, scaled by `worldScale = max(|position|) + shapeRadius`.
 
@@ -62,8 +62,8 @@ inline PrecisionMode recommendPrecisionMode(float maxCoordinate) {
 
 ## Files
 
-- `include/velox/world.h` — add PrecisionMode enum, accessor, tolerance update method
-- `include/velox/math.h` — add double-precision overloads (or compile-time type selection)
+- `include/Manivecta/world.h` — add PrecisionMode enum, accessor, tolerance update method
+- `include/Manivecta/math.h` — add double-precision overloads (or compile-time type selection)
 - `src/gjk.h` — scale tolerances based on world extent
 - `cmake/precision.cmake` — new file with MANIVECTA_DOUBLE_PRECISION build flag
 

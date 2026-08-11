@@ -1,6 +1,6 @@
 ﻿# Collision Filtering
 
-Velox provides a flexible, three-tier collision filtering system that controls which body pairs generate contacts. Filtering is evaluated in a fixed priority order:
+Manivecta provides a flexible, three-tier collision filtering system that controls which body pairs generate contacts. Filtering is evaluated in a fixed priority order:
 
 1. **Group index** — same-group override (highest priority)
 2. **Layer bits** — 32-bit category/mask test
@@ -9,7 +9,7 @@ Velox provides a flexible, three-tier collision filtering system that controls w
 ## Quick Start
 
 ```cpp
-#include <manivecta/velox.h>
+#include <manivecta/Manivecta.h>
 
 manivecta::World world(manivecta::BackendType::Cpu);
 world.setGravity({0, -9.81f, 0});
@@ -44,7 +44,7 @@ Two bodies collide only when the test is bidirectional:
 
 ### Named Layers
 
-Velox provides named constants for common layers in `manivecta::CollisionLayers`:
+Manivecta provides named constants for common layers in `manivecta::CollisionLayers`:
 
 | Constant | Bit | Typical Use |
 |----------|-----|-------------|

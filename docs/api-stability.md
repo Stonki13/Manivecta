@@ -1,13 +1,13 @@
 ﻿# API Stability Policy
 
 This document defines the versioning, deprecation, and ABI stability
-guarantees for the Velox physics engine public API.
+guarantees for the Manivecta physics engine public API.
 
 ---
 
 ## 1. Versioning Policy
 
-Velox follows [Semantic Versioning 2.0.0](https://semver.org/):
+Manivecta follows [Semantic Versioning 2.0.0](https://semver.org/):
 
 | Component | Bumped when… |
 |-----------|-------------|
@@ -17,7 +17,7 @@ Velox follows [Semantic Versioning 2.0.0](https://semver.org/):
 
 ### Current version
 
-The canonical version constants live in `include/velox/version.h`:
+The canonical version constants live in `include/Manivecta/version.h`:
 
 ```cpp
 inline constexpr uint32_t kVersionMajor = 1;
@@ -25,7 +25,7 @@ inline constexpr uint32_t kVersionMinor = 0;
 inline constexpr uint32_t kVersionPatch = 0;
 ```
 
-Preprocessor equivalents are in `include/velox/api_version.h`:
+Preprocessor equivalents are in `include/Manivecta/api_version.h`:
 
 ```cpp
 #define MANIVECTA_VERSION_MAJOR 1

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Establish a semver-based versioning scheme, a CHANGELOG format, and a deprecation policy so that Velox can evolve its public API without breaking existing users. Every public symbol gets a version tag; deprecated symbols are marked with a macro that emits compiler warnings and tracks usage for eventual removal.
+Establish a semver-based versioning scheme, a CHANGELOG format, and a deprecation policy so that Manivecta can evolve its public API without breaking existing users. Every public symbol gets a version tag; deprecated symbols are marked with a macro that emits compiler warnings and tracks usage for eventual removal.
 
 ## Public API
 
@@ -36,14 +36,14 @@ inline constexpr uint32_t kMinCxxStandard = 17;
 
 ## Data structures
 
-- Version constants — live in `include/velox/version.h` (new file).
-- `MANIVECTA_DEPRECATED` macro — lives in `include/velox/version.h`, guards with compiler detection.
+- Version constants — live in `include/Manivecta/version.h` (new file).
+- `MANIVECTA_DEPRECATED` macro — lives in `include/Manivecta/version.h`, guards with compiler detection.
 - CHANGELOG.md — new file at project root, follows Keep a Changelog format.
 - DEPRECATION_POLICY.md — new file in docs/, documents the deprecation timeline.
 
 ## Algorithm
 
-**Semver rules for Velox:**
+**Semver rules for Manivecta:**
 
 1. **Major version (X.y.z):** Increment when removing public symbols, changing struct layouts that affect ABI, or modifying the binary interface of Backend virtual methods. Major = 0 means the API is still evolving; breaking changes are allowed but documented.
 2. **Minor version (x.Y.z):** Increment for new public methods, new enum values, new structs. Backward compatible at the source level; existing code compiles and links without changes.
@@ -60,7 +60,7 @@ inline constexpr uint32_t kMinCxxStandard = 17;
 ```markdown
 # Changelog
 
-All notable changes to Velox will be documented in this file.
+All notable changes to Manivecta will be documented in this file.
 
 ## [0.9.0] — 2026-07-14
 ### Added
@@ -80,14 +80,14 @@ All notable changes to Velox will be documented in this file.
 
 **ABI stability checks:**
 
-1. Every struct in `include/velox/*.h` is frozen once shipped in a minor version; new fields are appended at the end with default values.
+1. Every struct in `include/Manivecta/*.h` is frozen once shipped in a minor version; new fields are appended at the end with default values.
 2. Virtual method signatures on `Backend` cannot change between minor versions; new methods are added to the end of the vtable.
 3. `BodyId` and `JointId` layout (uint64_t with slot/generation split) is frozen; internal dense index representation may change.
 
 ## Files
 
 **New files:**
-- `include/velox/version.h` — version constants, deprecation macro
+- `include/Manivecta/version.h` — version constants, deprecation macro
 - `CHANGELOG.md` — Keep a Changelog format history
 - `docs/DEPRECATION_POLICY.md` — full deprecation timeline and rules
 - `cmake/version.cmake` — CMake snippet to set project version from version.h (new file, not modifying CMakeLists.txt)
@@ -103,7 +103,7 @@ All notable changes to Velox will be documented in this file.
 
 ## Acceptance
 
-- [ ] `include/velox/version.h` exists with major/minor/patch constants and `versionString()`
+- [ ] `include/Manivecta/version.h` exists with major/minor/patch constants and `versionString()`
 - [ ] `MANIVECTA_DEPRECATED(msg)` macro works on MSVC, GCC, and Clang
 - [ ] CHANGELOG.md follows Keep a Changelog format with at least one entry
 - [ ] Deprecation policy document exists in docs/
@@ -115,4 +115,4 @@ All notable changes to Velox will be documented in this file.
 
 - Semver is source-level, not binary-level. A struct layout change that doesn't affect the ABI (adding a field at the end with a default) is technically a minor version bump but can break users who memcpy'd the struct. Must document this explicitly.
 - The deprecation macro emits warnings that some users disable globally (`-Wno-deprecated`), rendering the signal useless. Consider a separate `MANIVECTA_DEPRECATED_HARD` that errors instead of warns for symbols past their removal date.
-- Version.h must be included by every translation unit that uses Velox types; adding it as a dependency increases compile times marginally. Acceptable tradeoff for the clarity it provides.
+- Version.h must be included by every translation unit that uses Manivecta types; adding it as a dependency increases compile times marginally. Acceptable tradeoff for the clarity it provides.

@@ -1,7 +1,7 @@
-﻿# Velox AI — Design Document
+﻿# Manivecta AI — Design Document
 
 **Differentiable Physics Engine for AI/ML**
-Fork of Velox 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)
+Fork of Manivecta 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)
 
 ---
 
@@ -12,7 +12,7 @@ Fork of Velox 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)
 3. [GPU-Batched Simulation](#3-gpu-batched-simulation)
 4. [Robotics Features](#4-robotics-features)
 5. [RL Integration](#5-rl-integration)
-6. [What to Keep/Remove from Velox](#6-what-to-keepremove-from-velox)
+6. [What to Keep/Remove from Manivecta](#6-what-to-keepremove-from-Manivecta)
 7. [Architecture](#7-architecture)
 8. [Phased Roadmap](#8-phased-roadmap)
 
@@ -22,15 +22,15 @@ Fork of Velox 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)
 
 ### 1.1 Strategy: Hybrid Unrolled + Implicit
 
-Velox AI uses **unrolled backpropagation** as the primary gradient path (matching MJX and Brax), with an **implicit differentiation** option for long-horizon problems where unrolling is memory-prohibitive.
+Manivecta AI uses **unrolled backpropagation** as the primary gradient path (matching MJX and Brax), with an **implicit differentiation** option for long-horizon problems where unrolling is memory-prohibitive.
 
-**Why unrolled first:** Velox's solver is iterative (sequential impulses with Baumgarte correction, 4–16 velocity iterations). Unrolling through these iterations via autodiff gives exact discrete gradients and is straightforward to implement with a tape-based approach. MJX validates this approach at scale — their Newton/CG solver is differentiated by tracing through all iterations with no custom VJPs.
+**Why unrolled first:** Manivecta's solver is iterative (sequential impulses with Baumgarte correction, 4–16 velocity iterations). Unrolling through these iterations via autodiff gives exact discrete gradients and is straightforward to implement with a tape-based approach. MJX validates this approach at scale — their Newton/CG solver is differentiated by tracing through all iterations with no custom VJPs.
 
 **Why implicit as an option:** For trajectories >1000 steps, unrolled backprop requires O(T × state_size) memory for intermediate states. The adjoint method needs only O(state_size) by solving the KKT conditions at the fixed point. This matters for system identification and trajectory optimization over long horizons.
 
 ### 1.2 What Changes in the Solver
 
-**Current Velox solver** (`solver.cpp`, `backend_cuda.cu`):
+**Current Manivecta solver** (`solver.cpp`, `backend_cuda.cu`):
 - Sequential impulse solver with warm starting
 - Two-axis Coulomb friction or ConeBlockSolver
 - Baumgarte positional correction
@@ -172,7 +172,7 @@ The gyroscopic implicit midpoint (3 iterations) is unrolled — 3 iterations is 
 - Custom gradients via `@wp.func_grad(forward_fn)` with `wp.adjoint[input] += ...`
 - Limitation: dynamic loops don't replay correctly in backward
 
-**Velox AI approach:** Tape-based like Warp (natural fit for CUDA), but with the constraint-based solver structure of MJX. The `MANIVECTA_HD` code-sharing model means the same C++ runs on CPU and CUDA — we instrument it once and get gradients on both.
+**Manivecta AI approach:** Tape-based like Warp (natural fit for CUDA), but with the constraint-based solver structure of MJX. The `MANIVECTA_HD` code-sharing model means the same C++ runs on CPU and CUDA — we instrument it once and get gradients on both.
 
 ### 1.6 Gradient API Sketch
 
@@ -225,7 +225,7 @@ struct DifferentiableWorld : public World {
 Rationale:
 - 5× smaller binaries, 3× faster compile times than pybind11
 - Native support for `__cuda_array_interface__` and `__dlpack__` — zero-copy tensor exchange with PyTorch/JAX
-- Better C++17 support (Velox is C++17)
+- Better C++17 support (Manivecta is C++17)
 - Active development, used by Mitsuba 3 and other performance-critical projects
 - pybind11 compatibility layer available if needed
 
@@ -443,14 +443,14 @@ MANIVECTA_ai/
 
 ### 3.1 Data Layout Changes
 
-**Current Velox layout (single world):**
+**Current Manivecta layout (single world):**
 ```
 bodies_:    std::vector<Body>     — AoS, one Body per body
 contacts_:  std::vector<Contact>  — AoS, variable count per step
 joints_:    std::vector<Joint>    — AoS, fixed count
 ```
 
-**Velox AI layout (N environments, B bodies, J joints, C max contacts):**
+**Manivecta AI layout (N environments, B bodies, J joints, C max contacts):**
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -582,7 +582,7 @@ joints_:    std::vector<Joint>    — AoS, fixed count
 - Advantage: automatic differentiation through the entire pipeline via JAX
 - Disadvantage: XLA compilation overhead, less control over memory layout
 
-**Velox AI approach:** Explicit CUDA kernels (like Isaac Gym) for maximum throughput, with the `MANIVECTA_HD` code-sharing model ensuring the same narrow-phase/solver code runs on CPU (for debugging) and GPU (for training). The SoA layout is designed for warp-coalesced access patterns.
+**Manivecta AI approach:** Explicit CUDA kernels (like Isaac Gym) for maximum throughput, with the `MANIVECTA_HD` code-sharing model ensuring the same narrow-phase/solver code runs on CPU (for debugging) and GPU (for training). The SoA layout is designed for warp-coalesced access patterns.
 
 ### 3.4 Environment Management
 
@@ -606,7 +606,7 @@ public:
     BodyId addSphere(Vec3 position, float radius, float mass);
     BodyId addBox(Vec3 position, Vec3 halfExtents, float mass);
     JointId addHingeJoint(BodyId a, BodyId b, Vec3 anchor, Vec3 axis);
-    // ... all Velox body/joint creation methods ...
+    // ... all Manivecta body/joint creation methods ...
 
     // Batched state access (raw GPU pointers for zero-copy tensor wrapping)
     float* bodyPositions();       // [N × B × 3]
@@ -692,7 +692,7 @@ struct RobotModel {
 1. Parse XML → link tree with inertial, visual, collision elements
 2. Merge fixed joints (reduce body count)
 3. Convex-decompose non-convex collision meshes (V-HACD)
-4. Map URDF joint types → Velox joint types:
+4. Map URDF joint types → Manivecta joint types:
    - `revolute` → `JointType::Hinge` (with limits)
    - `continuous` → `JointType::Hinge` (no limits)
    - `prismatic` → `JointType::Prismatic`
@@ -700,7 +700,7 @@ struct RobotModel {
    - `floating` → `JointType::SixDof` (all axes free)
    - `planar` → `JointType::Prismatic` (2-axis)
 5. Compute mass properties from inertial elements
-6. Build Velox bodies + joints in the BatchedWorld template
+6. Build Manivecta bodies + joints in the BatchedWorld template
 
 ### 4.2 Actuator Models
 
@@ -778,7 +778,7 @@ MANIVECTA_HD float computeActuatorForce(const ActuatorConfig& cfg,
 
 ### 4.3 Soft Contacts
 
-Velox already has XPBD soft bodies (`softbody.h`). For robotics, we need **soft contact** (compliant contact model), not soft bodies.
+Manivecta already has XPBD soft bodies (`softbody.h`). For robotics, we need **soft contact** (compliant contact model), not soft bodies.
 
 ```cpp
 namespace manivecta::ai {
@@ -879,7 +879,7 @@ from gymnasium import spaces
 import numpy as np
 
 class ManivectaEnv(gym.Env):
-    """Gymnasium wrapper for Velox AI batched environments."""
+    """Gymnasium wrapper for Manivecta AI batched environments."""
 
     metadata = {"render_modes": ["human", "rgb_array"]}
 
@@ -1075,7 +1075,7 @@ __global__ void resetEnvironmentsKernel(
 
 ---
 
-## 6. What to Keep/Remove from Velox
+## 6. What to Keep/Remove from Manivecta
 
 ### 6.1 Keep (Core Value)
 
@@ -1127,14 +1127,14 @@ __global__ void resetEnvironmentsKernel(
 ### 7.1 Module Structure
 
 ```
-velox-ai/
+Manivecta-ai/
 ├── CMakeLists.txt
 ├── cmake/
 │   ├── version.cmake
 │   ├── cuda.cmake              # CUDA toolkit detection, arch flags
 │   └── nanobind.cmake          # nanobind submodule + Python detection
 │
-├── include/velox/              # Kept from Velox (core engine)
+├── include/Manivecta/              # Kept from Manivecta (core engine)
 │   ├── math.h                  # MANIVECTA_HD math (unchanged)
 │   ├── body.h                  # Body struct (unchanged)
 │   ├── joint.h                 # Joint struct (unchanged)
@@ -1145,7 +1145,7 @@ velox-ai/
 │   ├── queries.h               # Scene queries (unchanged)
 │   └── version.h               # Version bump to 2.0.0
 │
-├── include/velox/ai/           # NEW: AI/ML layer
+├── include/Manivecta/ai/           # NEW: AI/ML layer
 │   ├── batched_world.h         # BatchedWorld — N-env simulation
 │   ├── batched_backend.h       # BatchedBackend interface
 │   ├── differentiable.h        # GradientTape, GradientConfig
@@ -1155,7 +1155,7 @@ velox-ai/
 │   ├── randomize.h             # RandomizationConfig
 │   └── contact_buffer.h        # Pre-allocated contact tensor
 │
-├── src/                        # Kept from Velox (core engine)
+├── src/                        # Kept from Manivecta (core engine)
 │   ├── solver.cpp              # CPU reference solver
 │   ├── narrowphase.h           # GJK/EPA (MANIVECTA_HD)
 │   ├── gjk.h                   # GJK algorithm (MANIVECTA_HD)
@@ -1216,7 +1216,7 @@ velox-ai/
 ```cmake
 # CMakeLists.txt (top-level)
 cmake_minimum_required(VERSION 3.20)
-project(velox-ai VERSION 2.0.0 LANGUAGES CXX)
+project(Manivecta-ai VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -1227,7 +1227,7 @@ option(MANIVECTA_AI_ENABLE_PYTHON "Build Python bindings" ON)
 option(MANIVECTA_AI_ENABLE_DIFFERENTIABLE "Build differentiable solver" ON)
 option(MANIVECTA_AI_BUILD_EXAMPLES "Build example programs" ON)
 
-# ─── Core engine (from Velox) ───
+# ─── Core engine (from Manivecta) ───
 add_library(MANIVECTA_core STATIC
     src/solver.cpp
     src/manifold.cpp
@@ -1303,7 +1303,7 @@ Grid dimensions:
 
 **Graph coloring for contact solve:**
 
-The existing Velox CUDA backend uses graph coloring to solve contacts in parallel without conflicts. This extends naturally to batched sim:
+The existing Manivecta CUDA backend uses graph coloring to solve contacts in parallel without conflicts. This extends naturally to batched sim:
 
 ```
 For each environment independently:
@@ -1424,9 +1424,9 @@ BatchedBackend* createCudaBatchedBackend();
 - [ ] Example: 4096-env ant locomotion with PPO (rl_games or rsl_rl)
 - [ ] CPU fallback backend for debugging (same `MANIVECTA_HD` code)
 
-**Key risk:** Broad-phase for batched sim. Current Velox uses an incremental AABB tree per world. For batched sim, need a sort-and-sweep or spatial hashing approach that works across N independent scenes. Solution: treat each environment as an independent scene, run N parallel broad-phases (one per env) using the same kernel with env-strided indexing.
+**Key risk:** Broad-phase for batched sim. Current Manivecta uses an incremental AABB tree per world. For batched sim, need a sort-and-sweep or spatial hashing approach that works across N independent scenes. Solution: treat each environment as an independent scene, run N parallel broad-phases (one per env) using the same kernel with env-strided indexing.
 
-**Validation:** Match single-world Velox results for N=1. Benchmark: 4096 envs × 20 bodies × 60 Hz on RTX 4090.
+**Validation:** Match single-world Manivecta results for N=1. Benchmark: 4096 envs × 20 bodies × 60 Hz on RTX 4090.
 
 ### Phase 2: Robotics Features (6–8 weeks)
 
@@ -1493,7 +1493,7 @@ BatchedBackend* createCudaBatchedBackend();
 
 ## Appendix A: Comparison with Existing Systems
 
-| Feature | Velox AI | MJX | Warp | Isaac Gym | Brax |
+| Feature | Manivecta AI | MJX | Warp | Isaac Gym | Brax |
 |---------|----------|-----|------|-----------|------|
 | Language | C++17/CUDA | JAX (Python) | Python→CUDA | PhysX (C++) | JAX (Python) |
 | Differentiable | Unrolled + Implicit | Unrolled | Tape-based adjoint | No | Unrolled (via JAX) |

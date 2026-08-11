@@ -1,9 +1,9 @@
-# Batched Async Query Notes
+﻿# Batched Async Query Notes
 
 ## Design
 
 Added value-owned `QueryDesc`, `QueryResult`, and `AsyncQueryHandle` types in
-`include/velox/queries.h`. Synchronous batches preserve input order and use a
+`include/Manivecta/queries.h`. Synchronous batches preserve input order and use a
 single World access boundary. Individual malformed descriptors report their
 own error rather than aborting unrelated requests.
 

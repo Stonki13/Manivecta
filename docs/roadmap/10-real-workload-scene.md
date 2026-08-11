@@ -2,7 +2,7 @@
 
 ## Goal
 
-Define a game-like level scene that serves as the final release gate for Velox 1.0. The scene must exercise every major subsystem (broad phase, narrow phase, solver, CCD, joints, sleeping, queries) under realistic conditions. Passing this scene with all Tier 1 checks green is required before any 1.0 tag.
+Define a game-like level scene that serves as the final release gate for Manivecta 1.0. The scene must exercise every major subsystem (broad phase, narrow phase, solver, CCD, joints, sleeping, queries) under realistic conditions. Passing this scene with all Tier 1 checks green is required before any 1.0 tag.
 
 ## Public API
 

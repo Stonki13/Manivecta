@@ -1,6 +1,6 @@
-# Cross-Platform Support
+﻿# Cross-Platform Support
 
-Velox targets consistent, deterministic behavior across all major desktop
+Manivecta targets consistent, deterministic behavior across all major desktop
 platforms and both dominant CPU architectures. This document describes the
 support matrix, known platform differences, and guidelines for porting.
 
@@ -33,7 +33,7 @@ support matrix, known platform differences, and guidelines for porting.
 
 ### Strict Floating-Point Mode
 
-When built with `-DVELOX_STRICT_FLOATING_POINT=ON`, Velox guarantees
+When built with `-DVELOX_STRICT_FLOATING_POINT=ON`, Manivecta guarantees
 bitwise-identical simulation results across all supported platforms:
 
 | Compiler | Flags Applied |
@@ -104,7 +104,7 @@ enabled in normal relaxed builds.
 1. **Verify compiler support**: Ensure your compiler supports C++17 and
    IEEE 754 single-precision arithmetic.
 
-2. **Add platform macros**: Update `include/velox/platform.h` with
+2. **Add platform macros**: Update `include/Manivecta/platform.h` with
    detection logic for the new platform/architecture combination.
 
 3. **Update CMake**: Add platform-specific flags in `cmake/platform.cmake`
@@ -159,7 +159,7 @@ enabled in normal relaxed builds.
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
   -DVELOX_ENABLE_CUDA=OFF -DVELOX_STRICT_FLOATING_POINT=ON
 cmake --build build --parallel
-ctest --test-dir build -C Release -R "velox\.xplatform\." --output-on-failure
+ctest --test-dir build -C Release -R "Manivecta\.xplatform\." --output-on-failure
 ```
 
 ### Cross-Platform Comparison
@@ -187,7 +187,7 @@ The CI pipeline runs cross-platform tests on every push and PR:
 
 ## References
 
-- `include/velox/platform.h` — Compile-time platform detection
+- `include/Manivecta/platform.h` — Compile-time platform detection
 - `cmake/determinism.cmake` — Floating-point compiler flags
 - `cmake/platform.cmake` — Platform-specific build policy
 - `tests/cross_platform/` — Cross-platform test suite

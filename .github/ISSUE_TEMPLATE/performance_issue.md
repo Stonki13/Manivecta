@@ -1,4 +1,4 @@
----
+﻿---
 name: Performance regression
 about: Report a measurable simulation, query, or build-performance regression
 labels: performance
@@ -6,7 +6,7 @@ labels: performance
 
 ## Environment
 
-- Velox version / commit:
+- Manivecta version / commit:
 - Platform, compiler, CPU, RAM:
 - Backend and GPU driver:
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Provide a capsule-based character controller that handles sweep-and-slide movement, step climbing up to a configurable height, slope limiting, and grounded state detection. The controller queries the World for collisions but owns no Body — it is a pure computation layer on top of Velox's existing shape casts and overlaps.
+Provide a capsule-based character controller that handles sweep-and-slide movement, step climbing up to a configurable height, slope limiting, and grounded state detection. The controller queries the World for collisions but owns no Body — it is a pure computation layer on top of Manivecta's existing shape casts and overlaps.
 
 ## Public API
 
@@ -52,9 +52,9 @@ private:
 
 ## Data structures
 
-- `CharacterControllerDesc` — new file `include/velox/character.h`. Configuration.
-- `CharacterControllerResult` — new file `include/velox/character.h`. Per-frame output.
-- `CharacterController` class — new file `include/velox/character.h`, impl in `src/character.cpp`.
+- `CharacterControllerDesc` — new file `include/Manivecta/character.h`. Configuration.
+- `CharacterControllerResult` — new file `include/Manivecta/character.h`. Per-frame output.
+- `CharacterController` class — new file `include/Manivecta/character.h`, impl in `src/character.cpp`.
 
 ## Algorithm
 
@@ -67,7 +67,7 @@ private:
 
 ## Files
 
-- `include/velox/character.h` — new header
+- `include/Manivecta/character.h` — new header
 - `src/character.cpp` — new source file
 
 ## Tests

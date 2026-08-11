@@ -1,4 +1,4 @@
-name: Release
+﻿name: Release
 
 on:
   push:
@@ -27,16 +27,16 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Install
-        run: cmake --install build --config Release --prefix package/velox
+        run: cmake --install build --config Release --prefix package/manivecta
       - name: Verify installed package
         run: |
-          cmake -S tests/package_consumer -B package-consumer -DCMAKE_PREFIX_PATH="${{ github.workspace }}/package/velox"
+          cmake -S tests/package_consumer -B package-consumer -DCMAKE_PREFIX_PATH="${{ github.workspace }}/package/manivecta"
           cmake --build package-consumer --config Release --parallel
           ctest --test-dir package-consumer -C Release --output-on-failure
       - name: Archive and hash
         shell: pwsh
         run: |
-          $name = "velox-${{ github.ref_name }}-${{ runner.os }}-${{ runner.arch }}"
+          $name = "manivecta-${{ github.ref_name }}-${{ runner.os }}-${{ runner.arch }}"
           Push-Location package
           cmake -E tar cf "../$name.zip" --format=zip velox
           Pop-Location
@@ -45,8 +45,8 @@ jobs:
         with:
           name: velox-${{ runner.os }}-${{ runner.arch }}
           path: |
-            velox-*.zip
-            velox-*.sha256
+            manivecta-*.zip
+            manivecta-*.sha256
           if-no-files-found: error
 
   publish:

@@ -1,4 +1,4 @@
-﻿# Velox API Guide
+﻿# Manivecta API Guide
 
 A task-oriented companion to the generated [API reference](api-reference/html/index.html).
 This guide shows *how* to use the public API effectively; the Doxygen reference
@@ -6,15 +6,15 @@ documents *what* every type and method is. For background on the solver design,
 see [concepts](concepts.md); for the build and first simulation, see
 [getting started](getting-started.md).
 
-All symbols live in the `velox` namespace and are exposed through the umbrella
+All symbols live in the `Manivecta` namespace and are exposed through the umbrella
 header:
 
 ```cpp
-#include <manivecta/velox.h>
+#include <manivecta/Manivecta.h>
 ```
 
 A C binding for embedding and foreign-language interop is available in
-[`<velox/MANIVECTA_c.h>`](../include/velox/MANIVECTA_c.h).
+[`<Manivecta/MANIVECTA_c.h>`](../include/Manivecta/MANIVECTA_c.h).
 
 ---
 
@@ -25,7 +25,7 @@ it. You drive it with a fixed timestep and read results back through
 generation-checked handles.
 
 ```cpp
-#include <manivecta/velox.h>
+#include <manivecta/Manivecta.h>
 
 int main() {
     // 1. Create a world. Auto uses CUDA when available, else the CPU backend.
@@ -348,13 +348,13 @@ Rules of thumb:
 
 ## Migration Guide from Other Engines
 
-Velox's API is intentionally small: one `World`, generation-checked handles, and
+Manivecta's API is intentionally small: one `World`, generation-checked handles, and
 plain-data bodies. The table and notes below map common concepts from other
 engines.
 
 ### Concept mapping
 
-| Concept | Box2D (v2/v3) | Bullet | PhysX | Velox |
+| Concept | Box2D (v2/v3) | Bullet | PhysX | Manivecta |
 | --- | --- | --- | --- | --- |
 | World | `b2World` | `btDiscreteDynamicsWorld` | `PxScene` | `manivecta::World` |
 | Body handle | `b2BodyId` / `b2Body*` | `btRigidBody*` | `PxRigidActor*` | `manivecta::BodyId` |
@@ -368,13 +368,13 @@ engines.
 
 ### From Box2D
 
-- Velox follows the Box2D v3 handle model: `BodyId`/`JointId` are
+- Manivecta follows the Box2D v3 handle model: `BodyId`/`JointId` are
   generation-checked values, not pointers. `world.isValid(id)` replaces
   dangling-pointer checks.
 - `World::substeps` mirrors Box2D v3's substep approach. A Box2D
   `Step(dt, subStepCount, iterations)` maps to setting `world.substeps` (and
   solver options) then calling `world.step(dt)`.
-- Box2D's `b2BodyDef::type` maps to `MotionType`. Velox infers dynamic vs
+- Box2D's `b2BodyDef::type` maps to `MotionType`. Manivecta infers dynamic vs
   static from mass at creation (`mass > 0` is dynamic) and via the dedicated
   `addStatic*` methods.
 - Contact listening: instead of registering a listener object, drain
@@ -402,7 +402,7 @@ engines.
   `addStatic*` vs dynamic `add*` creation calls.
 - `PxFilterData` word masks map to `categoryBits`/`maskBits` and `QueryFilter`.
 - `PxJoint` types map one-to-one onto the `World::add*Joint` methods.
-- PhysX `PxScene` requires a CPU dispatcher; Velox manages its own worker pool
+- PhysX `PxScene` requires a CPU dispatcher; Manivecta manages its own worker pool
   (`setWorkerCount`) or accepts an external `TaskSystem` (`setTaskSystem`).
 
 ### General porting checklist

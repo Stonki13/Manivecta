@@ -2,7 +2,7 @@
 
 ## Goal
 
-Implement a raycast vehicle model: the chassis is a Velox Body, and each wheel is a simulated suspension that raycasts to the ground each frame, applies spring/damper forces at the hub, and computes tire forces from slip ratios using a Pacejka-style friction curve. Supports RWD/FWD/AWD drivetrains with gear shifting and anti-roll bars.
+Implement a raycast vehicle model: the chassis is a Manivecta Body, and each wheel is a simulated suspension that raycasts to the ground each frame, applies spring/damper forces at the hub, and computes tire forces from slip ratios using a Pacejka-style friction curve. Supports RWD/FWD/AWD drivetrains with gear shifting and anti-roll bars.
 
 ## Public API
 
@@ -55,8 +55,8 @@ private:
 
 ## Data structures
 
-- `VehicleConfig`, `WheelConfig` — new file `include/velox/vehicle.h`.
-- `Vehicle` class — new file `include/velox/vehicle.h`, impl in `src/vehicle.cpp`.
+- `VehicleConfig`, `WheelConfig` — new file `include/Manivecta/vehicle.h`.
+- `Vehicle` class — new file `include/Manivecta/vehicle.h`, impl in `src/vehicle.cpp`.
 
 ## Algorithm
 
@@ -70,7 +70,7 @@ private:
 
 ## Files
 
-- `include/velox/vehicle.h` — new header
+- `include/Manivecta/vehicle.h` — new header
 - `src/vehicle.cpp` — new source file
 
 ## Tests

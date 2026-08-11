@@ -1,10 +1,10 @@
 ﻿# Debugging and Debug Visualization
 
-Velox ships a renderer-agnostic debug-visualization pipeline so you can see
+Manivecta ships a renderer-agnostic debug-visualization pipeline so you can see
 exactly what the solver sees: collider wireframes, broad-phase AABBs, contact
 points and normals, joint anchors and axes, velocity and force vectors,
 per-body centers of mass, and solver-island coloring. Nothing here depends on a
-graphics API — Velox emits colored line segments, and you forward them to
+graphics API — Manivecta emits colored line segments, and you forward them to
 whatever renderer you already have (OpenGL, Vulkan, Dear ImGui, a software
 rasterizer, or a headless test harness).
 
@@ -21,7 +21,7 @@ There are two layers:
 
 ```cpp
 #include <manivecta/debug_draw.h>
-#include <manivecta/velox.h>
+#include <manivecta/Manivecta.h>
 
 struct MyDraw : manivecta::DebugDraw {
     void drawLine(manivecta::Vec3 a, manivecta::Vec3 b, uint32_t color) override {
@@ -59,7 +59,7 @@ world.debugLines(lines, manivecta::DebugDrawShapes | manivecta::DebugDrawContact
 
 ## Layer reference
 
-Each layer is an independent bit in `DebugDrawFlags` (`include/velox/world.h`).
+Each layer is an independent bit in `DebugDrawFlags` (`include/Manivecta/world.h`).
 Combine freely with bitwise OR.
 
 | Flag | What it draws | Color |
@@ -93,7 +93,7 @@ bounds grew — expected, but worth knowing when diagnosing "why is the broad ph
 doing so many tests?".
 
 **Contacts.** A cross marks the contact point; the arrow points along the contact
-normal (from body B toward body A). Velox uses *speculative* contacts, so you may
+normal (from body B toward body A). Manivecta uses *speculative* contacts, so you may
 see contacts slightly before bodies visibly touch — that is Predictive Contact
 Sweeping creating the constraint early, not a bug. The number of crosses matches
 `lastStepStats().generatedContacts`.
@@ -130,7 +130,7 @@ large islands that keep more of the scene awake than intended.
 Not every bug needs a window. `examples/debug_visualizer` implements `DebugDraw`
 without any renderer, renders each layer, and reports how many line segments each
 produced — returning non-zero if a layer that should have geometry comes back
-empty. It is wired into CTest as `velox.debug_visualizer`:
+empty. It is wired into CTest as `Manivecta.debug_visualizer`:
 
 ```bash
 cmake --build build --target debug_visualizer

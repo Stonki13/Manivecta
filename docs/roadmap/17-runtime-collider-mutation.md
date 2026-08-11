@@ -51,7 +51,7 @@ public:
 
 ## Data structures
 
-- `ShapeMutation`, `ShapeScale` — new structs in `include/velox/world.h`.
+- `ShapeMutation`, `ShapeScale` — new structs in `include/Manivecta/world.h`.
 - New World methods: `mutateShape()`, `scaleShape()`, `setCollisionMargin()`.
 
 ## Algorithm
@@ -73,7 +73,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add ShapeMutation, ShapeScale, new methods
+- `include/Manivecta/world.h` — add ShapeMutation, ShapeScale, new methods
 - `src/world.cpp` — implement mutation logic
 - `tests/runtime_mutation.cpp` — test file
 

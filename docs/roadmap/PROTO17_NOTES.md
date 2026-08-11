@@ -1,4 +1,4 @@
-# Runtime Collider Mutation Notes
+﻿# Runtime Collider Mutation Notes
 
 ## Primitive Transaction
 
@@ -15,7 +15,7 @@ same mutation boundary.
 ## Hull And Compound Transaction
 
 Hull and compound payloads are constructed in an isolated CPU World first.
-Once validation and mass generation succeed, Velox copies the generated hull
+Once validation and mass generation succeed, Manivecta copies the generated hull
 points, face indices, and compound children into a copied `MeshSoup`, rebases
 the appended ranges, then commits the soup and body together. Old ranges are
 left intact for snapshots and active GPU uploads. The uncommon mutation path
@@ -32,4 +32,4 @@ ran the mutation demo, and passed the full stress suite.
 ## Merge Recommendation
 
 Ready for the full CUDA regression gate. The descriptor retains body mass on
-inertia refresh because Velox does not persist authoring density separately.
+inertia refresh because Manivecta does not persist authoring density separately.

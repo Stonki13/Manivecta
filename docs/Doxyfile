@@ -17,7 +17,7 @@ PROJECT_LOGO           =
 # --- Input -----------------------------------------------------------------
 # Public headers plus the Markdown guides, which become browsable pages.
 OUTPUT_DIRECTORY       = docs/api-reference
-INPUT                  = include/velox \
+INPUT                  = include/manivecta \
                          docs \
                          README.md
 INPUT_ENCODING         = UTF-8
@@ -101,7 +101,7 @@ REFERENCED_BY_RELATION = YES
 REFERENCES_RELATION    = YES
 
 # --- Cross-reference tagfile (lets other projects link into this reference) -
-GENERATE_TAGFILE       = docs/api-reference/velox.tag
+GENERATE_TAGFILE       = docs/api-reference/manivecta.tag
 
 # --- Diagrams --------------------------------------------------------------
 # Use Doxygen's built-in class diagrams; do not require Graphviz.

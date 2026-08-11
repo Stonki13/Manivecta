@@ -3,7 +3,7 @@
 ## Status
 
 Implemented on `proto/sandbox`. The sandbox is an optional standalone GLFW
-and OpenGL 3.3 executable. It does not add symbols to the `velox` namespace,
+and OpenGL 3.3 executable. It does not add symbols to the `Manivecta` namespace,
 does not change the library target's public API, and is excluded unless
 `MANIVECTA_BUILD_SANDBOX=ON` is selected.
 
@@ -49,8 +49,8 @@ CPU-only sandbox-enabled Release build:
 - `cmake -S . -B build-sandbox-cpu -DVELOX_BUILD_SANDBOX=ON -DVELOX_ENABLE_CUDA=OFF`
   and `cmake --build build-sandbox-cpu --config Release --parallel 4`: passed.
 - `ctest --test-dir build-sandbox-cpu -C Release --output-on-failure`: passed
-  `velox.stress`, `velox.fuzz`, `velox.soak`, `velox.geometry_fuzz`,
-  `velox.character`, and `velox.sandbox`.
+  `Manivecta.stress`, `Manivecta.fuzz`, `Manivecta.soak`, `Manivecta.geometry_fuzz`,
+  `Manivecta.character`, and `Manivecta.sandbox`.
 - `fuzz_demo 80`: `80 scenes, 0 failures`.
 - `proto_manifold`: all eight manifold checks passed.
 
@@ -71,7 +71,7 @@ Default sandbox-off build:
 
 `MANIVECTA_sandbox --selftest` constructs each preset without a window, advances
 120 frames, checks dynamic positions are finite, requires contacts and debug
-lines, and exits nonzero on failure. It is registered as `velox.sandbox` only
+lines, and exits nonzero on failure. It is registered as `Manivecta.sandbox` only
 when the option is enabled.
 
 ## Merge Recommendation

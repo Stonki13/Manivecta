@@ -1,6 +1,6 @@
-# Performance Guide
+﻿# Performance Guide
 
-How Velox spends its time, how that cost scales with scene size, and how to
+How Manivecta spends its time, how that cost scales with scene size, and how to
 measure and tune it. This guide pairs with the benchmark suite in
 [`benchmarks/`](../benchmarks) and the runner in
 [`scripts/run_benchmarks.py`](../scripts/run_benchmarks.py); together they make

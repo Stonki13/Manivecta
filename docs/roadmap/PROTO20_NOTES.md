@@ -1,11 +1,11 @@
-# PROTO20 - Parallel Island Solving: Review Status
+﻿# PROTO20 - Parallel Island Solving: Review Status
 
 ## Status
 
 Implemented on `proto/islands`. The CPU backend partitions contacts into
 independent islands (union-find over dynamic-body links) and solves whole
 islands concurrently on the existing worker pool. Registered as ctest
-`velox.islands`.
+`Manivecta.islands`.
 
 ## Design
 
@@ -52,9 +52,9 @@ per substep), which parallel islands eliminates entirely.
 ## Verification
 
 - `islands_demo`: parallel run bitwise identical to the 1-worker reference.
-- Full suite: `velox.stress`, `velox.fuzz`, `velox.soak`,
-  `velox.geometry_fuzz`, `velox.character`, `velox.sandbox`,
-  `velox.difftest`, `velox.islands` all pass; `fuzz_demo 80` and
+- Full suite: `Manivecta.stress`, `Manivecta.fuzz`, `Manivecta.soak`,
+  `Manivecta.geometry_fuzz`, `Manivecta.character`, `Manivecta.sandbox`,
+  `Manivecta.difftest`, `Manivecta.islands` all pass; `fuzz_demo 80` and
   `proto_manifold` clean.
 
 ## Merge recommendation

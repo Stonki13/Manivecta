@@ -26,7 +26,7 @@ work.
 
 ## Verification
 
-Two independent Release configurations passed `velox.determinism`:
+Two independent Release configurations passed `Manivecta.determinism`:
 
 | Configuration | Result |
 | --- | --- |

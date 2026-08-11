@@ -1,4 +1,4 @@
----
+﻿---
 name: Physics bug report
 about: Report an incorrect collision, constraint, query, or determinism result
 labels: bug
@@ -6,7 +6,7 @@ labels: bug
 
 ## Environment
 
-- Velox version / commit:
+- Manivecta version / commit:
 - Platform and compiler:
 - CPU architecture:
 - Backend (`Cpu`, `Cuda`, or `Auto`):

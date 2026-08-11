@@ -42,10 +42,10 @@ std::vector<MultiToiHit> queryMultiToi(BodyId id, float dt) const;
 
 ## Data structures
 
-- `MultiToiHit` struct — new file `include/velox/ccd.h`. One impact event per body per TOI.
-- `CcdConfig` struct — new file `include/velox/ccd.h`. Per-body or default CCD tuning.
-- `WorldMultiToiSettings` struct — lives in `include/velox/world.h`, new member on World.
-- `Body::ccdConfig` field — added to `include/velox/body.h`, overrides world defaults.
+- `MultiToiHit` struct — new file `include/Manivecta/ccd.h`. One impact event per body per TOI.
+- `CcdConfig` struct — new file `include/Manivecta/ccd.h`. Per-body or default CCD tuning.
+- `WorldMultiToiSettings` struct — lives in `include/Manivecta/world.h`, new member on World.
+- `Body::ccdConfig` field — added to `include/Manivecta/body.h`, overrides world defaults.
 
 ## Algorithm
 
@@ -69,13 +69,13 @@ The existing `meshSimpleGapProbe` / GJK-based sweep is reused. For each candidat
 ## Files
 
 **New files:**
-- `include/velox/ccd.h` — MultiToiHit, CcdConfig, WorldMultiToiSettings definitions
+- `include/Manivecta/ccd.h` — MultiToiHit, CcdConfig, WorldMultiToiSettings definitions
 - `src/multi_toi.cpp` — TOI event queue management, chronological processing
 - `src/multi_toi.h` — inline conservative advancement helpers (MANIVECTA_HD)
 
 **Modified files:**
-- `include/velox/world.h` — add `WorldMultiToiSettings`, `queryMultiToi()`, `multiToiSettings_` member
-- `include/velox/body.h` — add `CcdConfig ccdConfig` field
+- `include/Manivecta/world.h` — add `WorldMultiToiSettings`, `queryMultiToi()`, `multiToiSettings_` member
+- `include/Manivecta/body.h` — add `CcdConfig ccdConfig` field
 - `src/solver.cpp` — integrate multi-TOI processing into the step loop between speculative detection and velocity solve
 - `src/backend.h` — Backend interface: add optional `findMultiToi()` virtual for GPU acceleration
 

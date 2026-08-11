@@ -1,4 +1,4 @@
-# Thread-Safety Contract Notes
+﻿# Thread-Safety Contract Notes
 
 ## Design
 
@@ -25,7 +25,7 @@ new guarded setters/getters cover shared worlds.
 
 ## Verification
 
-- Added `velox.thread_safety`: strict rejection, relaxed query access,
+- Added `Manivecta.thread_safety`: strict rejection, relaxed query access,
   concurrent eight-worker query traffic during 240 owner-thread steps,
   concurrent mutation serialization, report counters, and copied body state.
 - CUDA-enabled Release build completed successfully.

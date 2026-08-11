@@ -1,6 +1,6 @@
 ﻿# Changelog
 
-All notable changes to Velox are documented here. The project follows
+All notable changes to Manivecta are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is
 frozen for backward compatibility. Breaking changes require a major version bump.
 
@@ -95,7 +95,7 @@ frozen for backward compatibility. Breaking changes require a major version bump
 
 ### Added
 
-- **C API wrapper** (`include/velox/MANIVECTA_c.h`) for C-compatible FFI integrations.
+- **C API wrapper** (`include/Manivecta/MANIVECTA_c.h`) for C-compatible FFI integrations.
 - Recording and replay exposed through the C API.
 - C API coverage for joints, motors, character control, vehicles, and ragdolls.
 

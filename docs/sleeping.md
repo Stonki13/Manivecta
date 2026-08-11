@@ -1,6 +1,6 @@
 ﻿# Sleeping
 
-Velox uses **island-based sleeping** to eliminate simulation cost for bodies
+Manivecta uses **island-based sleeping** to eliminate simulation cost for bodies
 that have come to rest. When every dynamic body in a connected island has been
 calm for long enough, the whole island is put to sleep: integration, solving,
 and broad-phase participation are skipped entirely until something wakes it.
@@ -281,6 +281,6 @@ manivecta::drawWorld(draw, world);
 
 ## See also
 
-- `include/velox/sleep.h` — full type and API documentation.
+- `include/Manivecta/sleep.h` — full type and API documentation.
 - `tests/unit/test_sleep.cpp` — comprehensive test suite.
 - `docs/debugging.md` — debug visualization overview.

@@ -1,4 +1,4 @@
-# Known Limitations
+﻿# Known Limitations
 
 Honest, current gaps and caveats — collected here so they don't have to be
 rediscovered per issue. If something you hit isn't listed, it's either not
@@ -7,18 +7,18 @@ known or not yet documented; file it (see the issue templates under
 
 ## Compared to Jolt Physics
 
-Velox does not claim to be generally better than Jolt. See
+Manivecta does not claim to be generally better than Jolt. See
 [`docs/roadmap/PROTO_COMPETITIVE_NOTES.md`](roadmap/PROTO_COMPETITIVE_NOTES.md)
 for the full comparison; the headline gaps:
 
 - **No production shipping history.** Jolt has shipped in real titles
-  (Horizon Forbidden West) and is Godot 4's default. Velox has not shipped
+  (Horizon Forbidden West) and is Godot 4's default. Manivecta has not shipped
   in a released game.
 - **Soft-body solver is minimal.** XPBD distance-constraint solver covers
   cloth and deformable spheres with collision against static rigid bodies
   (planes, spheres, boxes). No self-collision, no tetrahedral FEM, no
   coupling back into the rigid-body solver (soft bodies do not push rigid
-  bodies). See `include/velox/softbody.h`.
+  bodies). See `include/Manivecta/softbody.h`.
 - **One vehicle model (extended).** A raycast vehicle with suspension,
   anti-roll bars, and a configurable differential (open/limited-slip/
   locked). Still a single model vs. Jolt's wheeled/tracked/motorcycle
@@ -45,17 +45,17 @@ for the full comparison; the headline gaps:
   construction time.
 - **Cross-engine character-controller comparison is behavioral only.**
   The difftest corpus (`tests/difftest/`) now includes 3 character-slope
-  scenes (flat, gentle, steep) comparing Velox's `CharacterController`
+  scenes (flat, gentle, steep) comparing Manivecta's `CharacterController`
   against Jolt's `CharacterVirtual`. The comparison checks climb/slide
   agreement and approximate final position — not identical trajectories,
   since the two controllers use fundamentally different sweep and slide
-  algorithms. Grounded-state reporting may differ (Velox reports grounded
+  algorithms. Grounded-state reporting may differ (Manivecta reports grounded
   on flat/gentle slopes where Jolt does not, due to different ground
   detection thresholds).
 
 ## Resolved test issues
 
-- `velox.stress` sub-checks `sleeping pile (sleeps, wakes on impact)` and
+- `Manivecta.stress` sub-checks `sleeping pile (sleeps, wakes on impact)` and
   `contact events (begin fires once per touch)` failed on GPU-backend
   builds (CUDA/Vulkan) due to drowsy-state handling in the device broad
   phase and integration kernels. Fixed in Phase A (see
@@ -69,7 +69,7 @@ for the full comparison; the headline gaps:
   `WorldSnapshot`'s existing, deliberate contract). To adopt a different
   `World`'s state — e.g. a client adopting the server's authoritative
   snapshot over the network — use `serializeWorld`/`deserializeWorld`
-  (`serialization.h`) instead. See `include/velox/rollback.h`'s header
+  (`serialization.h`) instead. See `include/Manivecta/rollback.h`'s header
   comment for the full division of responsibility.
 - The canonical hash/delta format (`kRollbackToolkitVersion`) is versioned
   but has exactly one version so far; no migration path has been
@@ -81,7 +81,7 @@ The fastest way to get a bug fixed is a minimal, deterministic repro:
 
 1. Build the scene with the CPU backend (`BackendType::Cpu`) so the repro
    is bitwise reproducible across machines.
-2. Serialize it with `serializeWorld()` (`include/velox/serialization.h`)
+2. Serialize it with `serializeWorld()` (`include/Manivecta/serialization.h`)
    and attach the resulting bytes, or paste the short source that builds
    the scene from scratch — whichever is smaller.
 3. If the bug is a divergence between two runs (e.g. client vs. server,
@@ -96,6 +96,6 @@ The fastest way to get a bug fixed is a minimal, deterministic repro:
 
 ## Telemetry
 
-None. Velox has no telemetry, analytics, or phone-home code path anywhere
+None. Manivecta has no telemetry, analytics, or phone-home code path anywhere
 in the core library, examples, or tests, and none is planned without an
 explicit, documented opt-in.

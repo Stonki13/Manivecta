@@ -3,7 +3,7 @@
 ## Status
 
 Implemented on `proto/sandbox2`. Sandbox v2 remains an optional standalone
-example behind `MANIVECTA_BUILD_SANDBOX=OFF`; it adds no Velox public symbols and
+example behind `MANIVECTA_BUILD_SANDBOX=OFF`; it adds no Manivecta public symbols and
 does not affect library consumers or the default build graph.
 
 ## Renderer Architecture
@@ -59,8 +59,8 @@ does not affect library consumers or the default build graph.
   `cmake -S . -B build-sandbox2-cpu -DVELOX_BUILD_SANDBOX=ON -DVELOX_ENABLE_CUDA=OFF`
   and `cmake --build build-sandbox2-cpu --config Release --parallel 4` passed.
 - `ctest --test-dir build-sandbox2-cpu -C Release --output-on-failure` passed
-  `velox.stress`, `velox.fuzz`, `velox.soak`, `velox.geometry_fuzz`,
-  `velox.character`, and `velox.sandbox`.
+  `Manivecta.stress`, `Manivecta.fuzz`, `Manivecta.soak`, `Manivecta.geometry_fuzz`,
+  `Manivecta.character`, and `Manivecta.sandbox`.
 - `fuzz_demo 80` passed with `80 scenes, 0 failures`.
 - The headless `MANIVECTA_sandbox --selftest` advances all presets and all seven
   spawn categories for 120 frames, verifies finite dynamic positions,
