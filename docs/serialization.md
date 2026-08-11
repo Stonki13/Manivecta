@@ -1,4 +1,4 @@
-# Velox Serialization Format Specification
+﻿# Velox Serialization Format Specification
 
 **Version:** 2 (V2)
 **Status:** Production
@@ -78,8 +78,8 @@ sections without breaking older readers.
 | Value | Codec | Build gate |
 |---|---|---|
 | `0` | None | Always available |
-| `1` | Zlib (DEFLATE) | `VELOX_WITH_ZLIB` |
-| `2` | Zstandard | `VELOX_WITH_ZSTD` |
+| `1` | Zlib (DEFLATE) | `MANIVECTA_WITH_ZLIB` |
+| `2` | Zstandard | `MANIVECTA_WITH_ZSTD` |
 
 When a codec is not compiled in, `compressBytes()` / `decompressBytes()`
 throw `std::runtime_error`. `isCompressionAvailable()` queries at runtime.

@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+﻿#include <manivecta/velox.h>
 
 #include <cstdio>
 #include <cstdint>
@@ -9,10 +9,10 @@
 namespace {
 
 struct State {
-    velox::Vec3 position;
-    velox::Quat orientation;
-    velox::Vec3 velocity;
-    velox::Vec3 angularVelocity;
+    manivecta::Vec3 position;
+    manivecta::Quat orientation;
+    manivecta::Vec3 velocity;
+    manivecta::Vec3 angularVelocity;
 };
 
 void hashFloat(uint64_t& hash, float value) {
@@ -24,7 +24,7 @@ void hashFloat(uint64_t& hash, float value) {
     }
 }
 
-void hashState(uint64_t& hash, const velox::Body& body) {
+void hashState(uint64_t& hash, const manivecta::Body& body) {
     const float values[] = {
         body.position.x, body.position.y, body.position.z,
         body.orientation.x, body.orientation.y, body.orientation.z, body.orientation.w,
@@ -35,17 +35,17 @@ void hashState(uint64_t& hash, const velox::Body& body) {
 }
 
 std::vector<State> runScene(uint32_t workers, int frames, uint64_t* trace = nullptr) {
-    velox::World world(velox::BackendType::Auto);
-    world.setDeterminismMode(velox::DeterminismMode::Strict);
+    manivecta::World world(manivecta::BackendType::Auto);
+    world.setDeterminismMode(manivecta::DeterminismMode::Strict);
     world.setWorkerCount(workers);
     world.gravity = {0.0f, -9.81f, 0.0f};
     world.addStaticPlane({0.0f, 1.0f, 0.0f}, 0.0f);
 
-    std::vector<velox::BodyId> bodies;
+    std::vector<manivecta::BodyId> bodies;
     for (int i = 0; i < 12; ++i) {
         const int x = i % 3;
         const int y = i / 3;
-        const velox::BodyId id = world.addBox(
+        const manivecta::BodyId id = world.addBox(
             {float(x - 1) * 0.75f, 0.5f + float(y) * 1.02f, 0.0f},
             {0.35f, 0.5f, 0.35f}, 1.0f);
         world.setAngularVelocity(id, {0.0f, 0.15f * float(i + 1), 0.0f});
@@ -55,13 +55,13 @@ std::vector<State> runScene(uint32_t workers, int frames, uint64_t* trace = null
     for (int frame = 0; frame < frames; ++frame) {
         world.step(1.0f / 60.0f);
         if (trace)
-            for (velox::BodyId id : bodies) hashState(*trace, world.body(id));
+            for (manivecta::BodyId id : bodies) hashState(*trace, world.body(id));
     }
 
     std::vector<State> result;
     result.reserve(bodies.size());
-    for (velox::BodyId id : bodies) {
-        const velox::Body& body = world.body(id);
+    for (manivecta::BodyId id : bodies) {
+        const manivecta::Body& body = world.body(id);
         result.push_back({body.position, body.orientation, body.velocity,
                           body.angularVelocity});
     }
@@ -71,14 +71,14 @@ std::vector<State> runScene(uint32_t workers, int frames, uint64_t* trace = null
 } // namespace
 
 int main(int argc, char** argv) {
-#if VELOX_STRICT_FLOATING_POINT
+#if MANIVECTA_STRICT_FLOATING_POINT
     const bool traceOnly = argc == 2 && std::strcmp(argv[1], "--trace") == 0;
-    velox::World backendSelection(velox::BackendType::Auto);
-    backendSelection.setDeterminismMode(velox::DeterminismMode::Strict);
+    manivecta::World backendSelection(manivecta::BackendType::Auto);
+    backendSelection.setDeterminismMode(manivecta::DeterminismMode::Strict);
     const bool selectedCpu = std::strcmp(backendSelection.backendName(), "cpu") == 0;
     bool rejectedParallel = false;
     try {
-        backendSelection.setIslandSolvingMode(velox::IslandSolvingMode::Parallel);
+        backendSelection.setIslandSolvingMode(manivecta::IslandSolvingMode::Parallel);
     } catch (const std::logic_error&) {
         rejectedParallel = true;
     }
@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
     if (traceOnly) {
         uint64_t trace = 0;
         runScene(0, 1000, &trace);
-        std::printf("VELOX_STRICT_TRACE %016llx\n",
+        std::printf("MANIVECTA_STRICT_TRACE %016llx\n",
                     static_cast<unsigned long long>(trace));
         return 0;
     }
@@ -104,10 +104,10 @@ int main(int argc, char** argv) {
 #else
     (void)argc;
     (void)argv;
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     bool rejected = false;
     try {
-        world.setDeterminismMode(velox::DeterminismMode::Strict);
+        world.setDeterminismMode(manivecta::DeterminismMode::Strict);
     } catch (const std::logic_error&) {
         rejected = true;
     }

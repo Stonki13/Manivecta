@@ -1,4 +1,4 @@
-# 26 — Interactive Sandbox
+﻿# 26 — Interactive Sandbox
 
 ## Goal
 
@@ -80,6 +80,6 @@ struct SandboxConfig {
 
 ## Risks
 
-- The sandbox adds a rendering dependency (OpenGL/Vulkan/DirectX) that may not be available on all CI machines. Must make the sandbox optional in the build (`VELOX_BUILD_SANDBOX` flag).
+- The sandbox adds a rendering dependency (OpenGL/Vulkan/DirectX) that may not be available on all CI machines. Must make the sandbox optional in the build (`MANIVECTA_BUILD_SANDBOX` flag).
 - Debug-line rendering can become a bottleneck with thousands of contacts. Must implement instanced line rendering or frustum culling for large scenes.
 - The sandbox is a development tool, not a production feature. Document that it may change without notice and is not part of the public API contract.

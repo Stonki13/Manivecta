@@ -1,6 +1,6 @@
-// vehicle.h — Design sketch for raycast vehicle model with suspension and drivetrain.
+﻿// vehicle.h — Design sketch for raycast vehicle model with suspension and drivetrain.
 // Self-contained: includes only what's needed for compilation in isolation.
-// TODO: integrate with velox::World, velox::BodyId, velox::Vec3, velox::Quat.
+// TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::Vec3, manivecta::Quat.
 //
 // NOTE: This design sketch has been superseded by the production implementation
 // in include/velox/vehicle.h and src/vehicle.cpp. This file is retained
@@ -13,15 +13,15 @@
 #include <array>
 #include <functional>
 
-// Forward declarations — replace with #include "velox/world.h" etc. when integrating.
-namespace velox {
+// Forward declarations — replace with #include "manivecta/world.h" etc. when integrating.
+namespace manivecta {
     struct Vec3;
     struct Quat;
     class World;
     using BodyId = uint64_t;
 }
 
-namespace velox {
+namespace manivecta {
 
 // Tire friction model: maps slip ratio and slip angle to lateral/longitudinal force.
 // The default is a simplified Pacejka "magic formula" approximation. Users can
@@ -103,7 +103,7 @@ public:
 
     // Step the vehicle simulation: raycast each wheel, compute suspension forces,
     // apply tire forces, update engine/gear state, apply anti-roll if enabled.
-    // Must be called once per world step(), after velox::World::step() returns.
+    // Must be called once per world step(), after manivecta::World::step() returns.
     //
     // TODO: implement the full vehicle solver loop:
     //   1. Raycast each wheel along its direction to find ground contact
@@ -156,4 +156,4 @@ private:
     float engineRPM_ = 0.0f;
 };
 
-} // namespace velox
+} // namespace manivecta

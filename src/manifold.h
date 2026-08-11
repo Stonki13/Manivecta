@@ -1,12 +1,12 @@
-#pragma once
-#include "velox/backend.h"
+﻿#pragma once
+#include "manivecta/backend.h"
 #include "gjk.h"
 
-// Header-only, VELOX_HD face clipping for persistent convex manifolds. The
+// Header-only, MANIVECTA_HD face clipping for persistent convex manifolds. The
 // narrow phase owns the final Contact records; this layer only produces stable
 // witness points, depths, and feature pairs.
 
-namespace velox {
+namespace manivecta {
 
 constexpr int kMaxManifoldPoints = 8;
 
@@ -28,7 +28,7 @@ struct Manifold {
     ManifoldPoint points[kMaxManifoldPoints];
     int pointCount = 0;
 
-    VELOX_HD bool hasFeature(uint32_t idA, uint32_t idB) const {
+    MANIVECTA_HD bool hasFeature(uint32_t idA, uint32_t idB) const {
         return featureKey == (((uint64_t(idA) + 1) << 32) | (uint64_t(idB) + 1));
     }
 };
@@ -50,7 +50,7 @@ struct ClipVertex2D {
     uint32_t featureA, featureB;
 };
 
-VELOX_HD inline uint32_t edgeFeature(uint32_t a, uint32_t b) {
+MANIVECTA_HD inline uint32_t edgeFeature(uint32_t a, uint32_t b) {
     uint32_t lo = a < b ? a : b;
     uint32_t hi = a < b ? b : a;
     // A symmetric, deterministic pair hash. The high tag makes it disjoint
@@ -58,7 +58,7 @@ VELOX_HD inline uint32_t edgeFeature(uint32_t a, uint32_t b) {
     return kEdgeTag | (((lo * 0x1f123bb5u) ^ (hi * 0x5f356495u)) & 0x1fffffffu);
 }
 
-VELOX_HD inline uint32_t faceFeature(const uint32_t* ids, int count) {
+MANIVECTA_HD inline uint32_t faceFeature(const uint32_t* ids, int count) {
     uint32_t sorted[64];
     for (int i = 0; i < count; ++i) sorted[i] = ids[i];
     for (int i = 1; i < count; ++i) {
@@ -72,13 +72,13 @@ VELOX_HD inline uint32_t faceFeature(const uint32_t* ids, int count) {
     return kFaceTag | (hash & 0x1fffffffu);
 }
 
-VELOX_HD inline void buildPlaneBasis(const Vec3& normal, Vec3& uAxis, Vec3& vAxis) {
+MANIVECTA_HD inline void buildPlaneBasis(const Vec3& normal, Vec3& uAxis, Vec3& vAxis) {
     Vec3 ref = fabsf(normal.x) < 0.9f ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
     uAxis = normalize(cross(normal, ref));
     vAxis = cross(normal, uAxis);
 }
 
-VELOX_HD inline void orderCounterClockwise(ClipVertex* vertices, int count,
+MANIVECTA_HD inline void orderCounterClockwise(ClipVertex* vertices, int count,
                                             const Vec3& uAxis, const Vec3& vAxis) {
     if (count < 2) return;
     Vec3 center{};
@@ -99,7 +99,7 @@ VELOX_HD inline void orderCounterClockwise(ClipVertex* vertices, int count,
     }
 }
 
-VELOX_HD inline int boxFace(const Convex& convex, const Vec3& direction,
+MANIVECTA_HD inline int boxFace(const Convex& convex, const Vec3& direction,
                             FacePolygon& out) {
     Vec3 d = rotateInv(convex.orientation, direction);
     float ax = fabsf(d.x), ay = fabsf(d.y), az = fabsf(d.z);
@@ -127,7 +127,7 @@ VELOX_HD inline int boxFace(const Convex& convex, const Vec3& direction,
     return out.count;
 }
 
-VELOX_HD inline int hullFace(const Convex& convex, const Vec3& direction,
+MANIVECTA_HD inline int hullFace(const Convex& convex, const Vec3& direction,
                              FacePolygon& out) {
     if (!convex.hullPts || convex.hullCount == 0) return 0;
     if (convex.hullFaceIndices && convex.hullFaceCount > 0) {
@@ -216,14 +216,14 @@ VELOX_HD inline int hullFace(const Convex& convex, const Vec3& direction,
     return out.count;
 }
 
-VELOX_HD inline int supportFace(const Convex& convex, const Vec3& direction,
+MANIVECTA_HD inline int supportFace(const Convex& convex, const Vec3& direction,
                                 FacePolygon& out) {
     if (convex.kind == Convex::Box) return boxFace(convex, direction, out);
     if (convex.kind == Convex::Hull) return hullFace(convex, direction, out);
     return 0;
 }
 
-VELOX_HD inline int clipAgainstEdge(const ClipVertex2D* input, int inputCount,
+MANIVECTA_HD inline int clipAgainstEdge(const ClipVertex2D* input, int inputCount,
                                     const ClipVertex2D& edgeA,
                                     const ClipVertex2D& edgeB,
                                     ClipVertex2D* output) {
@@ -254,7 +254,7 @@ VELOX_HD inline int clipAgainstEdge(const ClipVertex2D* input, int inputCount,
     return outputCount;
 }
 
-VELOX_HD inline int clipFaces(const FacePolygon& subject, const FacePolygon& clip,
+MANIVECTA_HD inline int clipFaces(const FacePolygon& subject, const FacePolygon& clip,
                               const Vec3& normal, ClipVertex2D* output,
                               Vec3& origin, Vec3& uAxis, Vec3& vAxis) {
     buildPlaneBasis(normal, uAxis, vAxis);
@@ -278,7 +278,7 @@ VELOX_HD inline int clipFaces(const FacePolygon& subject, const FacePolygon& cli
     return count;
 }
 
-VELOX_HD inline void reducePoints(ManifoldPoint* points, int& count) {
+MANIVECTA_HD inline void reducePoints(ManifoldPoint* points, int& count) {
     if (count <= kMaxManifoldPoints) return;
     ManifoldPoint selected[kMaxManifoldPoints];
     bool used[64]{};
@@ -320,7 +320,7 @@ VELOX_HD inline void reducePoints(ManifoldPoint* points, int& count) {
 
 // Normal points from B towards A. A contributes its face facing -normal and B
 // its face facing +normal; their planar overlap is the contact manifold.
-VELOX_HD inline int clipFaceManifold(const Convex& A, const Convex& B,
+MANIVECTA_HD inline int clipFaceManifold(const Convex& A, const Convex& B,
                                      const Vec3& normal, Manifold* out) {
     using namespace manifold_detail;
     FacePolygon faceA{}, faceB{};
@@ -366,8 +366,8 @@ VELOX_HD inline int clipFaceManifold(const Convex& A, const Convex& B,
     return pointCount;
 }
 
-VELOX_HD inline uint64_t computeFeatureKey(uint32_t idA, uint32_t idB) {
+MANIVECTA_HD inline uint64_t computeFeatureKey(uint32_t idA, uint32_t idB) {
     return ((uint64_t(idA) + 1) << 32) | (uint64_t(idB) + 1);
 }
 
-} // namespace velox
+} // namespace manivecta

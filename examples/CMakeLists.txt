@@ -93,7 +93,7 @@ target_link_libraries(cuda_parity_demo PRIVATE velox)
 add_executable(vulkan_smoke vulkan_smoke.cpp)
 target_link_libraries(vulkan_smoke PRIVATE velox)
 
-if(VELOX_HAS_CUDA)
+if(MANIVECTA_HAS_CUDA)
     add_executable(cuda_smoke cuda_smoke.cpp)
     target_link_libraries(cuda_smoke PRIVATE velox)
 endif()
@@ -137,7 +137,7 @@ if(BUILD_TESTING)
     add_test(NAME velox.cuda_recovery COMMAND cuda_recovery_demo)
     add_test(NAME velox.cuda_parity COMMAND cuda_parity_demo)
     add_test(NAME velox.vulkan_smoke COMMAND vulkan_smoke)
-    if(VELOX_HAS_CUDA)
+    if(MANIVECTA_HAS_CUDA)
         add_test(NAME velox.cuda_smoke COMMAND cuda_smoke)
         set_tests_properties(velox.cuda_smoke PROPERTIES TIMEOUT 180)
     endif()
@@ -170,15 +170,15 @@ endif()
 # Optional Dear ImGui interactive debug overlay. Off by default so the core
 # build never depends on ImGui; enable with -DVELOX_BUILD_IMGUI_EXAMPLE=ON and
 # make ImGui discoverable (e.g. -DCMAKE_PREFIX_PATH=<imgui-install>).
-option(VELOX_BUILD_IMGUI_EXAMPLE "Build the Dear ImGui debug overlay example" OFF)
-if(VELOX_BUILD_IMGUI_EXAMPLE)
+option(MANIVECTA_BUILD_IMGUI_EXAMPLE "Build the Dear ImGui debug overlay example" OFF)
+if(MANIVECTA_BUILD_IMGUI_EXAMPLE)
     find_package(imgui CONFIG QUIET)
     if(imgui_FOUND)
         add_executable(imgui_debug_example imgui_debug_example.cpp)
         target_link_libraries(imgui_debug_example PRIVATE velox imgui::imgui)
     else()
         message(STATUS
-            "VELOX_BUILD_IMGUI_EXAMPLE is ON but ImGui was not found; "
+            "MANIVECTA_BUILD_IMGUI_EXAMPLE is ON but ImGui was not found; "
             "the example will build as a dependency-free stub.")
         add_executable(imgui_debug_example imgui_debug_example.cpp)
         target_link_libraries(imgui_debug_example PRIVATE velox)

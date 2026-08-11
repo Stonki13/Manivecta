@@ -1,10 +1,10 @@
-# PROTO08 - Differential Testing vs Jolt: Review Status
+﻿# PROTO08 - Differential Testing vs Jolt: Review Status
 
 ## Status
 
 Implemented on `proto/difftest`. Velox runs identical scenes side by side with
 Jolt Physics 5.2 and compares trajectories statistically. Gated behind
-`VELOX_BUILD_DIFFTEST=OFF`; the default build fetches nothing and is
+`MANIVECTA_BUILD_DIFFTEST=OFF`; the default build fetches nothing and is
 unaffected. Registered as ctest `velox.difftest` when enabled.
 
 ## Architecture
@@ -16,7 +16,7 @@ unaffected. Registered as ctest `velox.difftest` when enabled.
   `box_stack` (10-box resting stability), `pendulum` (joint + energy over
   6 s), `sphere_roll` (friction + rolling transition), `ccd_wall` (150 m/s
   bullet vs thin wall — anti-tunneling head-to-head).
-- `velox_runner.cpp` / `jolt_runner.cpp` — the only engine-specific code.
+- `MANIVECTA_runner.cpp` / `jolt_runner.cpp` — the only engine-specific code.
   Velox runs the CPU backend (deterministic reference). Jolt uses two broad
   phase layers, `CalculateInertia` mass override, and `LinearCast` motion
   quality for the CCD bullet. Ground planes are large static boxes so both
@@ -112,7 +112,7 @@ maxPositionDelta 0.0000; `ccd_wall` correlation rose to 0.999.
 
 ## Notes
 
-- `velox_difftest_diag` (EXCLUDE_FROM_ALL) is a scratch target for trajectory
+- `MANIVECTA_difftest_diag` (EXCLUDE_FROM_ALL) is a scratch target for trajectory
   comparisons when investigating future differences.
 
 ## Merge recommendation

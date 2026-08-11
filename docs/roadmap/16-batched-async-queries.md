@@ -1,4 +1,4 @@
-# 16 — Batched Async Queries
+﻿# 16 — Batched Async Queries
 
 ## Goal
 
@@ -7,7 +7,7 @@ Provide a batched query API that can submit multiple raycasts/overlaps/shapecast
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // A single query in a batch. Type determines which parameters are valid.
 struct QueryDesc {
@@ -56,7 +56,7 @@ AsyncQueryHandle submitAsyncQuery(const QueryDesc& query);
 // Block until the async query completes and return its result.
 QueryResult getAsyncResult(World& world, AsyncQueryHandle handle);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

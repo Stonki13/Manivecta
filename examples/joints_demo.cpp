@@ -1,13 +1,13 @@
-// A compact catalogue of Velox joint types. Each independent assembly uses
+﻿// A compact catalogue of Velox joint types. Each independent assembly uses
 // a static anchor so the example remains stable and easy to inspect.
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
 
 namespace {
 
-bool finite(velox::Vec3 value) {
+bool finite(manivecta::Vec3 value) {
     return std::isfinite(value.x) && std::isfinite(value.y) &&
            std::isfinite(value.z);
 }
@@ -15,7 +15,7 @@ bool finite(velox::Vec3 value) {
 } // namespace
 
 int main() {
-    using namespace velox;
+    using namespace manivecta;
 
     World world(BackendType::Cpu);
     world.gravity = {0.0f, -9.81f, 0.0f};

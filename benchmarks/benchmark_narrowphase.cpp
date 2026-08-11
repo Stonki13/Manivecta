@@ -1,4 +1,4 @@
-// Narrowphase benchmark.
+﻿// Narrowphase benchmark.
 //
 // Measures contact-generation cost via StepStats::narrowPhaseMs and reports the
 // number of contacts produced as a secondary metric. Two workloads are
@@ -13,7 +13,7 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <string>
 
@@ -22,9 +22,9 @@ using namespace veloxbench;
 namespace {
 
 BenchResult runSphereContacts(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::sphereRain(world, bodyCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "narrowphase/sphere_contacts_" + std::to_string(bodyCount);
@@ -44,9 +44,9 @@ BenchResult runSphereContacts(const Options& opts, int bodyCount) {
 }
 
 BenchResult runMeshContacts(const Options& opts, int bodyCount, int grid) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::meshTerrain(world, bodyCount, grid);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "narrowphase/mesh_terrain_" + std::to_string(bodyCount);

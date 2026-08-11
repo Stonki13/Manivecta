@@ -1,11 +1,11 @@
-# PROTO26 - Interactive Sandbox: Review Status
+﻿# PROTO26 - Interactive Sandbox: Review Status
 
 ## Status
 
 Implemented on `proto/sandbox`. The sandbox is an optional standalone GLFW
 and OpenGL 3.3 executable. It does not add symbols to the `velox` namespace,
 does not change the library target's public API, and is excluded unless
-`VELOX_BUILD_SANDBOX=ON` is selected.
+`MANIVECTA_BUILD_SANDBOX=ON` is selected.
 
 ## Design Decisions
 
@@ -57,8 +57,8 @@ CPU-only sandbox-enabled Release build:
 CUDA-enabled sandbox build:
 
 - `cmake -S . -B build-sandbox -DVELOX_BUILD_SANDBOX=ON` detected CUDA 13.2.
-- `cmake --build build-sandbox --config Release --target velox_sandbox --parallel 2`: passed.
-- The default-Auto `velox_sandbox --selftest` passed all four presets.
+- `cmake --build build-sandbox --config Release --target MANIVECTA_sandbox --parallel 2`: passed.
+- The default-Auto `MANIVECTA_sandbox --selftest` passed all four presets.
 - A visible windowed launch remained alive for five seconds before being
   closed, confirming GLFW/OpenGL context startup. Automated pixel inspection
   is not available in this native desktop check.
@@ -69,7 +69,7 @@ Default sandbox-off build:
   `cmake --build build-default-sandbox-off --config Release --parallel 2`:
   passed with CUDA enabled. No GLFW dependency was fetched or built.
 
-`velox_sandbox --selftest` constructs each preset without a window, advances
+`MANIVECTA_sandbox --selftest` constructs each preset without a window, advances
 120 frames, checks dynamic positions are finite, requires contacts and debug
 lines, and exits nonzero on failure. It is registered as `velox.sandbox` only
 when the option is enabled.

@@ -1,4 +1,4 @@
-// Scaling benchmark.
+﻿// Scaling benchmark.
 //
 // Measures whole-step wall time (StepStats::totalMs) as the body count grows,
 // producing the data behind the scaling curves in docs/performance.md. The
@@ -11,7 +11,7 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <string>
 
@@ -20,9 +20,9 @@ using namespace veloxbench;
 namespace {
 
 BenchResult runScaling(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::sphereRain(world, bodyCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "scaling/total_step_" + std::to_string(bodyCount);

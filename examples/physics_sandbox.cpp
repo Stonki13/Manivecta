@@ -1,4 +1,4 @@
-// Physics Sandbox — a headless, production-shaped soak test that exercises
+﻿// Physics Sandbox — a headless, production-shaped soak test that exercises
 // the engine end-to-end: rigid bodies, joints, character controller, vehicle,
 // soft bodies, queries, contact events, and serialization save/load.
 //
@@ -10,14 +10,14 @@
 //   cycles: number of full scenario cycles (default 10, ~30 s each = ~5 min).
 //           Use a large value (e.g. 720) for a multi-hour soak test.
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 #include <cstdio>
 #include <cmath>
 #include <cstdlib>
 #include <vector>
 #include <string>
 
-using namespace velox;
+using namespace manivecta;
 
 static int gChecks = 0;
 static int gFailures = 0;

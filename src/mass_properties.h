@@ -1,14 +1,14 @@
-#pragma once
+﻿#pragma once
 
-#include "velox/math.h"
+#include "manivecta/math.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include "velox/error.h"
+#include "manivecta/error.h"
 #include <vector>
 
-namespace velox::mass_properties {
+namespace manivecta::mass_properties {
 
 struct Matrix3 {
     double m[3][3]{};
@@ -78,7 +78,7 @@ inline std::vector<std::array<uint32_t, 3>> convexTriangles(
         }
     }
     if (bestLineDistance <= epsilon * epsilon)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::HullCollinearPoints,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::HullCollinearPoints,
                     "convex hull points are collinear");
     Vec3 initialNormal = normalize(cross(points[i1] - points[i0],
                                          points[i2] - points[i0]));
@@ -92,7 +92,7 @@ inline std::vector<std::array<uint32_t, 3>> convexTriangles(
         }
     }
     if (bestPlaneDistance <= epsilon)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::HullCoplanarPoints,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::HullCoplanarPoints,
                     "convex hull points are coplanar");
     Vec3 interior = (points[i0] + points[i1] + points[i2] + points[i3]) * 0.25f;
     std::vector<HullFace> faces;
@@ -308,7 +308,7 @@ inline ConvexMassProperties convex(const std::vector<Vec3>& points) {
         }
     }
     if (result.volume <= 1e-12)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::HullNoVolume,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::HullNoVolume,
                     "convex hull has no positive volume");
     double center[3] = {first[0] / result.volume, first[1] / result.volume,
                         first[2] / result.volume};
@@ -329,4 +329,4 @@ inline ConvexMassProperties convex(const std::vector<Vec3>& points) {
     return result;
 }
 
-} // namespace velox::mass_properties
+} // namespace manivecta::mass_properties

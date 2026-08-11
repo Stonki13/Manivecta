@@ -1,8 +1,8 @@
-#include "doctest.h"
-#include <velox/velox.h>
+﻿#include "doctest.h"
+#include <manivecta/velox.h>
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("Vehicle creation with default config") {
     World world(BackendType::Cpu);

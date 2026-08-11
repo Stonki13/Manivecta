@@ -1,4 +1,4 @@
-# Cross-platform test suite for Velox.
+﻿# Cross-platform test suite for Velox.
 #
 # These tests verify bitwise determinism, floating-point consistency,
 # endianness portability, and struct alignment across all supported
@@ -20,7 +20,7 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../unit/doctest.h")
     endif()
 endif()
 
-function(velox_add_cross_platform_test name)
+function(MANIVECTA_add_cross_platform_test name)
     add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE velox)
     target_include_directories(${name} PRIVATE
@@ -30,7 +30,7 @@ function(velox_add_cross_platform_test name)
     set_tests_properties(velox.xplatform.${name} PROPERTIES TIMEOUT 60)
 endfunction()
 
-velox_add_cross_platform_test(test_determinism)
-velox_add_cross_platform_test(test_floating_point)
-velox_add_cross_platform_test(test_endianness)
-velox_add_cross_platform_test(test_alignment)
+MANIVECTA_add_cross_platform_test(test_determinism)
+MANIVECTA_add_cross_platform_test(test_floating_point)
+MANIVECTA_add_cross_platform_test(test_endianness)
+MANIVECTA_add_cross_platform_test(test_alignment)

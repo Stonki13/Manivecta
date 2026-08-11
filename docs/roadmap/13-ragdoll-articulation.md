@@ -1,4 +1,4 @@
-# 13 — Ragdoll Articulation
+﻿# 13 — Ragdoll Articulation
 
 ## Goal
 
@@ -7,7 +7,7 @@ Provide authoring helpers that simplify building ragdolls from Velox's existing 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 struct RagdollBone {
     BodyId body;
@@ -40,7 +40,7 @@ public:
     static void WakeAll(World& world, BodyId ragdollRoot);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

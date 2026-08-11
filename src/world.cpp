@@ -1,5 +1,5 @@
-#include "velox/world.h"
-#include "velox/profiler.h"
+﻿#include "manivecta/world.h"
+#include "manivecta/profiler.h"
 #include "broadphase.h"
 #include "geometry_diagnostics.h"
 #include "mass_properties.h"
@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -333,7 +333,7 @@ void World::resetBackend(BackendType type) {
         next.reset(createVulkanBackend());
         if (!next)
             throw std::runtime_error("velox: Vulkan backend unavailable "
-                                     "(not built with VELOX_ENABLE_VULKAN, no "
+                                     "(not built with MANIVECTA_ENABLE_VULKAN, no "
                                      "Vulkan driver, or no compute-capable device)");
     } else if (type != BackendType::Cpu) {
         next.reset(createCudaBackend());
@@ -341,7 +341,7 @@ void World::resetBackend(BackendType type) {
     if (!next) {
         if (type == BackendType::Cuda)
             throw std::runtime_error("velox: CUDA backend unavailable "
-                                     "(not built with VELOX_ENABLE_CUDA or no device)");
+                                     "(not built with MANIVECTA_ENABLE_CUDA or no device)");
         next.reset(createCpuBackend());
     }
     next->setParallelIslands(determinismMode_ == DeterminismMode::Relaxed &&
@@ -517,9 +517,9 @@ void World::setDeterminismMode(DeterminismMode mode) {
     if (mode == determinismMode_) return;
 
     if (mode == DeterminismMode::Strict) {
-#if !VELOX_STRICT_FLOATING_POINT
+#if !MANIVECTA_STRICT_FLOATING_POINT
         throw std::logic_error(
-            "velox: Strict determinism requires VELOX_STRICT_FLOATING_POINT=ON at configure time");
+            "velox: Strict determinism requires MANIVECTA_STRICT_FLOATING_POINT=ON at configure time");
 #else
         // The CUDA graph-colored solver intentionally changes impulse order.
         // Recreate the portable CPU reference backend instead of advertising
@@ -2566,7 +2566,7 @@ void World::ensureBroadPhase(float dt, bool refit) const {
 }
 
 void World::buildCandidatePairs(float dt) {
-    VELOX_PROFILE_CATEGORY_SCOPE("Broadphase", velox::profile::Category::Broadphase);
+    MANIVECTA_PROFILE_CATEGORY_SCOPE("Broadphase", manivecta::profile::Category::Broadphase);
     ensureBroadPhase(dt, /*refit=*/true);
     const BroadPhaseData& bp = *broadPhase_;
     candidatePairs_.clear();
@@ -3829,8 +3829,8 @@ void World::step(float dt) {
 
 void World::stepImpl(float dt) {
     using Clock = std::chrono::steady_clock;
-    VELOX_PROFILE_FRAME();
-    VELOX_PROFILE_CATEGORY_SCOPE("World::step", velox::profile::Category::Setup);
+    MANIVECTA_PROFILE_FRAME();
+    MANIVECTA_PROFILE_CATEGORY_SCOPE("World::step", manivecta::profile::Category::Setup);
     const auto stepStart = Clock::now();
     lastStepStats_ = {};
     lastStepStats_.dt = dt;
@@ -4268,7 +4268,7 @@ void World::stepImpl(float dt) {
     // Each substep: gravity, velocity solve against live gaps, joints, and
     // position integration. Warm starting applies only on the first substep;
     // afterwards the accumulated impulses already live in the velocities.
-    VELOX_PROFILE_GPU_SYNC("advanceSubsteps");
+    MANIVECTA_PROFILE_GPU_SYNC("advanceSubsteps");
     bool advancedOnDevice = backend_->advanceSubsteps(
         bodies_, contacts_, joints_, gravity, h, nSub, solverOptions_);
     lastStepStats_.deviceSubsteps = advancedOnDevice;
@@ -4450,7 +4450,7 @@ void World::stepImpl(float dt) {
         }
     }
 
-    VELOX_PROFILE_GPU_SYNC("fetchImpulses");
+    MANIVECTA_PROFILE_GPU_SYNC("fetchImpulses");
     backend_->fetchImpulses(contacts_); // GPU-resident impulses -> host contacts
     if (highToiProcessed) backend_->invalidateCaches();
     const auto ccdEnd = Clock::now();
@@ -4750,4 +4750,4 @@ void World::queryStressScores(std::vector<BodyStressInfo>& out) const {
               });
 }
 
-} // namespace velox
+} // namespace manivecta

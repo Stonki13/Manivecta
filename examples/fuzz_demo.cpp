@@ -1,4 +1,4 @@
-// Randomized property fuzzing and long-duration soak testing.
+﻿// Randomized property fuzzing and long-duration soak testing.
 //
 //   fuzz_demo [scenes] [seed]   — randomized scenes, invariant checks
 //   fuzz_demo soak [steps]      — one dense scene stepped for a long time
@@ -11,7 +11,7 @@
 //   4. identical (seed, scene) runs produce identical trajectories on the
 //      serial CPU backend (local determinism)
 //   5. soak: piles eventually sleep and stay asleep, with zero drift after
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -31,28 +31,28 @@ struct Rng {
     int pick(int count) { return (int)(next() * count) % count; }
 };
 
-velox::Vec3 randomUnit(Rng& rng) {
-    velox::Vec3 v{rng.range(-1, 1), rng.range(-1, 1), rng.range(-1, 1)};
-    float len = velox::length(v);
-    return len > 1e-4f ? v * (1.0f / len) : velox::Vec3{0, 1, 0};
+manivecta::Vec3 randomUnit(Rng& rng) {
+    manivecta::Vec3 v{rng.range(-1, 1), rng.range(-1, 1), rng.range(-1, 1)};
+    float len = manivecta::length(v);
+    return len > 1e-4f ? v * (1.0f / len) : manivecta::Vec3{0, 1, 0};
 }
 
 struct BodyRecord {
-    velox::BodyId id;
+    manivecta::BodyId id;
     float extent; // conservative shape bounding radius
 };
 
 // Builds a random scene; returns the max initial speed for the energy bound.
-float buildScene(velox::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
+float buildScene(manivecta::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
     w.gravity = {0, rng.range(-25.0f, -1.0f), 0};
     w.addStaticPlane({0, 1, 0}, 0.0f);
 
     int count = 8 + rng.pick(28);
     float maxSpeed = 0.0f;
     for (int i = 0; i < count; ++i) {
-        velox::Vec3 pos{rng.range(-12, 12), rng.range(1.5f, 25.0f), rng.range(-12, 12)};
+        manivecta::Vec3 pos{rng.range(-12, 12), rng.range(1.5f, 25.0f), rng.range(-12, 12)};
         float mass = rng.range(0.05f, 20.0f);
-        velox::BodyId id;
+        manivecta::BodyId id;
         float extent;
         switch (rng.pick(5)) {
         case 0: {
@@ -62,10 +62,10 @@ float buildScene(velox::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
             break;
         }
         case 1: {
-            velox::Vec3 h{rng.range(0.1f, 1.0f), rng.range(0.1f, 1.0f),
+            manivecta::Vec3 h{rng.range(0.1f, 1.0f), rng.range(0.1f, 1.0f),
                           rng.range(0.1f, 1.0f)};
             id = w.addBox(pos, h, mass);
-            extent = velox::length(h);
+            extent = manivecta::length(h);
             break;
         }
         case 2: {
@@ -83,9 +83,9 @@ float buildScene(velox::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
         default: {
             // Random tetrahedron-based hull, jittered.
             float s = rng.range(0.3f, 1.0f);
-            std::vector<velox::Vec3> pts = {
+            std::vector<manivecta::Vec3> pts = {
                 {s, s, s}, {s, -s, -s}, {-s, s, -s}, {-s, -s, s}};
-            for (velox::Vec3& p : pts) {
+            for (manivecta::Vec3& p : pts) {
                 p.x += rng.range(-0.1f, 0.1f) * s;
                 p.y += rng.range(-0.1f, 0.1f) * s;
                 p.z += rng.range(-0.1f, 0.1f) * s;
@@ -110,7 +110,7 @@ float buildScene(velox::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
         int ia = rng.pick((int)bodies.size());
         int ib = rng.pick((int)bodies.size());
         if (ia == ib) continue;
-        velox::Vec3 mid = (w.body(bodies[ia].id).position +
+        manivecta::Vec3 mid = (w.body(bodies[ia].id).position +
                            w.body(bodies[ib].id).position) * 0.5f;
         switch (rng.pick(3)) {
         case 0: w.addBallJoint(bodies[ia].id, bodies[ib].id, mid); break;
@@ -127,7 +127,7 @@ float buildScene(velox::World& w, Rng& rng, std::vector<BodyRecord>& bodies) {
     return maxSpeed;
 }
 
-bool finite(const velox::Vec3& v) {
+bool finite(const manivecta::Vec3& v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
 }
 
@@ -136,12 +136,12 @@ struct SceneResult {
     const char* failure = nullptr;
     int failStep = -1;
     int failBody = -1;
-    std::vector<velox::Vec3> finalPositions; // determinism fingerprint
+    std::vector<manivecta::Vec3> finalPositions; // determinism fingerprint
 };
 
 SceneResult runScene(uint32_t seed, int steps) {
     SceneResult result;
-    velox::World w(velox::BackendType::Cpu);
+    manivecta::World w(manivecta::BackendType::Cpu);
     w.setWorkerCount(1);
     Rng rng(seed);
     std::vector<BodyRecord> bodies;
@@ -149,14 +149,14 @@ SceneResult runScene(uint32_t seed, int steps) {
 
     // Energy bound: initial kinetic + everything gravity can add by falling
     // from the highest spawn, with generous slack for solver transients.
-    float gMag = velox::length(w.gravity);
+    float gMag = manivecta::length(w.gravity);
     float speedBound = (maxSpeed + std::sqrt(2.0f * gMag * 40.0f)) * 3.0f + 50.0f;
 
     for (int s = 0; s < steps; ++s) {
         w.step(1.0f / 60.0f);
         for (size_t index = 0; index < bodies.size(); ++index) {
             const BodyRecord& record = bodies[index];
-            const velox::Body& b = w.body(record.id);
+            const manivecta::Body& b = w.body(record.id);
             if (!finite(b.position) || !finite(b.velocity) ||
                 !finite(b.angularVelocity) || !std::isfinite(b.orientation.w)) {
                 result.ok = false;
@@ -177,7 +177,7 @@ SceneResult runScene(uint32_t seed, int steps) {
                             b.velocity.x, b.velocity.y, b.velocity.z);
                 return result;
             }
-            if (velox::length(b.velocity) > speedBound) {
+            if (manivecta::length(b.velocity) > speedBound) {
                 result.ok = false;
                 result.failure = "energy explosion (speed bound exceeded)";
                 result.failStep = s;
@@ -211,7 +211,7 @@ int runFuzz(int scenes, uint32_t baseSeed) {
         bool identical = b.ok && a.finalPositions.size() == b.finalPositions.size();
         for (size_t i = 0; identical && i < a.finalPositions.size(); ++i)
             identical = std::memcmp(&a.finalPositions[i], &b.finalPositions[i],
-                                    sizeof(velox::Vec3)) == 0;
+                                    sizeof(manivecta::Vec3)) == 0;
         if (!identical) {
             std::printf("FUZZ FAIL scene=%d seed=%u: non-deterministic replay\n",
                         scene, seed);
@@ -223,23 +223,23 @@ int runFuzz(int scenes, uint32_t baseSeed) {
 }
 
 int runSoak(int steps) {
-    velox::World w(velox::BackendType::Cpu);
+    manivecta::World w(manivecta::BackendType::Cpu);
     w.setWorkerCount(1);
     w.addStaticPlane({0, 1, 0}, 0.0f);
-    velox::Vec3 walls[4] = {{1, 0.3f, 0}, {-1, 0.3f, 0}, {0, 0.3f, 1}, {0, 0.3f, -1}};
-    for (const velox::Vec3& n : walls) w.addStaticPlane(n, -8.0f);
+    manivecta::Vec3 walls[4] = {{1, 0.3f, 0}, {-1, 0.3f, 0}, {0, 0.3f, 1}, {0, 0.3f, -1}};
+    for (const manivecta::Vec3& n : walls) w.addStaticPlane(n, -8.0f);
 
-    std::vector<velox::BodyId> bodies;
+    std::vector<manivecta::BodyId> bodies;
     Rng rng(0xC0FFEE);
     for (int i = 0; i < 60; ++i) {
-        velox::Vec3 pos{rng.range(-5, 5), 1.0f + i * 0.6f, rng.range(-5, 5)};
+        manivecta::Vec3 pos{rng.range(-5, 5), 1.0f + i * 0.6f, rng.range(-5, 5)};
         if (i % 3 == 0) {
             bodies.push_back(w.addBox(pos, {0.4f, 0.4f, 0.4f}, 1.0f));
         } else {
             // Without rolling friction a sphere on a flat floor rolls forever
             // (physically correct — pure rolling dissipates nothing) and the
             // pile can never sleep. Real spheres have rolling resistance.
-            velox::BodyId id = w.addSphere(pos, 0.45f, 1.0f);
+            manivecta::BodyId id = w.addSphere(pos, 0.45f, 1.0f);
             w.body(id).rollingFriction = 0.05f;
             bodies.push_back(id);
         }
@@ -251,12 +251,12 @@ int runSoak(int steps) {
     }
 
     int firstAllAsleep = -1;
-    std::vector<velox::Vec3> sleepPositions;
+    std::vector<manivecta::Vec3> sleepPositions;
     for (int s = 0; s < steps; ++s) {
         w.step(1.0f / 60.0f);
         bool allAsleep = true;
-        for (velox::BodyId id : bodies) {
-            const velox::Body& b = w.body(id);
+        for (manivecta::BodyId id : bodies) {
+            const manivecta::Body& b = w.body(id);
             if (!finite(b.position) || !finite(b.velocity)) {
                 std::printf("SOAK FAIL step=%d: non-finite state\n", s);
                 return 1;
@@ -266,16 +266,16 @@ int runSoak(int steps) {
                             s, b.position.y);
                 return 1;
             }
-            if (!velox::isFullyAsleep(b.asleep)) allAsleep = false;
+            if (!manivecta::isFullyAsleep(b.asleep)) allAsleep = false;
         }
         if (s % 1000 == 999 && firstAllAsleep < 0) {
             int awake = 0;
             float maxV = 0, maxW = 0, minY = 1e9f;
-            for (velox::BodyId id : bodies) {
-                const velox::Body& b = w.body(id);
+            for (manivecta::BodyId id : bodies) {
+                const manivecta::Body& b = w.body(id);
                 if (w.isAwake(id)) ++awake;
-                maxV = std::fmax(maxV, velox::length(b.velocity));
-                maxW = std::fmax(maxW, velox::length(b.angularVelocity));
+                maxV = std::fmax(maxV, manivecta::length(b.velocity));
+                maxW = std::fmax(maxW, manivecta::length(b.angularVelocity));
                 minY = std::fmin(minY, b.position.y);
             }
             std::printf("  soak step %d: awake=%d maxV=%.4f maxW=%.4f minY=%.3f\n",
@@ -283,16 +283,16 @@ int runSoak(int steps) {
         }
         if (allAsleep && firstAllAsleep < 0) {
             firstAllAsleep = s;
-            for (velox::BodyId id : bodies)
+            for (manivecta::BodyId id : bodies)
                 sleepPositions.push_back(w.body(id).position);
         }
         // Once asleep, nothing may drift: sleeping must be genuinely stable.
         if (firstAllAsleep >= 0 && allAsleep) {
             for (size_t i = 0; i < bodies.size(); ++i) {
-                velox::Vec3 d = w.body(bodies[i]).position - sleepPositions[i];
-                if (velox::length(d) > 1e-3f) {
+                manivecta::Vec3 d = w.body(bodies[i]).position - sleepPositions[i];
+                if (manivecta::length(d) > 1e-3f) {
                     std::printf("SOAK FAIL step=%d: drift while asleep (%f)\n",
-                                s, velox::length(d));
+                                s, manivecta::length(d));
                     return 1;
                 }
             }
@@ -301,12 +301,12 @@ int runSoak(int steps) {
     if (firstAllAsleep < 0) {
         std::printf("SOAK FAIL: pile never fell asleep in %d steps\n", steps);
         for (size_t i = 0; i < bodies.size(); ++i) {
-            const velox::Body& b = w.body(bodies[i]);
+            const manivecta::Body& b = w.body(bodies[i]);
             if (!w.isAwake(bodies[i])) continue;
             std::printf("  awake[%zu] %s p=(%.2f %.2f %.2f) |v|=%.4f |w|=%.4f\n",
-                        i, b.shape == velox::ShapeType::Box ? "box" : "sphere",
+                        i, b.shape == manivecta::ShapeType::Box ? "box" : "sphere",
                         b.position.x, b.position.y, b.position.z,
-                        velox::length(b.velocity), velox::length(b.angularVelocity));
+                        manivecta::length(b.velocity), manivecta::length(b.angularVelocity));
         }
         return 1;
     }

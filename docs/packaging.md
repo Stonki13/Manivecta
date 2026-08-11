@@ -1,4 +1,4 @@
-# Packaging And Releases
+﻿# Packaging And Releases
 
 Velox installs a standard CMake package named `Velox`:
 
@@ -12,7 +12,7 @@ A consumer then uses:
 
 ```cmake
 find_package(Velox CONFIG REQUIRED)
-target_link_libraries(my_game PRIVATE velox::velox)
+target_link_libraries(my_game PRIVATE manivecta::velox)
 ```
 
 The CI package-consumer smoke test configures and links this exact path after
@@ -55,14 +55,14 @@ tag. Link it from CMake exactly as with the Conan package:
 
 ```cmake
 find_package(Velox CONFIG REQUIRED)
-target_link_libraries(my_game PRIVATE velox::velox)
+target_link_libraries(my_game PRIVATE manivecta::velox)
 ```
 
 Notes:
 
 - Static vs shared is selected by the active triplet's `VCPKG_LIBRARY_LINKAGE`;
   `vcpkg_cmake_configure` forwards `BUILD_SHARED_LIBS` and the build defines
-  `VELOX_BUILDING_SHARED` / `VELOX_USING_SHARED` from the resolved target type,
+  `MANIVECTA_BUILDING_SHARED` / `MANIVECTA_USING_SHARED` from the resolved target type,
   so both linkages export and import symbols correctly.
 - The optional CUDA backend is opt-in via the `cuda` feature:
   `vcpkg install velox[cuda]`. As with Conan, the default is CPU-only so the

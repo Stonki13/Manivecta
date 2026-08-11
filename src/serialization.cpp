@@ -1,10 +1,10 @@
-#include "velox/serialization.h"
+﻿#include "manivecta/serialization.h"
 
 #include <cstring>
-#include "velox/error.h"
+#include "manivecta/error.h"
 #include <type_traits>
 
-namespace velox {
+namespace manivecta {
 namespace {
 
 constexpr uint32_t kMagic = 0x584f4c56u; // 'VLOX' little-endian
@@ -219,7 +219,7 @@ struct Reader {
 
     void need(size_t bytes) const {
         if (static_cast<size_t>(end - cursor) < bytes)
-            VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedTruncated,
+            MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedTruncated,
                         "truncated serialized scene");
     }
 
@@ -238,7 +238,7 @@ struct Reader {
         pod(elementSize);
         pod(count);
         if (elementSize != sizeof(T))
-            VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedLayoutMismatch,
+            MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedLayoutMismatch,
                         "serialized scene layout does not match this build");
         const size_t bytes = static_cast<size_t>(count) * sizeof(T);
         need(bytes);
@@ -333,7 +333,7 @@ struct SerializationAccess {
         reader.vec(snapshot.meshes_.compoundChildren);
         reader.pod(snapshot.lastStepStats_);
         if (reader.cursor != reader.end)
-            VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedTrailingBytes,
+            MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedTrailingBytes,
                         "trailing bytes in serialized scene");
         // Snapshots bind to their originating world; a deserialized snapshot
         // adopts the target so restoreSnapshot accepts it.
@@ -379,7 +379,7 @@ SerializedScene serializeWorld(const World& world, std::string metadata) {
 
 void deserializeWorld(World& world, const SerializedScene& scene) {
     if (scene.version != kSerializationVersion)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedVersionMismatch,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedVersionMismatch,
                     "serialized scene version " +
                     std::to_string(scene.version) +
                     " is not supported by this build (expected " +
@@ -389,7 +389,7 @@ void deserializeWorld(World& world, const SerializedScene& scene) {
 
 std::vector<uint8_t> packScene(const SerializedScene& scene, CompressionMode mode) {
     if (mode != CompressionMode::None)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::Unknown,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::Unknown,
                     "this build was compiled without LZ4/ZSTD support");
     std::vector<uint8_t> bytes;
     Writer writer{bytes};
@@ -408,12 +408,12 @@ SerializedScene unpackScene(const std::vector<uint8_t>& bytes) {
     uint32_t magic = 0;
     reader.pod(magic);
     if (magic != kMagic)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedBadMagic,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedBadMagic,
                     "not a serialized velox scene");
     SerializedScene scene;
     reader.pod(scene.version);
     if (scene.version != kSerializationVersion)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedVersionMismatch,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedVersionMismatch,
                     "serialized scene version " +
                     std::to_string(scene.version) +
                     " is not supported by this build (expected " +
@@ -421,7 +421,7 @@ SerializedScene unpackScene(const std::vector<uint8_t>& bytes) {
     uint8_t mode = 0;
     reader.pod(mode);
     if (mode != static_cast<uint8_t>(CompressionMode::None))
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::Unknown,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::Unknown,
                     "this build was compiled without LZ4/ZSTD support");
     uint64_t metadataSize = 0;
     reader.pod(metadataSize);
@@ -463,4 +463,4 @@ std::vector<uint8_t> captureCanonicalBodyState(const World& world) {
     return SerializationAccess::captureBodies(world);
 }
 
-} // namespace velox
+} // namespace manivecta

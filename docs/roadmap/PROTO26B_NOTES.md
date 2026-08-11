@@ -1,9 +1,9 @@
-# PROTO26B - Interactive Sandbox v2: Review Status
+﻿# PROTO26B - Interactive Sandbox v2: Review Status
 
 ## Status
 
 Implemented on `proto/sandbox2`. Sandbox v2 remains an optional standalone
-example behind `VELOX_BUILD_SANDBOX=OFF`; it adds no Velox public symbols and
+example behind `MANIVECTA_BUILD_SANDBOX=OFF`; it adds no Velox public symbols and
 does not affect library consumers or the default build graph.
 
 ## Renderer Architecture
@@ -62,11 +62,11 @@ does not affect library consumers or the default build graph.
   `velox.stress`, `velox.fuzz`, `velox.soak`, `velox.geometry_fuzz`,
   `velox.character`, and `velox.sandbox`.
 - `fuzz_demo 80` passed with `80 scenes, 0 failures`.
-- The headless `velox_sandbox --selftest` advances all presets and all seven
+- The headless `MANIVECTA_sandbox --selftest` advances all presets and all seven
   spawn categories for 120 frames, verifies finite dynamic positions,
   contacts, and debug-line generation, and never creates a Vulkan instance.
 - CUDA 13.2 sandbox-enabled Release build completed; the default-Auto
-  `velox_sandbox --selftest` passed.
+  `MANIVECTA_sandbox --selftest` passed.
 - Fresh sandbox-off CUDA Release configuration and full build completed with
   no `build-sandbox2-off/_deps` directory created.
 - Visual native-window checks confirmed the sky, colored lit solid meshes,

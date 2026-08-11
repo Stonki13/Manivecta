@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+﻿#include <manivecta/velox.h>
 
 #include <chrono>
 #include <cmath>
@@ -7,9 +7,9 @@
 
 namespace {
 
-using velox::BodyId;
-using velox::Vec3;
-using velox::World;
+using manivecta::BodyId;
+using manivecta::Vec3;
+using manivecta::World;
 
 bool finite(Vec3 value) {
     return std::isfinite(value.x) && std::isfinite(value.y) &&
@@ -40,7 +40,7 @@ void addStructures(World& world) {
                          {0.32f, 0.35f, 0.32f}, 1.2f);
 
     const BodyId ramp = world.addBox({-8, 1.5f, 0}, {4.0f, 0.25f, 2.0f}, 0.0f);
-    world.body(ramp).orientation = velox::fromAxisAngle({0, 0, 1}, -0.35f);
+    world.body(ramp).orientation = manivecta::fromAxisAngle({0, 0, 1}, -0.35f);
 }
 
 void addJoints(World& world, std::vector<BodyId>& tracked) {
@@ -68,7 +68,7 @@ void addJoints(World& world, std::vector<BodyId>& tracked) {
 } // namespace
 
 int main() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.setWorkerCount(1);
     world.gravity = {0, -9.81f, 0};
     addTerrain(world);

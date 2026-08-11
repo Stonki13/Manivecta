@@ -1,6 +1,6 @@
-function(velox_configure_floating_point target strict)
+﻿function(MANIVECTA_configure_floating_point target strict)
     if(strict)
-        target_compile_definitions(${target} PUBLIC VELOX_STRICT_FLOATING_POINT=1)
+        target_compile_definitions(${target} PUBLIC MANIVECTA_STRICT_FLOATING_POINT=1)
         if(MSVC)
             target_compile_options(${target} PRIVATE
                 $<$<COMPILE_LANGUAGE:CXX>:/W4 /fp:precise>
@@ -18,7 +18,7 @@ function(velox_configure_floating_point target strict)
         return()
     endif()
 
-    target_compile_definitions(${target} PUBLIC VELOX_STRICT_FLOATING_POINT=0)
+    target_compile_definitions(${target} PUBLIC MANIVECTA_STRICT_FLOATING_POINT=0)
     if(MSVC)
         target_compile_options(${target} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:/W4 /fp:fast>

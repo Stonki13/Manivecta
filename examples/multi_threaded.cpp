@@ -1,11 +1,11 @@
-#include <velox/velox.h>
+﻿#include <manivecta/velox.h>
 
 #include <cstdio>
 #include <thread>
 
 int main() {
-    velox::World world(velox::BackendType::Cpu);
-    world.setThreadSafetyPolicy(velox::ThreadSafetyPolicy::Relaxed);
+    manivecta::World world(manivecta::BackendType::Cpu);
+    world.setThreadSafetyPolicy(manivecta::ThreadSafetyPolicy::Relaxed);
     world.addStaticPlane({0, 1, 0}, 0.0f);
 
     bool hit = false;

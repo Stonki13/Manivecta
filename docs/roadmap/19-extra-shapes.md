@@ -1,4 +1,4 @@
-# 19 — Extra Shapes
+﻿# 19 — Extra Shapes
 
 ## Goal
 
@@ -7,7 +7,7 @@ Add rounded box and ellipsoid collision shapes to Velox's existing primitive set
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Rounded box: a box with filleted edges. Defined by half-extents and corner radius.
 struct RoundedBoxShape {
@@ -30,7 +30,7 @@ struct VoxelTerrain {
     Vec3 origin{};                     // world-space origin of (0,0,0) voxel
     std::vector<int16_t> distances;    // signed distances in Q4.12 fixed point
 
-    VELOX_HD int16_t getDistance(int x, int y, int z) const {
+    MANIVECTA_HD int16_t getDistance(int x, int y, int z) const {
         if (x < 0 || x >= (int)width || y < 0 || y >= (int)depth || z < 0 || z >= (int)height)
             return 32767;  // outside world bounds
         return distances[y * width * depth + z * width + x];
@@ -59,7 +59,7 @@ ShapeCastHit ellipsoidCast(Vec3 center, const EllipsoidShape& shape, Quat orient
                            Vec3 direction, float maxDist,
                            const QueryFilter& filter = {}) const;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

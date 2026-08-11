@@ -1,4 +1,4 @@
-// replay_diff_cli: a standalone tool for the deterministic-multiplayer
+﻿// replay_diff_cli: a standalone tool for the deterministic-multiplayer
 // debugging workflow this plan targets -- given two recorded ReplayRecording
 // traces of the same nominal simulation (e.g. a client's predicted history
 // and the server's authoritative one, or the same replay re-run on two
@@ -14,8 +14,8 @@
 // Usage:
 //   replay_diff_cli <expected.trace> <actual.trace> [posTol] [velTol] [oriTol]
 //   replay_diff_cli --selftest
-#include <velox/velox.h>
-#include <velox/rollback.h>
+#include <manivecta/velox.h>
+#include <manivecta/rollback.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -27,7 +27,7 @@
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

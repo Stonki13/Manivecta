@@ -1,4 +1,4 @@
-# 08 — Differential Testing
+﻿# 08 — Differential Testing
 
 ## Goal
 
@@ -7,7 +7,7 @@ Run identical simulation scenes in Velox, Jolt Physics, and Bullet Physics simul
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 namespace test {
 
 // Scene description for differential testing: a sequence of world mutations
@@ -67,7 +67,7 @@ DiffTestResult compareEngines(
     float energyTolerance = 0.01f);
 
 } // namespace test
-} // namespace velox
+} // namespace manivecta
 
 // Per-frame captured state for comparison.
 struct FrameState {

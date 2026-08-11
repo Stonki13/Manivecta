@@ -1,4 +1,4 @@
-# Competitive Positioning: Velox vs Jolt Physics
+﻿# Competitive Positioning: Velox vs Jolt Physics
 
 ## Status
 
@@ -61,7 +61,7 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
   shipped in the core library with dedicated unit tests.
 - Error handling is a structured `ErrorCode` hierarchy with actionable
   recovery suggestions (`include/velox/error.h`), a documented ABI-stability
-  policy (`docs/api-stability.md`), and a C API (`velox_c.h`) plus a
+  policy (`docs/api-stability.md`), and a C API (`MANIVECTA_c.h`) plus a
   versioned stable vtable (`stable_api.h`) for FFI/dynamic-loading
   consumers.
 
@@ -167,8 +167,8 @@ Added, all in the isolated worktree on `feature/competitive-velox`:
     replay verification considers "the state that matters."
   - `SnapshotDelta encodeDelta`/`applyDelta`/`changedBodyCount`: a
     bitmap-plus-changed-records diff between two same-shape canonical
-    body-state buffers. Throws `VeloxInvalidArgument` on a body-count
-    mismatch (encode) and `VeloxRuntimeError` on a corrupted/truncated
+    body-state buffers. Throws `ManivectaInvalidArgument` on a body-count
+    mismatch (encode) and `ManivectaRuntimeError` on a corrupted/truncated
     buffer (apply) rather than silently producing wrong bytes.
   - `RollbackBuffer`: a capacity-bounded `std::deque<Entry>` ring keyed by
     an application frame number, built on `World::saveSnapshot`/
@@ -236,7 +236,7 @@ independent distance-joint fans, disjoint-mesh archipelagos), 30 steps ×
 ### Profiling (before any change)
 
 Ran `benchmark.exe 30 5` cold (commit `f0e94cf`, the Phase 1 HEAD) and with
-`VELOX_CUDA_PROFILE=1` (per-stage stamps already built into
+`MANIVECTA_CUDA_PROFILE=1` (per-stage stamps already built into
 `findContacts`). Findings:
 
 | Scene | CPU (best of 1/auto workers) | CUDA (auto) | Winner |
@@ -254,7 +254,7 @@ dense dynamic-dynamic contact count is large (Scene A at 2048+ bodies);
 for joint-dominated, sparse-contact, or small scenes the CPU backend is
 faster today, and this plan does not claim otherwise.
 
-`VELOX_CUDA_PROFILE=1` also surfaced a one-time ~418ms cost on the very
+`MANIVECTA_CUDA_PROFILE=1` also surfaced a one-time ~418ms cost on the very
 first uniform-grid-broadphase kernel launch of the process (CUDA's lazy
 module JIT compilation, paid once per process for a kernel path not yet
 invoked) — a real but non-repeating cost, invisible in steady state and
@@ -303,7 +303,7 @@ code paths, consistent with the tolerance philosophy already used in
 - `box_stack` (6-box stack, real contacts, exercises the
   now-skipped-when-safe upload) — passes within 0.15 units position /
   0.5 units velocity after 90 steps (measured max divergence ~0.078 units;
-  confirmed via `VELOX_PARITY_DEBUG=1` that this divergence is
+  confirmed via `MANIVECTA_PARITY_DEBUG=1` that this divergence is
   **identical with and without the fix** — it is pre-existing CPU/CUDA
   solver-order chaos in a settling stack, not something the fix
   introduced).
@@ -444,7 +444,7 @@ Confirmed network access to `github.com/jrouwe/JoltPhysics` (`git ls-remote`
 succeeded), then configured a dedicated build (`build_difftest`,
 `-DVELOX_BUILD_DIFFTEST=ON`) that fetches and builds real Jolt v5.2.0 via
 `FetchContent` — not a stub. Ran the **existing, unmodified** 6-scene
-corpus first to confirm today's baseline: `velox_difftest` build clean,
+corpus first to confirm today's baseline: `MANIVECTA_difftest` build clean,
 all 6 scenes PASS (`determinism: velox self-comparison bitwise identical
 on 6 scenes`), matching the framework Phase 0 already described.
 
@@ -614,12 +614,12 @@ Deliberate stage-1 scope, stated plainly rather than oversold:
   (the CUDA backend's actual profit center) is the natural stage 2 and
   needs no further interface changes.
 - **Graceful degradation**: builds without a Vulkan SDK skip the backend
-  (`VELOX_HAS_VULKAN=0`, same pattern as CUDA); at runtime, no
+  (`MANIVECTA_HAS_VULKAN=0`, same pattern as CUDA); at runtime, no
   driver/device → `World(BackendType::Vulkan)` throws with a clear
   message; a mid-run allocation failure falls back to CPU integration for
   that call. `BackendType::Auto` never selects Vulkan in stage 1.
 - **API stability**: enum value appended (`Vulkan = 3` implicitly,
-  `VELOX_BACKEND_VULKAN = 3` in the C API), so existing numeric values
+  `MANIVECTA_BACKEND_VULKAN = 3` in the C API), so existing numeric values
   are unchanged.
 
 Evidence (Windows 11, RTX 5080 driving the Vulkan path — the same binary
@@ -689,7 +689,7 @@ built adds a third full GPU round-trip per step (integrate, narrow, solve
 are three separate fence-synchronized submissions, each re-packing the
 grown 176-byte body records). Per this plan's own rule — no unexplained
 regression ships — the GPU narrow phase is gated behind
-`VELOX_VULKAN_GPU_NARROW=1` (default off, preserving stage 2's measured
+`MANIVECTA_VULKAN_GPU_NARROW=1` (default off, preserving stage 2's measured
 88 ms), kept in-tree as a correct, tested experiment. Making it win
 requires fusing narrow phase + solve into one submission over
 device-resident bodies (eliminating two of the three round-trips), which
@@ -823,7 +823,7 @@ backends.
 
 Files changed: `src/backend_cuda.cu` (5 kernel sites + `#include
 "velox/sleep.h"`), `src/backend_vulkan.cpp` (2 flag sites +
-`#include "velox/sleep.h"`).
+`#include "manivecta/sleep.h"`).
 
 ### Regression tests added
 
@@ -972,7 +972,7 @@ phase builds that abstraction and closes the gap.
   horizontal distance.
 - `CharacterDiffResult`: behavioral comparison (both grounded, agree
   on climb/slide, position delta).
-- `runVeloxCharacter` in `velox_runner.cpp`: creates a World with a
+- `runVeloxCharacter` in `MANIVECTA_runner.cpp`: creates a World with a
   rotated static box slope, a `CharacterController`, applies gravity
   + horizontal movement each frame via `Move()`.
 - `runJoltCharacter` in `jolt_runner.cpp`: creates a Jolt
@@ -1006,7 +1006,7 @@ different slide distances under different sweep/slide algorithms.
 
 - `cmake --build build_difftest --config Release -j 16`: clean, 0
   compiler errors.
-- `velox_difftest`: **all 14 scenes pass** (11 rigid-body + 3
+- `MANIVECTA_difftest`: **all 14 scenes pass** (11 rigid-body + 3
   character-controller).
 - `docs/known-limitations.md` updated: "No cross-engine
   character-controller comparison" replaced with the behavioral-only

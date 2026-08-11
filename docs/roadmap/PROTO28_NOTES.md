@@ -1,4 +1,4 @@
-# Release Automation Notes
+﻿# Release Automation Notes
 
 ## Design
 
@@ -18,7 +18,7 @@ toolkit.
 
 - CPU-only Release configure, build, install, and external CMake consumer
   configure/build/CTest passed locally.
-- The consumer linked `velox::velox`, included only installed headers, created
+- The consumer linked `manivecta::velox`, included only installed headers, created
   a CPU world, stepped it, and validated a body handle.
 - Archive smoke test verified the intended top-level `include/` and `lib/`
   layout plus the installed `VeloxConfig.cmake` files.

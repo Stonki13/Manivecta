@@ -1,4 +1,4 @@
-// Prototype test for persistent contact manifolds with Sutherland-Hodgman clipping.
+﻿// Prototype test for persistent contact manifolds with Sutherland-Hodgman clipping.
 // Tests face extraction, polygon clipping, and feature ID persistence.
 
 #include "../src/narrowphase.h"
@@ -7,7 +7,7 @@
 #include <cmath>
 #include <cstring>
 
-using namespace velox;
+using namespace manivecta;
 
 static int failures = 0;
 #define check(cond) do { \

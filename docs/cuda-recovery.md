@@ -1,11 +1,11 @@
-# CUDA Recovery
+﻿# CUDA Recovery
 
 `World(BackendType::Auto)` uses CUDA when it is available. A CUDA allocation
 failure or a failed device context can be handled without losing the simulation
 frame:
 
 ```cpp
-world.setDeviceLossPolicy(velox::DeviceLossPolicy::FallbackToCPU);
+world.setDeviceLossPolicy(manivecta::DeviceLossPolicy::FallbackToCPU);
 world.step(dt); // retries this frame on CPU if CUDA reports a recoverable failure
 
 if (world.isOnCPUBackend()) {

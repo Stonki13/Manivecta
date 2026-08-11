@@ -1,10 +1,10 @@
-#include "velox/manifold.h"
-#include "velox/math.h"
+﻿#include "manivecta/manifold.h"
+#include "manivecta/math.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
-namespace velox {
+namespace manivecta {
 
 // 2D point for clipping in the contact plane
 struct ClipVertex {
@@ -196,4 +196,4 @@ void getBoxFaceVertices(
     }
 }
 
-} // namespace velox
+} // namespace manivecta

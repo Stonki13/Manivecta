@@ -1,4 +1,4 @@
-# ---------------------------------------------------------------------------
+﻿# ---------------------------------------------------------------------------
 # Velox Doxygen configuration
 #
 # Generate the API reference from the project root with:
@@ -57,27 +57,27 @@ OPTIMIZE_OUTPUT_FOR_C  = NO
 
 # --- Macro handling --------------------------------------------------------
 # Expand only the platform/thread-safety annotation macros to nothing so the
-# reference shows clean signatures instead of VELOX_HD / VELOX_GUARDED_BY(...).
+# reference shows clean signatures instead of MANIVECTA_HD / MANIVECTA_GUARDED_BY(...).
 MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
-PREDEFINED             = VELOX_HD= \
-                         VELOX_API= \
-                         VELOX_DEPRECATED(x)= \
-                         VELOX_CAPABILITY(x)= \
-                         VELOX_SCOPED_CAPABILITY= \
-                         VELOX_GUARDED_BY(x)= \
-                         VELOX_PT_GUARDED_BY(x)= \
-                         VELOX_ACQUIRE(...)= \
-                         VELOX_ACQUIRE_SHARED(...)= \
-                         VELOX_RELEASE(...)= \
-                         VELOX_RELEASE_SHARED(...)= \
-                         VELOX_REQUIRES(...)= \
-                         VELOX_REQUIRES_SHARED(...)= \
-                         VELOX_ACQUIRED_BEFORE(...)= \
-                         VELOX_ACQUIRED_AFTER(...)= \
-                         VELOX_EXCLUDES(...)= \
-                         VELOX_ASSERT_CAPABILITY(x)= \
-                         VELOX_NO_THREAD_SAFETY_ANALYSIS=
+PREDEFINED             = MANIVECTA_HD= \
+                         MANIVECTA_API= \
+                         MANIVECTA_DEPRECATED(x)= \
+                         MANIVECTA_CAPABILITY(x)= \
+                         MANIVECTA_SCOPED_CAPABILITY= \
+                         MANIVECTA_GUARDED_BY(x)= \
+                         MANIVECTA_PT_GUARDED_BY(x)= \
+                         MANIVECTA_ACQUIRE(...)= \
+                         MANIVECTA_ACQUIRE_SHARED(...)= \
+                         MANIVECTA_RELEASE(...)= \
+                         MANIVECTA_RELEASE_SHARED(...)= \
+                         MANIVECTA_REQUIRES(...)= \
+                         MANIVECTA_REQUIRES_SHARED(...)= \
+                         MANIVECTA_ACQUIRED_BEFORE(...)= \
+                         MANIVECTA_ACQUIRED_AFTER(...)= \
+                         MANIVECTA_EXCLUDES(...)= \
+                         MANIVECTA_ASSERT_CAPABILITY(x)= \
+                         MANIVECTA_NO_THREAD_SAFETY_ANALYSIS=
 
 # --- HTML output -----------------------------------------------------------
 GENERATE_HTML          = YES

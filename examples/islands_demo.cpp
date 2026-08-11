@@ -1,18 +1,18 @@
-// Parallel island solving (roadmap 20) verification:
+﻿// Parallel island solving (roadmap 20) verification:
 //  1. Bitwise determinism: a many-island scene solved with 1 worker
 //     (sequential reference) and with the full worker pool in Parallel mode
 //     must produce byte-identical body transforms after 300 frames.
 //  2. Mode toggle: Sequential mode on the pool must also match.
 //  3. Speedup: the parallel solve should not be slower than sequential on a
 //     many-island workload (informational; hard-fails only on determinism).
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

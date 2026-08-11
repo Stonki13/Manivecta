@@ -1,4 +1,4 @@
-# 23 — Performance Telemetry
+﻿# 23 — Performance Telemetry
 
 ## Goal
 
@@ -7,7 +7,7 @@ Add memory usage and PCIe transfer counters to `StepStats`, implement a benchmar
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 struct StepStats {
     float dt = 0.0f;
@@ -64,7 +64,7 @@ struct BenchmarkResult {
 // Run a benchmark scene and return aggregate statistics.
 BenchmarkResult runBenchmark(const World& world, const BenchmarkConfig& config);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

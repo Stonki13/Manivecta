@@ -1,22 +1,22 @@
-// debug_visualizer — exercises every Velox debug-visualization layer headlessly.
+﻿// debug_visualizer — exercises every Velox debug-visualization layer headlessly.
 //
 // There is no window here: the example implements the renderer-agnostic
-// velox::DebugDraw interface, feeds it each World debug layer, and reports how
+// manivecta::DebugDraw interface, feeds it each World debug layer, and reports how
 // many line primitives each layer produced. It doubles as a regression check —
 // it returns non-zero if any layer that should have geometry comes back empty.
 //
 // The same DebugDraw subclass pattern is what you implement to forward lines to
 // OpenGL/Vulkan/ImGui; see docs/debugging.md and examples/imgui_debug_draw.h.
 
-#include <velox/debug_draw.h>
-#include <velox/velox.h>
+#include <manivecta/debug_draw.h>
+#include <manivecta/velox.h>
 
 #include <cstdio>
 #include <set>
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

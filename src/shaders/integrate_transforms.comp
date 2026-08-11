@@ -1,4 +1,4 @@
-#version 450
+﻿#version 450
 // Position/orientation integration for the fused Vulkan substep loop
 // (VulkanBackend::advanceSubsteps). Ports Body::advanceTransform's ISOTROPIC
 // path only (position advance + the simple quaternion exponential-map
@@ -43,7 +43,7 @@ vec4 quatMul(vec4 a, vec4 b) {
                 a.w * b.w - dot(a.xyz, b.xyz));
 }
 
-// velox::integrate(q, omega, dt): the quaternion exponential-map step.
+// manivecta::integrate(q, omega, dt): the quaternion exponential-map step.
 vec4 integrateQuat(vec4 q, vec3 omega, float dt) {
     vec4 dq = quatMul(vec4(omega * 0.5 * dt, 0.0), q);
     vec4 next = q + dq;

@@ -1,5 +1,5 @@
-#include "velox/serialization_v2.h"
-#include "velox/serialization.h" // V1 compat: serializeWorld / deserializeWorld
+﻿#include "manivecta/serialization_v2.h"
+#include "manivecta/serialization.h" // V1 compat: serializeWorld / deserializeWorld
 
 #include <algorithm>
 #include <cstring>
@@ -8,14 +8,14 @@
 #include <type_traits>
 
 // Optional codec includes (compile-time gated).
-#if defined(VELOX_WITH_ZLIB)
+#if defined(MANIVECTA_WITH_ZLIB)
 #include <zlib.h>
 #endif
-#if defined(VELOX_WITH_ZSTD)
+#if defined(MANIVECTA_WITH_ZSTD)
 #include <zstd.h>
 #endif
 
-namespace velox {
+namespace manivecta {
 
 // ===========================================================================
 // CRC-32 (ISO 3309 / ITU-T V.42, same polynomial as zlib / PNG)
@@ -55,13 +55,13 @@ bool isCompressionAvailable(CompressionV2 mode) {
     switch (mode) {
     case CompressionV2::None: return true;
     case CompressionV2::Zlib:
-#if defined(VELOX_WITH_ZLIB)
+#if defined(MANIVECTA_WITH_ZLIB)
         return true;
 #else
         return false;
 #endif
     case CompressionV2::Zstd:
-#if defined(VELOX_WITH_ZSTD)
+#if defined(MANIVECTA_WITH_ZSTD)
         return true;
 #else
         return false;
@@ -75,7 +75,7 @@ std::vector<uint8_t> compressBytes(const std::vector<uint8_t>& input,
     if (mode == CompressionV2::None)
         return input;
 
-#if defined(VELOX_WITH_ZLIB)
+#if defined(MANIVECTA_WITH_ZLIB)
     if (mode == CompressionV2::Zlib) {
         uLongf bound = compressBound(static_cast<uLong>(input.size()));
         std::vector<uint8_t> out(bound);
@@ -90,7 +90,7 @@ std::vector<uint8_t> compressBytes(const std::vector<uint8_t>& input,
     }
 #endif
 
-#if defined(VELOX_WITH_ZSTD)
+#if defined(MANIVECTA_WITH_ZSTD)
     if (mode == CompressionV2::Zstd) {
         size_t bound = ZSTD_compressBound(input.size());
         std::vector<uint8_t> out(bound);
@@ -116,7 +116,7 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
     if (mode == CompressionV2::None)
         return input;
 
-#if defined(VELOX_WITH_ZLIB)
+#if defined(MANIVECTA_WITH_ZLIB)
     if (mode == CompressionV2::Zlib) {
         std::vector<uint8_t> out(uncompressedSize);
         uLongf destLen = static_cast<uLongf>(uncompressedSize);
@@ -130,7 +130,7 @@ std::vector<uint8_t> decompressBytes(const std::vector<uint8_t>& input,
     }
 #endif
 
-#if defined(VELOX_WITH_ZSTD)
+#if defined(MANIVECTA_WITH_ZSTD)
     if (mode == CompressionV2::Zstd) {
         std::vector<uint8_t> out(uncompressedSize);
         size_t rc = ZSTD_decompress(out.data(), uncompressedSize,
@@ -778,9 +778,9 @@ void IncrementalDeserializer::finish() {
 
 std::string exportWorldJson(const World& world, int indent) {
     std::ostringstream os;
-    const std::string i0 = velox::indent(0, indent);
-    const std::string i1 = velox::indent(1, indent);
-    const std::string i2 = velox::indent(2, indent);
+    const std::string i0 = manivecta::indent(0, indent);
+    const std::string i1 = manivecta::indent(1, indent);
+    const std::string i2 = manivecta::indent(2, indent);
 
     os << i0 << "{\n";
     os << i1 << "\"format\": \"velox-scene-v2\",\n";
@@ -809,28 +809,28 @@ std::string exportWorldJson(const World& world, int indent) {
             const Body& b = world.body(id);
             if (emitted > 0) os << ",\n";
             os << i2 << "{\n";
-            os << i2 << velox::indent(1, indent) << "\"id\": " << id.value << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"shape\": \""
+            os << i2 << manivecta::indent(1, indent) << "\"id\": " << id.value << ",\n";
+            os << i2 << manivecta::indent(1, indent) << "\"shape\": \""
                << shapeTypeName(b.shape) << "\",\n";
-            os << i2 << velox::indent(1, indent) << "\"motionType\": \""
+            os << i2 << manivecta::indent(1, indent) << "\"motionType\": \""
                << motionTypeName(b.motionType) << "\",\n";
-            os << i2 << velox::indent(1, indent) << "\"position\": "
+            os << i2 << manivecta::indent(1, indent) << "\"position\": "
                << jsonVec3(b.position) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"orientation\": "
+            os << i2 << manivecta::indent(1, indent) << "\"orientation\": "
                << jsonQuat(b.orientation) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"velocity\": "
+            os << i2 << manivecta::indent(1, indent) << "\"velocity\": "
                << jsonVec3(b.velocity) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"angularVelocity\": "
+            os << i2 << manivecta::indent(1, indent) << "\"angularVelocity\": "
                << jsonVec3(b.angularVelocity) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"invMass\": "
+            os << i2 << manivecta::indent(1, indent) << "\"invMass\": "
                << jsonFloat(b.invMass) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"restitution\": "
+            os << i2 << manivecta::indent(1, indent) << "\"restitution\": "
                << jsonFloat(b.restitution) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"friction\": "
+            os << i2 << manivecta::indent(1, indent) << "\"friction\": "
                << jsonFloat(b.friction) << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"sensor\": "
+            os << i2 << manivecta::indent(1, indent) << "\"sensor\": "
                << (b.sensor ? "true" : "false") << ",\n";
-            os << i2 << velox::indent(1, indent) << "\"sleeping\": "
+            os << i2 << manivecta::indent(1, indent) << "\"sleeping\": "
                << (b.asleep ? "true" : "false") << "\n";
             os << i2 << "}";
             ++emitted;
@@ -844,9 +844,9 @@ std::string exportWorldJson(const World& world, int indent) {
 
 std::string exportArchiveJson(const ArchiveV2& archive, int indent) {
     std::ostringstream os;
-    const std::string i0 = velox::indent(0, indent);
-    const std::string i1 = velox::indent(1, indent);
-    const std::string i2 = velox::indent(2, indent);
+    const std::string i0 = manivecta::indent(0, indent);
+    const std::string i1 = manivecta::indent(1, indent);
+    const std::string i2 = manivecta::indent(2, indent);
 
     os << i0 << "{\n";
     os << i1 << "\"format\": \"velox-archive-v2\",\n";
@@ -858,14 +858,14 @@ std::string exportArchiveJson(const ArchiveV2& archive, int indent) {
         const auto& sec = archive.sections[i];
         if (i > 0) os << ",\n";
         os << i2 << "{\n";
-        os << i2 << velox::indent(1, indent) << "\"type\": "
+        os << i2 << manivecta::indent(1, indent) << "\"type\": "
            << static_cast<uint32_t>(sec.type) << ",\n";
-        os << i2 << velox::indent(1, indent) << "\"compression\": "
+        os << i2 << manivecta::indent(1, indent) << "\"compression\": "
            << static_cast<int>(sec.compression) << ",\n";
-        os << i2 << velox::indent(1, indent) << "\"crc\": " << sec.crc << ",\n";
-        os << i2 << velox::indent(1, indent) << "\"uncompressedSize\": "
+        os << i2 << manivecta::indent(1, indent) << "\"crc\": " << sec.crc << ",\n";
+        os << i2 << manivecta::indent(1, indent) << "\"uncompressedSize\": "
            << sec.uncompressedSize << ",\n";
-        os << i2 << velox::indent(1, indent) << "\"payloadSize\": "
+        os << i2 << manivecta::indent(1, indent) << "\"payloadSize\": "
            << sec.payload.size() << "\n";
         os << i2 << "}";
     }
@@ -952,10 +952,10 @@ std::vector<SceneGraphNode> exportSceneGraph(const World& world) {
 std::string sceneGraphToJson(const std::vector<SceneGraphNode>& graph,
                              int indent) {
     std::ostringstream os;
-    const std::string i0 = velox::indent(0, indent);
-    const std::string i1 = velox::indent(1, indent);
-    const std::string i2 = velox::indent(2, indent);
-    const std::string i3 = velox::indent(3, indent);
+    const std::string i0 = manivecta::indent(0, indent);
+    const std::string i1 = manivecta::indent(1, indent);
+    const std::string i2 = manivecta::indent(2, indent);
+    const std::string i3 = manivecta::indent(3, indent);
 
     os << i0 << "[\n";
     for (size_t i = 0; i < graph.size(); ++i) {
@@ -1030,4 +1030,4 @@ std::string sceneGraphToDot(const std::vector<SceneGraphNode>& graph) {
     return os.str();
 }
 
-} // namespace velox
+} // namespace manivecta

@@ -1,10 +1,10 @@
-// CUDA backend: integration and the full narrow phase (GJK, manifolds, mesh
-// BVH traversal) run on the GPU via the same VELOX_HD code the CPU uses.
+﻿// CUDA backend: integration and the full narrow phase (GJK, manifolds, mesh
+// BVH traversal) run on the GPU via the same MANIVECTA_HD code the CPU uses.
 // Contact and supported joint constraints use graph-colored device passes;
 // small or unsupported joint workloads retain the lower-latency CPU path.
 #include "narrowphase.h"
 #include "joint_solver.h"
-#include "velox/sleep.h"
+#include "manivecta/sleep.h"
 #include <cuda_runtime.h>
 #include <thrust/device_ptr.h>
 #include <thrust/execution_policy.h>
@@ -15,9 +15,9 @@
 #include <cstring>
 #include <cstdio>
 #include <stdexcept>
-#include "velox/error.h"
+#include "manivecta/error.h"
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -36,17 +36,17 @@ namespace {
         error == cudaErrorLaunchFailure || error == cudaErrorLaunchTimeout ||
         error == cudaErrorUnknown)
         throw BackendFailure(BackendFailureKind::DeviceLost, message);
-    VELOX_THROW(VeloxRuntimeError, ErrorCode::BackendUnavailable, message);
+    MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::BackendUnavailable, message);
 }
 
-#define VELOX_CUDA_CHECK(expr)                                                \
+#define MANIVECTA_CUDA_CHECK(expr)                                                \
     do {                                                                      \
         cudaError_t err_ = (expr);                                            \
         if (err_ != cudaSuccess)                                              \
             throwCudaError(err_, #expr, __FILE__, __LINE__);                 \
     } while (0)
 
-#define VELOX_CUDA_LAUNCH_CHECK() VELOX_CUDA_CHECK(cudaGetLastError())
+#define MANIVECTA_CUDA_LAUNCH_CHECK() MANIVECTA_CUDA_CHECK(cudaGetLastError())
 
 void checkedCudaMalloc(void** pointer, size_t bytes, const char* expression,
                        const char* file, int line) {
@@ -63,11 +63,11 @@ void checkedCudaMalloc(void** pointer, size_t bytes, const char* expression,
     if (allocation != cudaSuccess) throwCudaError(allocation, expression, file, line);
 }
 
-#define VELOX_CUDA_MALLOC(pointer, bytes)                                            \
+#define MANIVECTA_CUDA_MALLOC(pointer, bytes)                                            \
     checkedCudaMalloc(reinterpret_cast<void**>(pointer), bytes, #pointer, __FILE__, __LINE__)
 
 void injectCudaFailureForTesting() {
-    const char* mode = std::getenv("VELOX_CUDA_TEST_FAIL");
+    const char* mode = std::getenv("MANIVECTA_CUDA_TEST_FAIL");
     if (!mode || mode[0] == '\0') return;
     if (std::strcmp(mode, "oom") == 0)
         throw BackendFailure(BackendFailureKind::MemoryAllocation,
@@ -396,8 +396,8 @@ public:
         if (n == 0) return;
         uploadBodies(bodies);
         integrateKernel<<<(n + 255) / 256, 256>>>(dBodies_, n, gravity, dt);
-        VELOX_CUDA_LAUNCH_CHECK();
-        VELOX_CUDA_CHECK(cudaMemcpy(bodies.data(), dBodies_, n * sizeof(Body),
+        MANIVECTA_CUDA_LAUNCH_CHECK();
+        MANIVECTA_CUDA_CHECK(cudaMemcpy(bodies.data(), dBodies_, n * sizeof(Body),
                                     cudaMemcpyDeviceToHost));
         bodiesDirty_ = false; // device copy is current
     }
@@ -406,8 +406,8 @@ public:
                       float dt, const std::vector<uint64_t>* /*hostPairs*/,
                       std::vector<Contact>& out) override {
         // The broad phase runs on-device; host candidate pairs are ignored.
-        // VELOX_CUDA_PROFILE=1 prints per-stage times (sync-heavy; debug only).
-        const bool profile = std::getenv("VELOX_CUDA_PROFILE") != nullptr;
+        // MANIVECTA_CUDA_PROFILE=1 prints per-stage times (sync-heavy; debug only).
+        const bool profile = std::getenv("MANIVECTA_CUDA_PROFILE") != nullptr;
         auto stamp = [&](const char* label, auto&& fn) {
             if (!profile) { fn(); return; }
             cudaDeviceSynchronize();
@@ -431,7 +431,7 @@ public:
         if (residentContacts > size_t(cap))
             cap = static_cast<int>(residentContacts);
         ensureContactCapacity(cap);
-        if (!dCount_) VELOX_CUDA_MALLOC(&dCount_, sizeof(int));
+        if (!dCount_) MANIVECTA_CUDA_MALLOC(&dCount_, sizeof(int));
 
         if ((size_t)n * sizeof(Aabb) > aabbCap_) {
             release(dAabbs_);
@@ -439,20 +439,20 @@ public:
             release(dSortedIndices_);
             release(dCellKeys_);
             release(dOversize_);
-            VELOX_CUDA_MALLOC(&dAabbs_, n * sizeof(Aabb));
-            VELOX_CUDA_MALLOC(&dSortKeys_, n * sizeof(float));
-            VELOX_CUDA_MALLOC(&dSortedIndices_, n * sizeof(BodyIndex));
-            VELOX_CUDA_MALLOC(&dCellKeys_, n * sizeof(uint64_t));
-            VELOX_CUDA_MALLOC(&dOversize_, n * sizeof(int));
+            MANIVECTA_CUDA_MALLOC(&dAabbs_, n * sizeof(Aabb));
+            MANIVECTA_CUDA_MALLOC(&dSortKeys_, n * sizeof(float));
+            MANIVECTA_CUDA_MALLOC(&dSortedIndices_, n * sizeof(BodyIndex));
+            MANIVECTA_CUDA_MALLOC(&dCellKeys_, n * sizeof(uint64_t));
+            MANIVECTA_CUDA_MALLOC(&dOversize_, n * sizeof(int));
             aabbCap_ = n * sizeof(Aabb);
         }
-        if (!dCellSize_) VELOX_CUDA_MALLOC(&dCellSize_, sizeof(float));
+        if (!dCellSize_) MANIVECTA_CUDA_MALLOC(&dCellSize_, sizeof(float));
         stamp("aabbKernel", [&] {
-            VELOX_CUDA_CHECK(cudaMemset(dCellSize_, 0, sizeof(float)));
+            MANIVECTA_CUDA_CHECK(cudaMemset(dCellSize_, 0, sizeof(float)));
             aabbKernel<<<(n + 255) / 256, 256>>>(dBodies_, dMeshes_, n, dt,
                                                  dAabbs_, dSortKeys_,
                                                  dSortedIndices_, dCellSize_);
-            VELOX_CUDA_LAUNCH_CHECK();
+            MANIVECTA_CUDA_LAUNCH_CHECK();
         });
         MeshSoupView soup{dVertices_, dIndices_, dMeshes_, dNodes_, dTriRefs_,
                           dHullPts_, dHullFaceIndices_, dCompoundChildren_};
@@ -460,32 +460,32 @@ public:
         auto collectContacts = [&](auto&& launch) {
             int count = 0;
             for (;;) {
-                VELOX_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
+                MANIVECTA_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
                 launch(cap);
-                VELOX_CUDA_CHECK(cudaMemcpy(&count, dCount_, sizeof(int),
+                MANIVECTA_CUDA_CHECK(cudaMemcpy(&count, dCount_, sizeof(int),
                                             cudaMemcpyDeviceToHost));
                 if (count < 0)
-                    VELOX_THROW(VeloxCapacityExceeded, ErrorCode::ContactCountOverflow, "CUDA contact count overflow");
+                    MANIVECTA_THROW(ManivectaCapacityExceeded, ErrorCode::ContactCountOverflow, "CUDA contact count overflow");
                 if (count <= cap) break;
                 cap = count;
                 ensureContactCapacity(cap);
             }
             out.resize(count);
             if (count > 0)
-                VELOX_CUDA_CHECK(cudaMemcpy(out.data(), dContacts_,
+                MANIVECTA_CUDA_CHECK(cudaMemcpy(out.data(), dContacts_,
                                             count * sizeof(Contact),
                                             cudaMemcpyDeviceToHost));
         };
         // The brute-force kernel has excellent occupancy for small scenes;
         // radix sorting and candidate compaction pay off only once quadratic
         // rejection dominates. Keep both and switch at the measured crossover.
-        if (n < 4096 || std::getenv("VELOX_CUDA_ALL_PAIRS")) {
+        if (n < 4096 || std::getenv("MANIVECTA_CUDA_ALL_PAIRS")) {
             long long pairs = (long long)n * (n - 1) / 2;
             long long blocks = (pairs + threads - 1) / threads;
             collectContacts([&](int outCap) {
                 allPairsContactsKernel<<<(unsigned)blocks, threads>>>(
                     dBodies_, dAabbs_, n, soup, dt, dContacts_, dCount_, outCap);
-                VELOX_CUDA_LAUNCH_CHECK();
+                MANIVECTA_CUDA_LAUNCH_CHECK();
             });
             bodiesDirty_ = true;
             return;
@@ -500,15 +500,15 @@ public:
         float cellSize = 0.0f;
         int oversizeCount = 0;
         stamp("cellKeys", [&] {
-            VELOX_CUDA_CHECK(cudaMemcpy(&cellSize, dCellSize_, sizeof(float),
+            MANIVECTA_CUDA_CHECK(cudaMemcpy(&cellSize, dCellSize_, sizeof(float),
                                         cudaMemcpyDeviceToHost));
             if (cellSize <= 0.0f) cellSize = 1.0f;
-            VELOX_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
+            MANIVECTA_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
             cellKeyKernel<<<(n + threads - 1) / threads, threads>>>(
                 dBodies_, dAabbs_, n, cellSize, dCellKeys_, dSortedIndices_,
                 dOversize_, dCount_, n);
-            VELOX_CUDA_LAUNCH_CHECK();
-            VELOX_CUDA_CHECK(cudaMemcpy(&oversizeCount, dCount_, sizeof(int),
+            MANIVECTA_CUDA_LAUNCH_CHECK();
+            MANIVECTA_CUDA_CHECK(cudaMemcpy(&oversizeCount, dCount_, sizeof(int),
                                         cudaMemcpyDeviceToHost));
         });
         stamp("thrustSort", [&] {
@@ -523,32 +523,32 @@ public:
         int candidateCap = static_cast<int>(pairCap_ / sizeof(uint64_t));
         if (candidateCap == 0) {
             candidateCap = n * 128 + 1024;
-            VELOX_CUDA_MALLOC(&dPairs_, candidateCap * sizeof(uint64_t));
+            MANIVECTA_CUDA_MALLOC(&dPairs_, candidateCap * sizeof(uint64_t));
             pairCap_ = candidateCap * sizeof(uint64_t);
         }
         int candidateCount = 0;
         auto launchBroadPhase = [&](int cap2) {
-            VELOX_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
+            MANIVECTA_CUDA_CHECK(cudaMemset(dCount_, 0, sizeof(int)));
             gridPairsKernel<<<(n + threads - 1) / threads, threads>>>(
                 dBodies_, dAabbs_, dCellKeys_, dSortedIndices_, n, cellSize,
                 dPairs_, dCount_, cap2);
-            VELOX_CUDA_LAUNCH_CHECK();
+            MANIVECTA_CUDA_LAUNCH_CHECK();
             if (oversizeCount > 0) {
                 long long work = (long long)oversizeCount * n;
                 oversizePairsKernel<<<(unsigned)((work + threads - 1) / threads),
                                       threads>>>(
                     dBodies_, dAabbs_, dOversize_, oversizeCount, n, cellSize,
                     dPairs_, dCount_, cap2);
-                VELOX_CUDA_LAUNCH_CHECK();
+                MANIVECTA_CUDA_LAUNCH_CHECK();
             }
-            VELOX_CUDA_CHECK(cudaMemcpy(&candidateCount, dCount_, sizeof(int),
+            MANIVECTA_CUDA_CHECK(cudaMemcpy(&candidateCount, dCount_, sizeof(int),
                                         cudaMemcpyDeviceToHost));
         };
         stamp("gridPairs", [&] { launchBroadPhase(candidateCap); });
         if (candidateCount > candidateCap) {
             release(dPairs_);
             candidateCap = candidateCount;
-            VELOX_CUDA_MALLOC(&dPairs_, candidateCap * sizeof(uint64_t));
+            MANIVECTA_CUDA_MALLOC(&dPairs_, candidateCap * sizeof(uint64_t));
             pairCap_ = candidateCap * sizeof(uint64_t);
             launchBroadPhase(candidateCap);
         }
@@ -559,7 +559,7 @@ public:
                         (candidateCount + threads - 1) / threads, threads>>>(
                         dBodies_, dPairs_, candidateCount, soup, dt,
                         dContacts_, dCount_, outCap);
-                    VELOX_CUDA_LAUNCH_CHECK();
+                    MANIVECTA_CUDA_LAUNCH_CHECK();
                 });
             });
         }
@@ -641,22 +641,22 @@ public:
 
             if ((size_t)m * sizeof(Contact) > solveCap_) {
                 release(dSolve_);
-                VELOX_CUDA_MALLOC(&dSolve_, m * sizeof(Contact));
+                MANIVECTA_CUDA_MALLOC(&dSolve_, m * sizeof(Contact));
                 solveCap_ = m * sizeof(Contact);
             }
-            VELOX_CUDA_CHECK(cudaMemcpy(dSolve_, contacts.data(), m * sizeof(Contact),
+            MANIVECTA_CUDA_CHECK(cudaMemcpy(dSolve_, contacts.data(), m * sizeof(Contact),
                                         cudaMemcpyHostToDevice));
             solveCount_ = m;
         }
 
-        if (!stream_) VELOX_CUDA_CHECK(cudaStreamCreate(&stream_));
+        if (!stream_) MANIVECTA_CUDA_CHECK(cudaStreamCreate(&stream_));
 
         if (warmStart) {
             for (int c = 0; c < numColors_; ++c) {
                 int first = colorStart_[c], count = colorStart_[c + 1] - first;
                 warmStartColorKernel<<<(count + 127) / 128, 128, 0, stream_>>>(
                     dBodies_, dSolve_, first, count);
-                VELOX_CUDA_LAUNCH_CHECK();
+                MANIVECTA_CUDA_LAUNCH_CHECK();
             }
             // Thousands of tiny per-color launches per frame are dominated by
             // launch overhead. Capture the whole iteration sweep as a CUDA
@@ -668,23 +668,23 @@ public:
             const int gpuIterations = 2 * options.velocityIterations;
             lastVelocityIterations_ = static_cast<uint32_t>(gpuIterations);
             cudaGraph_t graph;
-            VELOX_CUDA_CHECK(cudaStreamBeginCapture(stream_, cudaStreamCaptureModeGlobal));
+            MANIVECTA_CUDA_CHECK(cudaStreamBeginCapture(stream_, cudaStreamCaptureModeGlobal));
             for (int iter = 0; iter < gpuIterations; ++iter)
                 for (int c = 0; c < numColors_; ++c) {
                     int first = colorStart_[c], count = colorStart_[c + 1] - first;
                     solveColorKernel<<<(count + 127) / 128, 128, 0, stream_>>>(
                         dBodies_, dSolve_, first, count, dt, options);
-                    VELOX_CUDA_LAUNCH_CHECK();
+                    MANIVECTA_CUDA_LAUNCH_CHECK();
                 }
-            VELOX_CUDA_CHECK(cudaStreamEndCapture(stream_, &graph));
-            VELOX_CUDA_CHECK(cudaGraphInstantiate(&solveGraph_, graph, nullptr, nullptr, 0));
-            VELOX_CUDA_CHECK(cudaGraphDestroy(graph));
+            MANIVECTA_CUDA_CHECK(cudaStreamEndCapture(stream_, &graph));
+            MANIVECTA_CUDA_CHECK(cudaGraphInstantiate(&solveGraph_, graph, nullptr, nullptr, 0));
+            MANIVECTA_CUDA_CHECK(cudaGraphDestroy(graph));
         }
-        VELOX_CUDA_CHECK(cudaGraphLaunch(solveGraph_, stream_));
+        MANIVECTA_CUDA_CHECK(cudaGraphLaunch(solveGraph_, stream_));
 
-        VELOX_CUDA_CHECK(cudaMemcpyAsync(bodies.data(), dBodies_, n * sizeof(Body),
+        MANIVECTA_CUDA_CHECK(cudaMemcpyAsync(bodies.data(), dBodies_, n * sizeof(Body),
                                          cudaMemcpyDeviceToHost, stream_));
-        VELOX_CUDA_CHECK(cudaStreamSynchronize(stream_));
+        MANIVECTA_CUDA_CHECK(cudaStreamSynchronize(stream_));
         bodiesDirty_ = true; // host integrates positions before the next call
     }
 
@@ -726,30 +726,30 @@ public:
         // entirely and the device copy may be stale relative to `bodies`.
         if (!hasContacts) uploadBodies(bodies);
         prepareJoints(bodies, joints, dt);
-        if (!stream_) VELOX_CUDA_CHECK(cudaStreamCreate(&stream_));
+        if (!stream_) MANIVECTA_CUDA_CHECK(cudaStreamCreate(&stream_));
         for (int s = 0; s < substeps; ++s) {
             if (s > 0)
             integrateKernel<<<(n + 255) / 256, 256, 0, stream_>>>(
                 dBodies_, n, gravity, dt);
-            if (s > 0) VELOX_CUDA_LAUNCH_CHECK();
+            if (s > 0) MANIVECTA_CUDA_LAUNCH_CHECK();
             if (s > 0 && hasContacts && solveGraph_)
-                VELOX_CUDA_CHECK(cudaGraphLaunch(solveGraph_, stream_));
+                MANIVECTA_CUDA_CHECK(cudaGraphLaunch(solveGraph_, stream_));
             if (!joints.empty()) {
                 int jointCount = static_cast<int>(joints.size());
                 resetJointsKernel<<<(jointCount + 127) / 128, 128, 0, stream_>>>(
                     dJoints_, jointCount, s > 0);
-                VELOX_CUDA_LAUNCH_CHECK();
-                VELOX_CUDA_CHECK(cudaGraphLaunch(jointGraph_, stream_));
+                MANIVECTA_CUDA_LAUNCH_CHECK();
+                MANIVECTA_CUDA_CHECK(cudaGraphLaunch(jointGraph_, stream_));
             }
             integrateTransformsKernel<<<(n + 255) / 256, 256, 0, stream_>>>(
                 dBodies_, n, dt);
-            VELOX_CUDA_LAUNCH_CHECK();
+            MANIVECTA_CUDA_LAUNCH_CHECK();
         }
-        VELOX_CUDA_CHECK(cudaMemcpyAsync(bodies.data(), dBodies_, n * sizeof(Body),
+        MANIVECTA_CUDA_CHECK(cudaMemcpyAsync(bodies.data(), dBodies_, n * sizeof(Body),
                                          cudaMemcpyDeviceToHost, stream_));
-        VELOX_CUDA_CHECK(cudaStreamSynchronize(stream_));
+        MANIVECTA_CUDA_CHECK(cudaStreamSynchronize(stream_));
         if (!joints.empty()) {
-            VELOX_CUDA_CHECK(cudaMemcpy(jointSorted_.data(), dJoints_,
+            MANIVECTA_CUDA_CHECK(cudaMemcpy(jointSorted_.data(), dJoints_,
                                        joints.size() * sizeof(Joint),
                                        cudaMemcpyDeviceToHost));
             for (size_t i = 0; i < joints.size(); ++i)
@@ -762,7 +762,7 @@ public:
 
     void fetchImpulses(std::vector<Contact>& contacts) override {
         if (solveCount_ == 0 || contacts.size() != (size_t)solveCount_) return;
-        VELOX_CUDA_CHECK(cudaMemcpy(contacts.data(), dSolve_,
+        MANIVECTA_CUDA_CHECK(cudaMemcpy(contacts.data(), dSolve_,
                                     solveCount_ * sizeof(Contact),
                                     cudaMemcpyDeviceToHost));
     }
@@ -791,10 +791,10 @@ private:
         size_t bytes = bodies.size() * sizeof(Body);
         if (bytes > bodyCap_) {
             release(dBodies_);
-            VELOX_CUDA_MALLOC(&dBodies_, bytes);
+            MANIVECTA_CUDA_MALLOC(&dBodies_, bytes);
             bodyCap_ = bytes;
         }
-        VELOX_CUDA_CHECK(cudaMemcpy(dBodies_, bodies.data(), bytes, cudaMemcpyHostToDevice));
+        MANIVECTA_CUDA_CHECK(cudaMemcpy(dBodies_, bodies.data(), bytes, cudaMemcpyHostToDevice));
     }
 
     void prepareJoints(const std::vector<Body>& bodies,
@@ -850,12 +850,12 @@ private:
         size_t bytes = joints.size() * sizeof(Joint);
         if (bytes > jointCap_) {
             release(dJoints_);
-            VELOX_CUDA_MALLOC(&dJoints_, bytes);
+            MANIVECTA_CUDA_MALLOC(&dJoints_, bytes);
             jointCap_ = bytes;
         }
-        VELOX_CUDA_CHECK(cudaMemcpy(dJoints_, jointSorted_.data(), bytes,
+        MANIVECTA_CUDA_CHECK(cudaMemcpy(dJoints_, jointSorted_.data(), bytes,
                                     cudaMemcpyHostToDevice));
-        if (!stream_) VELOX_CUDA_CHECK(cudaStreamCreate(&stream_));
+        if (!stream_) MANIVECTA_CUDA_CHECK(cudaStreamCreate(&stream_));
         bool reusable = jointGraph_ && jointGraphBodies_ == dBodies_ &&
                         jointGraphJoints_ == dJoints_ && jointGraphDt_ == dt &&
                         previousColorStart == jointColorStart_ &&
@@ -866,7 +866,7 @@ private:
             jointGraph_ = nullptr;
         }
         cudaGraph_t graph;
-        VELOX_CUDA_CHECK(cudaStreamBeginCapture(stream_,
+        MANIVECTA_CUDA_CHECK(cudaStreamBeginCapture(stream_,
                                                 cudaStreamCaptureModeGlobal));
         for (int iteration = 0; iteration < joint_solver::kIterations;
              ++iteration)
@@ -876,15 +876,15 @@ private:
                 solveJointColorKernel<<<(colorCount + 127) / 128, 128, 0,
                                         stream_>>>(dBodies_, dJoints_, first,
                                                    colorCount, dt);
-                VELOX_CUDA_LAUNCH_CHECK();
+                MANIVECTA_CUDA_LAUNCH_CHECK();
             }
         markBrokenJointsKernel<<<(count + 127) / 128, 128, 0, stream_>>>(
             dJoints_, count, dt);
-        VELOX_CUDA_LAUNCH_CHECK();
-        VELOX_CUDA_CHECK(cudaStreamEndCapture(stream_, &graph));
-        VELOX_CUDA_CHECK(cudaGraphInstantiate(&jointGraph_, graph,
+        MANIVECTA_CUDA_LAUNCH_CHECK();
+        MANIVECTA_CUDA_CHECK(cudaStreamEndCapture(stream_, &graph));
+        MANIVECTA_CUDA_CHECK(cudaGraphInstantiate(&jointGraph_, graph,
                                               nullptr, nullptr, 0));
-        VELOX_CUDA_CHECK(cudaGraphDestroy(graph));
+        MANIVECTA_CUDA_CHECK(cudaGraphDestroy(graph));
         jointGraphBodies_ = dBodies_;
         jointGraphJoints_ = dJoints_;
         jointGraphDt_ = dt;
@@ -918,8 +918,8 @@ private:
     void upload(T*& dst, const std::vector<T>& src) {
         release(dst);
         if (src.empty()) return;
-        VELOX_CUDA_MALLOC(&dst, src.size() * sizeof(T));
-        VELOX_CUDA_CHECK(cudaMemcpy(dst, src.data(), src.size() * sizeof(T),
+        MANIVECTA_CUDA_MALLOC(&dst, src.size() * sizeof(T));
+        MANIVECTA_CUDA_CHECK(cudaMemcpy(dst, src.data(), src.size() * sizeof(T),
                                     cudaMemcpyHostToDevice));
     }
 
@@ -927,7 +927,7 @@ private:
         size_t bytes = size_t(count) * sizeof(Contact);
         if (bytes <= contactCap_) return;
         release(dContacts_);
-        VELOX_CUDA_MALLOC(&dContacts_, bytes);
+        MANIVECTA_CUDA_MALLOC(&dContacts_, bytes);
         contactCap_ = bytes;
     }
 
@@ -955,7 +955,7 @@ private:
                     buffer = nullptr;
                 }
                 capacity = 0;
-                VELOX_CUDA_MALLOC(&buffer, bytes);
+                MANIVECTA_CUDA_MALLOC(&buffer, bytes);
                 capacity = (size_t)bytes;
             }
             return buffer;
@@ -1019,4 +1019,4 @@ private:
 
 Backend* createCudaBackend() { return CudaBackend::create(); }
 
-} // namespace velox
+} // namespace manivecta

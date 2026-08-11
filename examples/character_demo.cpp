@@ -1,4 +1,4 @@
-#include <velox/character.h>
+﻿#include <manivecta/character.h>
 
 #include <cmath>
 #include <cstdio>
@@ -6,11 +6,11 @@
 
 namespace {
 
-using velox::CharacterController;
-using velox::CharacterControllerDesc;
-using velox::CharacterControllerResult;
-using velox::Vec3;
-using velox::World;
+using manivecta::CharacterController;
+using manivecta::CharacterControllerDesc;
+using manivecta::CharacterControllerResult;
+using manivecta::Vec3;
+using manivecta::World;
 
 constexpr float kRadius = 0.3f;
 constexpr float kHalfHeight = 0.9f;
@@ -40,7 +40,7 @@ CharacterControllerDesc controllerDesc() {
 }
 
 bool testFlatWalk() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     CharacterController controller(world, controllerDesc());
     controller.SetPosition({0, kStandingCenterY, 0});
@@ -51,7 +51,7 @@ bool testFlatWalk() {
 }
 
 bool testStepClimb() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     world.addBox({2.0f, 0.125f, 0}, {0.4f, 0.125f, 2.0f}, 0.0f);
     CharacterController controller(world, controllerDesc());
@@ -63,7 +63,7 @@ bool testStepClimb() {
 }
 
 bool testWallSlide() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     world.addBox({2.0f, 2.0f, 0}, {0.1f, 2.0f, 5.0f}, 0.0f);
     CharacterController controller(world, controllerDesc());
@@ -76,7 +76,7 @@ bool testWallSlide() {
 }
 
 bool testSteepSlopeSlip() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     const float radians = 50.0f * 3.14159265358979323846f / 180.0f;
     world.addStaticPlane({-std::sin(radians), std::cos(radians), 0}, 0.0f);
     CharacterController controller(world, controllerDesc());
@@ -87,11 +87,11 @@ bool testSteepSlopeSlip() {
 }
 
 bool testCornerNoEnergyAndDeterminism() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     world.addBox({2.0f, 2.0f, 0}, {0.1f, 2.0f, 5.0f}, 0.0f);
     world.addBox({0, 2.0f, 2.0f}, {5.0f, 2.0f, 0.1f}, 0.0f);
-    const velox::WorldSnapshot snapshot = world.saveSnapshot();
+    const manivecta::WorldSnapshot snapshot = world.saveSnapshot();
 
     CharacterController first(world, controllerDesc());
     first.SetPosition({0, kStandingCenterY, 0});
@@ -103,7 +103,7 @@ bool testCornerNoEnergyAndDeterminism() {
 
     return expect(a.finalPosition.x < 1.65f && a.finalPosition.z < 1.65f,
                   "corner must block both normal components") &&
-           expect(velox::length(a.slideVelocity) < 2.5f,
+           expect(manivecta::length(a.slideVelocity) < 2.5f,
                   "corner must not preserve blocked movement as energy") &&
            expect(sameBits(a.finalPosition, b.finalPosition) &&
                   sameBits(a.slideVelocity, b.slideVelocity) &&
@@ -112,14 +112,14 @@ bool testCornerNoEnergyAndDeterminism() {
 }
 
 bool testTallWallAndCeilingRejectSteps() {
-    World tallWall(velox::BackendType::Cpu);
+    World tallWall(manivecta::BackendType::Cpu);
     tallWall.addStaticPlane({0, 1, 0}, 0.0f);
     tallWall.addBox({2.0f, 2.0f, 0}, {0.1f, 2.0f, 2.0f}, 0.0f);
     CharacterController wallController(tallWall, controllerDesc());
     wallController.SetPosition({0, kStandingCenterY, 0});
     CharacterControllerResult wall = wallController.Move({4, 0, 0});
 
-    World ceilingWorld(velox::BackendType::Cpu);
+    World ceilingWorld(manivecta::BackendType::Cpu);
     ceilingWorld.addStaticPlane({0, 1, 0}, 0.0f);
     ceilingWorld.addBox({2.0f, 0.125f, 0}, {0.4f, 0.125f, 2.0f}, 0.0f);
     ceilingWorld.addBox({2.0f, 2.65f, 0}, {1.0f, 0.10f, 2.0f}, 0.0f);
@@ -134,7 +134,7 @@ bool testTallWallAndCeilingRejectSteps() {
 }
 
 bool testZeroMotionGrounding() {
-    World world(velox::BackendType::Cpu);
+    World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     CharacterController controller(world, controllerDesc());
     const Vec3 start{1.25f, kStandingCenterY, -3.5f};

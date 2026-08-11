@@ -1,9 +1,9 @@
-from conan import ConanFile
+﻿from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 import re
 
 
-class VeloxConan(ConanFile):
+class ManivectaConan(ConanFile):
     name = "velox"
     license = "MIT"
     url = "https://github.com/Stonki13/velox"
@@ -39,8 +39,8 @@ class VeloxConan(ConanFile):
 
     def generate(self):
         toolchain = CMakeToolchain(self)
-        toolchain.variables["VELOX_BUILD_EXAMPLES"] = False
-        toolchain.variables["VELOX_ENABLE_CUDA"] = bool(self.options.with_cuda)
+        toolchain.variables["MANIVECTA_BUILD_EXAMPLES"] = False
+        toolchain.variables["MANIVECTA_ENABLE_CUDA"] = bool(self.options.with_cuda)
         toolchain.variables["BUILD_SHARED_LIBS"] = bool(self.options.shared)
         toolchain.generate()
 
@@ -55,5 +55,5 @@ class VeloxConan(ConanFile):
 
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "Velox")
-        self.cpp_info.set_property("cmake_target_name", "velox::velox")
+        self.cpp_info.set_property("cmake_target_name", "manivecta::velox")
         self.cpp_info.libs = ["velox"]

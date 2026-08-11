@@ -1,4 +1,4 @@
-# Debugging and Debug Visualization
+﻿# Debugging and Debug Visualization
 
 Velox ships a renderer-agnostic debug-visualization pipeline so you can see
 exactly what the solver sees: collider wireframes, broad-phase AABBs, contact
@@ -13,28 +13,28 @@ There are two layers:
 - **`World::debugLines(std::vector<DebugLine>&, uint32_t flags)`** — fills a
   vector of `{a, b, color}` line segments for the requested layers. This is the
   low-level data source and needs no extra header.
-- **`#include <velox/debug_draw.h>`** — a small `DebugDraw` interface plus a
+- **`#include <manivecta/debug_draw.h>`** — a small `DebugDraw` interface plus a
   `drawWorld(draw, world)` bridge that feeds those line segments to your
   renderer. This is the recommended entry point.
 
 ## Quick start
 
 ```cpp
-#include <velox/debug_draw.h>
-#include <velox/velox.h>
+#include <manivecta/debug_draw.h>
+#include <manivecta/velox.h>
 
-struct MyDraw : velox::DebugDraw {
-    void drawLine(velox::Vec3 a, velox::Vec3 b, uint32_t color) override {
+struct MyDraw : manivecta::DebugDraw {
+    void drawLine(manivecta::Vec3 a, manivecta::Vec3 b, uint32_t color) override {
         // Forward (a, b) and the 0xRRGGBBAA color to your renderer.
-        // velox::unpackDebugColor(color) splits it into r/g/b/a bytes.
+        // manivecta::unpackDebugColor(color) splits it into r/g/b/a bytes.
     }
 };
 
-velox::World world;
+manivecta::World world;
 // ... add bodies, joints ...
 
 MyDraw draw;
-draw.setFlags(velox::DebugDrawEverything);
+draw.setFlags(manivecta::DebugDrawEverything);
 
 while (running) {
     world.step(1.0f / 60.0f);
@@ -53,8 +53,8 @@ If you only want the raw data (e.g. to serialize or post-process), call
 `World::debugLines` directly:
 
 ```cpp
-std::vector<velox::DebugLine> lines;
-world.debugLines(lines, velox::DebugDrawShapes | velox::DebugDrawContacts);
+std::vector<manivecta::DebugLine> lines;
+world.debugLines(lines, manivecta::DebugDrawShapes | manivecta::DebugDrawContacts);
 ```
 
 ## Layer reference
@@ -143,7 +143,7 @@ scene, which is handy for auto-framing a camera.
 
 ## Interactive debugging with Dear ImGui
 
-`examples/imgui_debug_draw.h` provides `velox::ImGuiDebugDraw`, a `DebugDraw`
+`examples/imgui_debug_draw.h` provides `manivecta::ImGuiDebugDraw`, a `DebugDraw`
 implementation that rasterizes the line lists into an `ImDrawList` through a small
 software orbit camera — no GPU backend of its own. It is header-only and guarded
 by `__has_include(<imgui.h>)`, so it is inert in projects without ImGui.
@@ -153,17 +153,17 @@ Inside your frame, after `world.step()`:
 ```cpp
 #include "imgui_debug_draw.h"
 
-static velox::ImGuiDebugDraw draw;
+static manivecta::ImGuiDebugDraw draw;
 draw.camera.target   = {0, 1, 0};
 draw.camera.distance = 12.0f;
-draw.setFlags(velox::DebugDrawEverything);
+draw.setFlags(manivecta::DebugDrawEverything);
 
 // Drive the camera from input however you like:
 draw.camera.yaw   += io.MouseDelta.x * 0.005f;
 draw.camera.pitch += io.MouseDelta.y * 0.005f;
 
 draw.begin(ImGui::GetBackgroundDrawList(), io.DisplaySize);
-velox::drawWorld(draw, world);
+manivecta::drawWorld(draw, world);
 draw.end();
 ```
 
@@ -187,9 +187,9 @@ prints setup instructions.
 - **Too many lines?** Static meshes draw every triangle. Combine
   `DebugDrawShapes` selectively, or drop `DebugDrawAabbs`/mesh-heavy scenes when
   profiling renderer throughput rather than physics.
-- **Colors.** All colors are packed `0xRRGGBBAA`. Use `velox::unpackDebugColor`
-  (bytes) or `velox::unpackDebugColorF` (normalized floats) to map them to your
-  vertex format; `velox::debugColor(r, g, b, a)` packs your own.
+- **Colors.** All colors are packed `0xRRGGBBAA`. Use `manivecta::unpackDebugColor`
+  (bytes) or `manivecta::unpackDebugColorF` (normalized floats) to map them to your
+  vertex format; `manivecta::debugColor(r, g, b, a)` packs your own.
 - **Thread safety.** `debugLines` takes the world's query lock, so it is safe to
   call from a render thread under the `Relaxed`/`Concurrent` thread-safety
   policies, but not concurrently with `step()` under the default `Strict` policy.

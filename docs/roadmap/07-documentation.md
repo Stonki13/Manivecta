@@ -1,4 +1,4 @@
-# 07 — Documentation
+﻿# 07 — Documentation
 
 ## Goal
 
@@ -34,7 +34,7 @@ RayHit rayCast(Vec3 origin, Vec3 dir, float maxDist,
 /// @param mass     Mass in kilograms. Use 0 for static bodies.
 /// @return Stable BodyId handle. Valid until removeBody() is called.
 /// @deprecated Use addSphereV2 for future-proofing (see versioning policy).
-VELOX_DEPRECATED("Use addSphereV2")
+MANIVECTA_DEPRECATED("Use addSphereV2")
 BodyId addSphere(Vec3 position, float radius, float mass);
 
 ```

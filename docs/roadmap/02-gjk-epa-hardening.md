@@ -1,4 +1,4 @@
-# 02 — GJK/EPA Hardening
+﻿# 02 — GJK/EPA Hardening
 
 ## Goal
 
@@ -7,7 +7,7 @@ Make the GJK/EPA distance/penetration solver robust against degenerate inputs: n
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Geometry quality hint for GJK/EPA. Lets callers opt into extra robustness
 // passes at the cost of a few extra support queries.
@@ -32,7 +32,7 @@ struct GeometryDiagnostics {
 // Query: compute diagnostics for a body's shape. O(n) in hull vertex count.
 GeometryDiagnostics queryGeometryDiagnostics(const Body& body) const;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

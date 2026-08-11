@@ -1,4 +1,4 @@
-# 14 — Joint Completeness
+﻿# 14 — Joint Completeness
 
 ## Goal
 
@@ -7,7 +7,7 @@ Extend Velox's joint system with soft constraints (compliance), position drives 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Soft constraint compliance: allows a joint to "stretch" slightly under load,
 // simulating elastic materials (rubber mounts, loose connections).
@@ -50,7 +50,7 @@ struct PulleyConstraint {
 //   bool enableGear = false; GearConstraint gear;
 //   bool enablePulley = false; PulleyConstraint pulley;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

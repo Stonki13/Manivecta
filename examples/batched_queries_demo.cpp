@@ -1,4 +1,4 @@
-#include "velox/velox.h"
+﻿#include "manivecta/velox.h"
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -8,7 +8,7 @@
 
 namespace {
 
-bool sameHit(const velox::RayHit& a, const velox::RayHit& b) {
+bool sameHit(const manivecta::RayHit& a, const manivecta::RayHit& b) {
     return a.hit == b.hit && a.body == b.body &&
            std::fabs(a.t - b.t) < 1e-5f;
 }
@@ -21,7 +21,7 @@ bool fail(const char* message) {
 } // namespace
 
 int main() {
-    using namespace velox;
+    using namespace manivecta;
     World world(BackendType::Cpu);
     const BodyId ground = world.addStaticPlane({0, 1, 0}, 0.0f);
     const BodyId box = world.addBox({0, 1, 0}, {0.5f, 0.5f, 0.5f}, 1.0f);

@@ -1,6 +1,6 @@
-// serialization.h — Design sketch for versioned scene serialization and replay.
+﻿// serialization.h — Design sketch for versioned scene serialization and replay.
 // Self-contained: includes only what's needed for compilation in isolation.
-// TODO: integrate with velox::World, velox::BodyId, velox::JointId, velox::Vec3, velox::Quat.
+// TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::JointId, manivecta::Vec3, manivecta::Quat.
 //
 // NOTE: This design sketch has been superseded by the production implementation
 // in include/velox/serialization.h and src/serialization.cpp. This file is retained
@@ -13,8 +13,8 @@
 #include <string>
 #include <memory>
 
-// Forward declarations — replace with #include "velox/world.h" etc. when integrating.
-namespace velox {
+// Forward declarations — replace with #include "manivecta/world.h" etc. when integrating.
+namespace manivecta {
     struct Vec3;
     struct Quat;
     class World;
@@ -22,7 +22,7 @@ namespace velox {
     using JointId = uint64_t;
 }
 
-namespace velox {
+namespace manivecta {
 
 // Serialization format version. Increment when the binary layout changes in
 // an incompatible way. The reader rejects files with mismatched versions.
@@ -133,4 +133,4 @@ void RecordReplayFrame(ReplayRecording& recording, const World& world, uint64_t 
 //       and comparing each subsequent frame. Tolerance: position < 1e-5, velocity < 1e-4.
 bool ReplayRecording(const ReplayRecording& recording, const World& world);
 
-} // namespace velox
+} // namespace manivecta

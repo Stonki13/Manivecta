@@ -1,4 +1,4 @@
-# 10 — Real-Workload Scene
+﻿# 10 — Real-Workload Scene
 
 ## Goal
 
@@ -7,7 +7,7 @@ Define a game-like level scene that serves as the final release gate for Velox 1
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 namespace test {
 
 // Release gate configuration: which Tier 1 items must pass for the scene to be valid.
@@ -93,7 +93,7 @@ ReleaseGateResult runReleaseGate(const RealWorkloadScene& scene,
                                   const ReleaseGateConfig& config);
 
 } // namespace test
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

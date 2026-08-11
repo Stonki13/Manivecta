@@ -1,4 +1,4 @@
-# Production Readiness
+﻿# Production Readiness
 
 Velox 1.x is released only after the repository gates below are green. These
 gates are intentionally split between portable hosted CI and hardware-backed
@@ -26,7 +26,7 @@ the CUDA backend, and runs `velox.cuda_smoke`, `stress_demo`, and
 `proto_manifold`. It is manually dispatched and capped at 90 minutes because
 the clean `sm_120` CUDA build is substantially more expensive than CPU builds.
 CUDA 13+ builds use the compiler's `min` fast-compile mode by default; set
-`VELOX_CUDA_FAST_COMPILE=0` to restore every device optimization when an
+`MANIVECTA_CUDA_FAST_COMPILE=0` to restore every device optimization when an
 offline release build can absorb the longer compilation time.
 
 `velox.cuda_smoke` fails if `BackendType::Cuda` falls back to CPU, if GPU
@@ -37,7 +37,7 @@ documented tolerance. Dispatch it with `cuda_architectures=120` for an RTX
 ### Validated Hardware
 
 On Windows 11 with CUDA 13.2 and an RTX 5080 (`sm_120`), the clean Release
-build completed in 75 seconds with `VELOX_CUDA_FAST_COMPILE=min`. The CUDA
+build completed in 75 seconds with `MANIVECTA_CUDA_FAST_COMPILE=min`. The CUDA
 smoke/parity test, stress demo, and persistent-manifold prototype passed in
 the same hardware workflow.
 

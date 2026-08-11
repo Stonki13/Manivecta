@@ -1,4 +1,4 @@
-# 27 — Platform Coverage
+﻿# 27 — Platform Coverage
 
 ## Goal
 
@@ -12,15 +12,15 @@ Add macOS and ARM-based CI lanes to Velox's existing Windows + Linux x86_64 CI. 
 
 // Platform detection macro (for conditional compilation if needed):
 #if defined(__APPLE__) && defined(__arm64__)
-#define VELOX_PLATFORM_MACOS_ARM 1
+#define MANIVECTA_PLATFORM_MACOS_ARM 1
 #elif defined(__APPLE__)
-#define VELOX_PLATFORM_MACOS_X86 1
+#define MANIVECTA_PLATFORM_MACOS_X86 1
 #elif defined(_WIN32)
-#define VELOX_PLATFORM_WINDOWS 1
+#define MANIVECTA_PLATFORM_WINDOWS 1
 #elif defined(__linux__) && defined(__aarch64__)
-#define VELOX_PLATFORM_LINUX_ARM 1
+#define MANIVECTA_PLATFORM_LINUX_ARM 1
 #elif defined(__linux__)
-#define VELOX_PLATFORM_LINUX_X86 64 1
+#define MANIVECTA_PLATFORM_LINUX_X86 64 1
 #endif
 ```
 
@@ -43,7 +43,7 @@ Add macOS and ARM-based CI lanes to Velox's existing Windows + Linux x86_64 CI. 
 **Platform-specific considerations:**
 
 - **Apple Silicon:** The CUDA backend is not available on macOS. CI must skip CUDA-specific tests on ARM macOS runners.
-- **ARM NEON:** Velox's math functions use portable C++ (no SIMD intrinsics currently), so ARM should work out of the box. Verify that `VELOX_HD` macros compile correctly with Clang on ARM.
+- **ARM NEON:** Velox's math functions use portable C++ (no SIMD intrinsics currently), so ARM should work out of the box. Verify that `MANIVECTA_HD` macros compile correctly with Clang on ARM.
 - **File system case sensitivity:** macOS defaults to case-insensitive file systems; ensure that test fixtures don't rely on case-sensitive file names.
 
 ## Files

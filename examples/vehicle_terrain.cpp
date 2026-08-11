@@ -1,4 +1,4 @@
-// vehicle_terrain.cpp — a raycast vehicle driving over heightfield terrain.
+﻿// vehicle_terrain.cpp — a raycast vehicle driving over heightfield terrain.
 //
 // Physics demonstrated:
 //   * World::addStaticHeightfield builds a triangle-mesh heightfield from a
@@ -15,7 +15,7 @@
 //
 // Fixed 60 FPS timestep; an ASCII side profile (along the direction of
 // travel) is printed every half second.
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
@@ -24,7 +24,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 // Smooth rolling-hills height function used both to fill the heightfield and
 // to place / visualize the vehicle. Amplitudes and frequencies are chosen so

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // Velox benchmark framework (header-only).
 //
 // A small, dependency-free harness shared by every benchmark_*.cpp program in
@@ -32,7 +32,7 @@
 #include <vector>
 
 #if defined(_WIN32)
-#define VELOX_BENCH_WINDOWS 1
+#define MANIVECTA_BENCH_WINDOWS 1
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -44,7 +44,7 @@
 #include <windows.h>
 #include <psapi.h>
 #else
-#define VELOX_BENCH_POSIX 1
+#define MANIVECTA_BENCH_POSIX 1
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -58,8 +58,8 @@
 
 // Set by CMake from `git rev-parse --short HEAD` at configure time; "unknown"
 // in a source tree without git metadata (e.g. an extracted release tarball).
-#ifndef VELOX_GIT_COMMIT
-#define VELOX_GIT_COMMIT "unknown"
+#ifndef MANIVECTA_GIT_COMMIT
+#define MANIVECTA_GIT_COMMIT "unknown"
 #endif
 
 namespace veloxbench {
@@ -145,7 +145,7 @@ struct MemoryUsage {
 
     static MemoryUsage sample() {
         MemoryUsage m;
-#if defined(VELOX_BENCH_WINDOWS)
+#if defined(MANIVECTA_BENCH_WINDOWS)
         PROCESS_MEMORY_COUNTERS_EX counters{};
         if (GetProcessMemoryInfo(GetCurrentProcess(),
                                  reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters),
@@ -228,7 +228,7 @@ inline std::string queryCpuName() {
 }
 
 inline std::string queryHostname() {
-#if defined(VELOX_BENCH_WINDOWS)
+#if defined(MANIVECTA_BENCH_WINDOWS)
     char name[256] = {};
     DWORD size = sizeof(name);
     if (GetComputerNameA(name, &size)) return std::string(name);
@@ -249,7 +249,7 @@ inline std::string queryHostname() {
 inline RunMetadata& runMetadata() {
     static RunMetadata metadata = [] {
         RunMetadata m;
-        m.gitCommit = VELOX_GIT_COMMIT;
+        m.gitCommit = MANIVECTA_GIT_COMMIT;
         m.cpuName = detail::queryCpuName();
         m.hostname = detail::queryHostname();
         return m;

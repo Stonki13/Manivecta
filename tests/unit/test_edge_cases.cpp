@@ -1,10 +1,10 @@
-#include "doctest.h"
-#include <velox/velox.h>
+﻿#include "doctest.h"
+#include <manivecta/velox.h>
 #include <cmath>
 #include <limits>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 // ============================================================================
 // Degenerate geometry

@@ -1,4 +1,4 @@
-# 18 — Serialization
+﻿# 18 — Serialization
 
 ## Goal
 
@@ -7,7 +7,7 @@ Provide versioned scene save/load, deterministic replay recording, and network s
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 inline constexpr uint32_t kSerializationVersion = 1;
 
@@ -48,7 +48,7 @@ SerializedScene decompressScene(const std::vector<uint8_t>& data);
 void recordReplayFrame(ReplayRecording& recording, const World& world, uint64_t frame);
 bool verifyReplay(const ReplayRecording& recording, const World& world);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

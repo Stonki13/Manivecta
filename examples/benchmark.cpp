@@ -1,9 +1,9 @@
-// Velox benchmark: CPU vs CUDA backend on three scenes.
+﻿// Velox benchmark: CPU vs CUDA backend on three scenes.
 //   A) N-sphere rain into a walled floor (dense dynamic-dynamic contact)
 //   B) sphere rain onto a procedurally bumpy triangle-mesh terrain (BVH)
 //   C) independent distance constraints (joint solver throughput)
 //   D) many disjoint static mesh islands (mesh broad-phase pruning)
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -13,10 +13,10 @@
 
 using Clock = std::chrono::high_resolution_clock;
 
-static float runScene(velox::World& w, int steps, int samples) {
+static float runScene(manivecta::World& w, int steps, int samples) {
     // Restore the same initial state for every sample. The excluded warm-up
     // keeps allocation, upload, and graph creation out of the measurement.
-    velox::WorldSnapshot baseline = w.saveSnapshot();
+    manivecta::WorldSnapshot baseline = w.saveSnapshot();
     std::vector<float> timings;
     timings.reserve(samples);
     for (int sample = 0; sample < samples; ++sample) {
@@ -32,7 +32,7 @@ static float runScene(velox::World& w, int steps, int samples) {
     return timings[timings.size() / 2];
 }
 
-static void sceneRain(velox::World& w, int n) {
+static void sceneRain(manivecta::World& w, int n) {
     w.addStaticPlane({0, 1, 0}, 0.0f);
     w.addStaticPlane({1, 0.2f, 0}, -25.0f);
     w.addStaticPlane({-1, 0.2f, 0}, -25.0f);
@@ -46,9 +46,9 @@ static void sceneRain(velox::World& w, int n) {
     }
 }
 
-static void sceneMesh(velox::World& w, int n, int grid) {
+static void sceneMesh(manivecta::World& w, int n, int grid) {
     // Bumpy terrain: grid x grid quads => 2*grid^2 triangles.
-    std::vector<velox::Vec3> verts;
+    std::vector<manivecta::Vec3> verts;
     std::vector<uint32_t> idx;
     float size = 60.0f, half = size * 0.5f;
     for (int z = 0; z <= grid; ++z)
@@ -73,7 +73,7 @@ static void sceneMesh(velox::World& w, int n, int grid) {
     std::printf("  (terrain: %d triangles)\n", (int)idx.size() / 3);
 }
 
-static void sceneJoints(velox::World& w, int n) {
+static void sceneJoints(manivecta::World& w, int n) {
     w.gravity = {0, 0, 0};
     auto anchor = w.addSphere({}, 0.1f, 0.0f);
     w.body(anchor).maskBits = 0;
@@ -86,7 +86,7 @@ static void sceneJoints(velox::World& w, int n) {
     }
 }
 
-static void sceneMeshArchipelago(velox::World& w, int meshCount,
+static void sceneMeshArchipelago(manivecta::World& w, int meshCount,
                                  int activeBodies) {
     w.gravity = {0, 0, 0};
     const std::vector<uint32_t> indices = {0, 2, 1, 1, 2, 3};
@@ -106,22 +106,22 @@ int main(int argc, char** argv) {
                 steps, samples);
 
     struct Configuration {
-        velox::BackendType backend;
+        manivecta::BackendType backend;
         uint32_t workers;
         const char* label;
     };
     const Configuration configurations[] = {
-        {velox::BackendType::Cpu, 1, "cpu-1"},
-        {velox::BackendType::Cpu, 0, "cpu-auto"},
-        {velox::BackendType::Auto, 0, "auto"},
-        {velox::BackendType::Vulkan, 0, "vulkan"}};
+        {manivecta::BackendType::Cpu, 1, "cpu-1"},
+        {manivecta::BackendType::Cpu, 0, "cpu-auto"},
+        {manivecta::BackendType::Auto, 0, "auto"},
+        {manivecta::BackendType::Vulkan, 0, "vulkan"}};
 
     for (int n : {512, 2048, 8192}) {
         std::printf("Scene A: %d-sphere rain\n", n);
         for (const Configuration& configuration : configurations) {
             try {
-                velox::World w(configuration.backend);
-                if (configuration.backend == velox::BackendType::Cpu)
+                manivecta::World w(configuration.backend);
+                if (configuration.backend == manivecta::BackendType::Cpu)
                     w.setWorkerCount(configuration.workers);
                 sceneRain(w, n);
                 float ms = runScene(w, steps, samples);
@@ -138,8 +138,8 @@ int main(int argc, char** argv) {
         std::printf("Scene B: %d spheres on mesh terrain\n", n);
         for (const Configuration& configuration : configurations) {
             try {
-                velox::World w(configuration.backend);
-                if (configuration.backend == velox::BackendType::Cpu)
+                manivecta::World w(configuration.backend);
+                if (configuration.backend == manivecta::BackendType::Cpu)
                     w.setWorkerCount(configuration.workers);
                 sceneMesh(w, n, 100);
                 float ms = runScene(w, steps, samples);
@@ -156,8 +156,8 @@ int main(int argc, char** argv) {
         std::printf("Scene C: %d independent distance joints\n", n);
         for (const Configuration& configuration : configurations) {
             try {
-                velox::World w(configuration.backend);
-                if (configuration.backend == velox::BackendType::Cpu)
+                manivecta::World w(configuration.backend);
+                if (configuration.backend == manivecta::BackendType::Cpu)
                     w.setWorkerCount(configuration.workers);
                 sceneJoints(w, n);
                 float ms = runScene(w, steps, samples);
@@ -174,8 +174,8 @@ int main(int argc, char** argv) {
     std::printf("Scene D: 4096 disjoint meshes, 64 active spheres\n");
     for (const Configuration& configuration : configurations) {
         try {
-            velox::World w(configuration.backend);
-            if (configuration.backend == velox::BackendType::Cpu)
+            manivecta::World w(configuration.backend);
+            if (configuration.backend == manivecta::BackendType::Cpu)
                 w.setWorkerCount(configuration.workers);
             sceneMeshArchipelago(w, 4096, 64);
             float ms = runScene(w, steps, samples);

@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to Velox are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is
@@ -95,7 +95,7 @@ frozen for backward compatibility. Breaking changes require a major version bump
 
 ### Added
 
-- **C API wrapper** (`include/velox/velox_c.h`) for C-compatible FFI integrations.
+- **C API wrapper** (`include/velox/MANIVECTA_c.h`) for C-compatible FFI integrations.
 - Recording and replay exposed through the C API.
 - C API coverage for joints, motors, character control, vehicles, and ragdolls.
 
@@ -126,7 +126,7 @@ frozen for backward compatibility. Breaking changes require a major version bump
 - `enableSleep` and `fixedRotation` flags on `Body` struct, respected by the solver.
 - `TaskSystem` interface for external task system injection (game engine job schedulers).
 - `BodyEvent` struct and `World::bodyEvents()` for body lifecycle tracking (Moved events).
-- `VELOX_API` symbol visibility macro for shared library builds (dllexport/dllimport/visibility).
+- `MANIVECTA_API` symbol visibility macro for shared library builds (dllexport/dllimport/visibility).
 - `alignas(64)` on `Body` and `Contact` structs for cache-line alignment.
 - Benchmark regression detection script (`scripts/benchmark_regression.py`).
 - Unit tests for World API (body creation, removal, property setters, snapshot, explosion),
@@ -155,8 +155,8 @@ frozen for backward compatibility. Breaking changes require a major version bump
 
 ### Added
 
-- Public version constants and `velox::versionString()`.
-- `VELOX_DEPRECATED(message)` for source-compatible API transitions.
+- Public version constants and `manivecta::versionString()`.
+- `MANIVECTA_DEPRECATED(message)` for source-compatible API transitions.
 - Opt-in strict CPU determinism mode and cross-platform trace CI.
 
 ### Changed

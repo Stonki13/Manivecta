@@ -1,10 +1,10 @@
-#include "velox/softbody.h"
-#include "velox/body.h"
+﻿#include "manivecta/softbody.h"
+#include "manivecta/body.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
-namespace velox {
+namespace manivecta {
 
 // ---------------------------------------------------------------------------
 // Factory: cloth grid
@@ -231,4 +231,4 @@ void stepSoftBody(SoftBody& sb, const Vec3& gravity, float dt,
 }
 
 } // namespace softbody_detail
-} // namespace velox
+} // namespace manivecta

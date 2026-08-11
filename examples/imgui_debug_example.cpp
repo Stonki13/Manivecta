@@ -1,6 +1,6 @@
-// imgui_debug_example — interactive physics debugging with Dear ImGui.
+﻿// imgui_debug_example — interactive physics debugging with Dear ImGui.
 //
-// Demonstrates wiring velox::ImGuiDebugDraw (see imgui_debug_draw.h) into an
+// Demonstrates wiring manivecta::ImGuiDebugDraw (see imgui_debug_draw.h) into an
 // ImGui frame so you can orbit a scene and toggle physics debug layers live.
 //
 // This file is dependency-safe: when <imgui.h> is not on the include path it
@@ -20,15 +20,15 @@
 
 #include "imgui_debug_draw.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cstdio>
 
-#ifdef VELOX_HAVE_IMGUI
+#ifdef MANIVECTA_HAVE_IMGUI
 
 #include <imgui.h>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 
@@ -100,7 +100,7 @@ int main() {
     return 0;
 }
 
-#else // !VELOX_HAVE_IMGUI
+#else // !MANIVECTA_HAVE_IMGUI
 
 int main() {
     std::printf("imgui_debug_example: Dear ImGui was not found on the include path.\n\n");
@@ -115,4 +115,4 @@ int main() {
     return 0;
 }
 
-#endif // VELOX_HAVE_IMGUI
+#endif // MANIVECTA_HAVE_IMGUI

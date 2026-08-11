@@ -1,4 +1,4 @@
-# 01 — Persistent Contact Manifolds
+﻿# 01 — Persistent Contact Manifolds
 
 ## Goal
 
@@ -7,7 +7,7 @@ Replace the current sampled/support-plane manifold generation with general conve
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Feature identifiers for stable manifold points across frames.
 enum class ContactFeature : uint32_t {
@@ -43,7 +43,7 @@ struct Manifold {
     std::array<ManifoldPoint, 8> points;
     int pointCount = 0;
 
-    VELOX_HD bool hasFeature(uint32_t idA, uint32_t idB) const {
+    MANIVECTA_HD bool hasFeature(uint32_t idA, uint32_t idB) const {
         return featureKey == ((uint64_t(idA)+1) << 32) | (uint64_t(idB)+1);
     }
 };
@@ -54,7 +54,7 @@ struct ManifoldResult {
     int totalPoints = 0;
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
@@ -82,7 +82,7 @@ For convex-hull pairs specifically: use QuickHull mass faces as the polygon vert
 **New files:**
 - `include/velox/manifold.h` — ManifoldPoint, Manifold, ContactFeature definitions
 - `src/manifold.cpp` — Sutherland-Hodgman clipping implementation
-- `src/manifold.h` — inline manifold generation helpers (VELOX_HD)
+- `src/manifold.h` — inline manifold generation helpers (MANIVECTA_HD)
 
 **Modified files:**
 - `include/velox/body.h` — add optional feature data fields for hull face indices
@@ -100,7 +100,7 @@ For convex-hull pairs specifically: use QuickHull mass faces as the polygon vert
 
 ## Acceptance
 
-- [ ] Sutherland-Hodgman clipping implemented and VELOX_HD-compatible
+- [ ] Sutherland-Hodgman clipping implemented and MANIVECTA_HD-compatible
 - [ ] ManifoldPoint carries feature ids that survive across frames
 - [ ] Warm starting from previous-frame manifold impulses converges in ≤ 3 solver iterations for resting stacks (vs. ≥ 6 with current sampled approach)
 - [ ] Box-on-plane generates ≥ 3 contact points when resting (not just 1 support point)

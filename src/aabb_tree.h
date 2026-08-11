@@ -1,9 +1,9 @@
-#pragma once
-#include "velox/math.h"
+﻿#pragma once
+#include "manivecta/math.h"
 #include <cstdint>
 #include <vector>
 
-namespace velox {
+namespace manivecta {
 
 // Incremental dynamic AABB tree (Box2D b2DynamicTree style): leaves store fat
 // AABBs so slowly moving bodies rarely reinsert, inner nodes are balanced with
@@ -302,4 +302,4 @@ private:
     int32_t freeList_ = kNull;
 };
 
-} // namespace velox
+} // namespace manivecta

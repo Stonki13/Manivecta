@@ -1,4 +1,4 @@
-// water.cpp — buoyancy, drag, and a surface current.
+﻿// water.cpp — buoyancy, drag, and a surface current.
 //
 // Physics demonstrated:
 //   * Velox has no built-in fluid, so water is modeled with per-body forces
@@ -14,7 +14,7 @@
 //
 // Fixed 60 FPS timestep; a side view (water line + tank floor + bodies) is
 // printed every second.
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
@@ -23,7 +23,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 constexpr float kWaterDensity = 1.0f;
 constexpr float kGravity = 9.81f;

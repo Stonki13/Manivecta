@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+﻿#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
@@ -9,20 +9,20 @@ namespace {
 
 void setCudaFailure(const char* value) {
 #ifdef _WIN32
-    _putenv_s("VELOX_CUDA_TEST_FAIL", value ? value : "");
+    _putenv_s("MANIVECTA_CUDA_TEST_FAIL", value ? value : "");
 #else
-    if (value) setenv("VELOX_CUDA_TEST_FAIL", value, 1);
-    else unsetenv("VELOX_CUDA_TEST_FAIL");
+    if (value) setenv("MANIVECTA_CUDA_TEST_FAIL", value, 1);
+    else unsetenv("MANIVECTA_CUDA_TEST_FAIL");
 #endif
 }
 
-void addScene(velox::World& world, velox::BodyId& ball) {
+void addScene(manivecta::World& world, manivecta::BodyId& ball) {
     world.gravity = {0, -9.81f, 0};
     world.addStaticPlane({0, 1, 0}, 0.0f);
     ball = world.addSphere({0, 2, 0}, 0.25f, 1.0f);
 }
 
-bool finiteBody(const velox::Body& body) {
+bool finiteBody(const manivecta::Body& body) {
     return std::isfinite(body.position.x) && std::isfinite(body.position.y) &&
            std::isfinite(body.position.z) && std::isfinite(body.velocity.x) &&
            std::isfinite(body.velocity.y) && std::isfinite(body.velocity.z);
@@ -31,16 +31,16 @@ bool finiteBody(const velox::Body& body) {
 } // namespace
 
 int main() {
-    velox::World probe(velox::BackendType::Auto);
+    manivecta::World probe(manivecta::BackendType::Auto);
     if (std::string(probe.backendName()) != "cuda") {
         std::puts("cuda_recovery_demo: CUDA unavailable; skipped");
         return 0;
     }
 
     bool ok = true;
-    velox::BodyId ball;
+    manivecta::BodyId ball;
     addScene(probe, ball);
-    probe.setDeviceLossPolicy(velox::DeviceLossPolicy::FallbackToCPU);
+    probe.setDeviceLossPolicy(manivecta::DeviceLossPolicy::FallbackToCPU);
     setCudaFailure("oom");
     probe.step(1.0f / 60.0f);
     setCudaFailure(nullptr);
@@ -51,26 +51,26 @@ int main() {
     probe.step(1.0f / 60.0f);
     ok &= finiteBody(probe.bodyState(ball));
 
-    velox::World deviceLoss(velox::BackendType::Auto);
-    velox::BodyId deviceLossBall;
+    manivecta::World deviceLoss(manivecta::BackendType::Auto);
+    manivecta::BodyId deviceLossBall;
     addScene(deviceLoss, deviceLossBall);
-    deviceLoss.setDeviceLossPolicy(velox::DeviceLossPolicy::FallbackToCPU);
+    deviceLoss.setDeviceLossPolicy(manivecta::DeviceLossPolicy::FallbackToCPU);
     setCudaFailure("device-loss");
     deviceLoss.step(1.0f / 60.0f);
     setCudaFailure(nullptr);
     ok &= deviceLoss.isOnCPUBackend() && finiteBody(deviceLoss.bodyState(deviceLossBall));
     ok &= deviceLoss.resetCUDABackend() && !deviceLoss.isOnCPUBackend();
 
-    velox::World throwing(velox::BackendType::Auto);
-    velox::BodyId throwingBall;
+    manivecta::World throwing(manivecta::BackendType::Auto);
+    manivecta::BodyId throwingBall;
     addScene(throwing, throwingBall);
-    throwing.setDeviceLossPolicy(velox::DeviceLossPolicy::ThrowException);
+    throwing.setDeviceLossPolicy(manivecta::DeviceLossPolicy::ThrowException);
     bool propagated = false;
     setCudaFailure("device-loss");
     try {
         throwing.step(1.0f / 60.0f);
-    } catch (const velox::BackendFailure& failure) {
-        propagated = failure.kind() == velox::BackendFailureKind::DeviceLost;
+    } catch (const manivecta::BackendFailure& failure) {
+        propagated = failure.kind() == manivecta::BackendFailureKind::DeviceLost;
     }
     setCudaFailure(nullptr);
     ok &= propagated && !throwing.isOnCPUBackend();

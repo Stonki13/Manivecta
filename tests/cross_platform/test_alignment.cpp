@@ -1,4 +1,4 @@
-// Cross-platform struct alignment and layout tests for Velox.
+﻿// Cross-platform struct alignment and layout tests for Velox.
 //
 // Verifies that critical data structures have consistent size, alignment,
 // and field offsets across all supported platforms and compilers. This is
@@ -6,7 +6,7 @@
 //   - Serialization portability (binary layout must match)
 //   - GPU upload (CUDA expects specific struct layouts)
 //   - SIMD operations (require specific alignment)
-//   - C FFI (velox_c.h exposes structs to other languages)
+//   - C FFI (MANIVECTA_c.h exposes structs to other languages)
 //
 // The Body struct uses alignas(64) for cache-line alignment. Vec3/Quat
 // are plain floats with natural alignment. These tests document and
@@ -15,17 +15,17 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "../unit/doctest.h"
 
-#include <velox/body.h>
-#include <velox/math.h>
-#include <velox/world.h>
-#include <velox/joint.h>
-#include <velox/platform.h>
+#include <manivecta/body.h>
+#include <manivecta/math.h>
+#include <manivecta/world.h>
+#include <manivecta/joint.h>
+#include <manivecta/platform.h>
 
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Compile-time layout assertions
@@ -213,21 +213,21 @@ TEST_SUITE("cross_platform.alignment") {
 
     TEST_CASE("Platform identification macros are mutually exclusive") {
         // Exactly one platform must be defined.
-        int platforms = VELOX_PLATFORM_WINDOWS + VELOX_PLATFORM_LINUX + VELOX_PLATFORM_MACOS;
+        int platforms = MANIVECTA_PLATFORM_WINDOWS + MANIVECTA_PLATFORM_LINUX + MANIVECTA_PLATFORM_MACOS;
         bool onePlatform = (platforms == 1);
         CHECK(onePlatform);
 
         // Exactly one architecture must be defined.
-        int archs = VELOX_ARCH_X86_64 + VELOX_ARCH_ARM64;
+        int archs = MANIVECTA_ARCH_X86_64 + MANIVECTA_ARCH_ARM64;
         bool oneArch = (archs == 1);
         CHECK(oneArch);
 
         // Combined platform+arch macros must be consistent.
-#if VELOX_PLATFORM_WINDOWS
-        CHECK(VELOX_PLATFORM_MACOS_X86 == 0);
-        CHECK(VELOX_PLATFORM_MACOS_ARM == 0);
-        CHECK(VELOX_PLATFORM_LINUX_X86 == 0);
-        CHECK(VELOX_PLATFORM_LINUX_ARM == 0);
+#if MANIVECTA_PLATFORM_WINDOWS
+        CHECK(MANIVECTA_PLATFORM_MACOS_X86 == 0);
+        CHECK(MANIVECTA_PLATFORM_MACOS_ARM == 0);
+        CHECK(MANIVECTA_PLATFORM_LINUX_X86 == 0);
+        CHECK(MANIVECTA_PLATFORM_LINUX_ARM == 0);
 #endif
     }
 }

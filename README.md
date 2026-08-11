@@ -1,4 +1,4 @@
-# Velox
+﻿# Velox
 
 **C++17 3D rigid-body physics with CCD, persistent contact manifolds, strict CPU replay, and optional NVIDIA CUDA acceleration.**
 
@@ -136,7 +136,7 @@ operand symmetry, common-translation invariance, and witness consistency.
   sleep control, fixed rotation, and collision filter masks
 - **Body lifecycle events**: Created/Destroyed/Moved events for gameplay logic
 - **Explosion API**: radial impulse with linear falloff for gameplay effects
-- **C API wrapper**: `include/velox/velox_c.h` provides FFI-compatible bindings
+- **C API wrapper**: `include/velox/MANIVECTA_c.h` provides FFI-compatible bindings
   for integration with any language/engine without C++ dependency
 - **Materials**: average/geometric/minimum/multiply/maximum combine modes,
   body-local anisotropic friction, restitution, and load-bounded rolling and
@@ -240,14 +240,14 @@ single-config generator, run `./build/examples/bullet_demo`.
 - [Known limitations](docs/known-limitations.md) lists honest gaps versus
   Jolt Physics, known pre-existing test issues, and how to attach a
   reproducible scene or replay trace to a bug report.
-- [C API reference](include/velox/velox_c.h) provides FFI-compatible bindings
+- [C API reference](include/velox/MANIVECTA_c.h) provides FFI-compatible bindings
   for integration with C, Rust, Python, and other languages.
 - `doxygen docs/Doxyfile` generates API reference HTML in `docs/api-reference`.
 
 ## Quick taste
 
 ```cpp
-velox::World world;
+manivecta::World world;
 world.gravity = {0, -9.81f, 0};
 
 auto ground = world.addStaticPlane({0, 1, 0}, 0.0f);

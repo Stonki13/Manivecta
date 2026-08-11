@@ -1,4 +1,4 @@
-// Cross-platform floating-point behavior tests for Velox.
+﻿// Cross-platform floating-point behavior tests for Velox.
 //
 // Verifies that IEEE 754 single-precision semantics are consistent across
 // platforms and compilers. These tests catch:
@@ -9,21 +9,21 @@
 //   - Extended precision (x87 80-bit intermediates on 32-bit x86)
 //
 // The engine targets C++17 with float (32-bit) throughout. When
-// VELOX_STRICT_FLOATING_POINT is ON, the build disables FMA contraction
+// MANIVECTA_STRICT_FLOATING_POINT is ON, the build disables FMA contraction
 // and fast-math optimizations to guarantee bitwise reproducibility.
 
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "../unit/doctest.h"
 
-#include <velox/math.h>
-#include <velox/platform.h>
+#include <manivecta/math.h>
+#include <manivecta/platform.h>
 
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <limits>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -135,7 +135,7 @@ TEST_SUITE("cross_platform.floating_point") {
         // once instead of twice. This produces a different result than
         // separate multiply and add.
         //
-        // With VELOX_STRICT_FLOATING_POINT, contraction is disabled
+        // With MANIVECTA_STRICT_FLOATING_POINT, contraction is disabled
         // (-ffp-contract=off or /fp:precise), so results are identical.
 
         float a = 1.0000001f;
@@ -150,7 +150,7 @@ TEST_SUITE("cross_platform.floating_point") {
         CHECK(std::isfinite(mul_add));
         CHECK(std::isfinite(fma_result));
 
-#if VELOX_STRICT_FLOATING_POINT
+#if MANIVECTA_STRICT_FLOATING_POINT
         // In strict mode, the compiler must NOT contract, so mul_add
         // computed via operator* then operator+ must equal the two-step
         // result. (fma() is an explicit intrinsic and always rounds once.)
@@ -280,15 +280,15 @@ TEST_SUITE("cross_platform.floating_point") {
     TEST_CASE("Platform FP configuration report") {
         // Print platform info for CI diagnostics.
         const char* platform =
-            VELOX_PLATFORM_WINDOWS ? "Windows" :
-            VELOX_PLATFORM_LINUX   ? "Linux" :
-            VELOX_PLATFORM_MACOS   ? "macOS" : "Unknown";
+            MANIVECTA_PLATFORM_WINDOWS ? "Windows" :
+            MANIVECTA_PLATFORM_LINUX   ? "Linux" :
+            MANIVECTA_PLATFORM_MACOS   ? "macOS" : "Unknown";
         const char* arch =
-            VELOX_ARCH_X86_64 ? "x86_64" :
-            VELOX_ARCH_ARM64  ? "ARM64" : "Unknown";
+            MANIVECTA_ARCH_X86_64 ? "x86_64" :
+            MANIVECTA_ARCH_ARM64  ? "ARM64" : "Unknown";
 
-        printf("VELOX_FP_PLATFORM=%s ARCH=%s STRICT=%d\n",
-               platform, arch, int(VELOX_STRICT_FLOATING_POINT));
+        printf("MANIVECTA_FP_PLATFORM=%s ARCH=%s STRICT=%d\n",
+               platform, arch, int(MANIVECTA_STRICT_FLOATING_POINT));
 
         // Verify float properties.
         CHECK(std::numeric_limits<float>::is_iec559);

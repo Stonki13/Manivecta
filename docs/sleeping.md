@@ -1,4 +1,4 @@
-# Sleeping
+﻿# Sleeping
 
 Velox uses **island-based sleeping** to eliminate simulation cost for bodies
 that have come to rest. When every dynamic body in a connected island has been
@@ -89,7 +89,7 @@ A sleeping or drowsy body is woken when:
 All thresholds are configurable per-world through `World::sleepConfig()`:
 
 ```cpp
-velox::World world(velox::BackendType::Cpu);
+manivecta::World world(manivecta::BackendType::Cpu);
 
 // Access the mutable config directly:
 world.sleepConfig().timeToSleep = 1.0f;
@@ -98,7 +98,7 @@ world.sleepConfig().enableGradualSleep = true;
 world.sleepConfig().validate(); // clamp invalid values
 
 // Or replace the whole config (validated automatically):
-velox::SleepConfig config;
+manivecta::SleepConfig config;
 config.timeToSleep = 2.0f;
 config.enableContactStability = false;
 world.setSleepConfig(config);
@@ -127,14 +127,14 @@ values (negative thresholds, `timeToDrowsy >= timeToSleep`, etc.).
 Install transition callbacks to react to sleep state changes:
 
 ```cpp
-velox::SleepCallbacks callbacks;
-callbacks.onSleep = [](velox::BodyId id) {
+manivecta::SleepCallbacks callbacks;
+callbacks.onSleep = [](manivecta::BodyId id) {
     // Body fell asleep — disable its render animation, play a sound, etc.
 };
-callbacks.onWake = [](velox::BodyId id) {
+callbacks.onWake = [](manivecta::BodyId id) {
     // Body woke up — re-enable animation, trigger gameplay logic, etc.
 };
-callbacks.onDrowsy = [](velox::BodyId id) {
+callbacks.onDrowsy = [](manivecta::BodyId id) {
     // Body entered drowsy state — start a "settling" visual effect.
 };
 world.setSleepCallbacks(std::move(callbacks));
@@ -148,7 +148,7 @@ world.setSleepCallbacks(std::move(callbacks));
 Query sleep diagnostics after each step:
 
 ```cpp
-const velox::SleepStats& stats = world.sleepStats();
+const manivecta::SleepStats& stats = world.sleepStats();
 printf("Awake: %zu  Drowsy: %zu  Asleep: %zu  Islands: %zu\n",
        stats.awakeBodies, stats.drowsyBodies, stats.sleepingBodies,
        stats.islandCount);
@@ -178,10 +178,10 @@ Island-level snapshots are available via `world.sleepIslands()`.
 Enable the sleep visualization layer to tint shapes by sleep state:
 
 ```cpp
-std::vector<velox::DebugLine> lines;
-world.debugLines(lines, velox::DebugDrawSleep);
+std::vector<manivecta::DebugLine> lines;
+world.debugLines(lines, manivecta::DebugDrawSleep);
 // or include it in the full set:
-world.debugLines(lines, velox::DebugDrawEverything);
+world.debugLines(lines, manivecta::DebugDrawEverything);
 ```
 
 Color coding:
@@ -198,8 +198,8 @@ If you use the `DebugDraw` interface:
 
 ```cpp
 MyDebugDraw draw;
-draw.setFlags(velox::DebugDrawSleep | velox::DebugDrawShapes);
-velox::drawWorld(draw, world);
+draw.setFlags(manivecta::DebugDrawSleep | manivecta::DebugDrawShapes);
+manivecta::drawWorld(draw, world);
 ```
 
 ## Best practices

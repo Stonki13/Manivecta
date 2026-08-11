@@ -1,4 +1,4 @@
-// Cross-platform endianness and serialization tests for Velox.
+﻿// Cross-platform endianness and serialization tests for Velox.
 //
 // Verifies that the serialization format is portable across little-endian
 // and big-endian platforms. All modern targets (x86_64, ARM64) are
@@ -12,17 +12,17 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "../unit/doctest.h"
 
-#include <velox/world.h>
-#include <velox/math.h>
-#include <velox/serialization.h>
-#include <velox/serialization_v2.h>
-#include <velox/platform.h>
+#include <manivecta/world.h>
+#include <manivecta/math.h>
+#include <manivecta/serialization.h>
+#include <manivecta/serialization_v2.h>
+#include <manivecta/platform.h>
 
 #include <cstdint>
 #include <cstring>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Helpers

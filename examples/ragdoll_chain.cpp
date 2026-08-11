@@ -1,4 +1,4 @@
-// ragdoll_chain.cpp — a chain of ragdolls linked together by constraints.
+﻿// ragdoll_chain.cpp — a chain of ragdolls linked together by constraints.
 //
 // Physics demonstrated:
 //   * RagdollBuilder assembles each humanoid from rigid bones (capsules /
@@ -13,7 +13,7 @@
 //
 // The simulation runs on a fixed 60 FPS timestep and prints an ASCII side
 // view every half second so the swinging chain is visible in the console.
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
@@ -22,7 +22,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 bool finite(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);

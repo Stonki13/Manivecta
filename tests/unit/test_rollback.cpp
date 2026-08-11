@@ -1,10 +1,10 @@
-#include "doctest.h"
-#include <velox/velox.h>
-#include <velox/rollback.h>
+﻿#include "doctest.h"
+#include <manivecta/velox.h>
+#include <manivecta/rollback.h>
 
 #include <cstring>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

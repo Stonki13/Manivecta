@@ -1,4 +1,4 @@
-// soft_body.cpp — a mass-spring soft body that squashes and rebounds.
+﻿// soft_body.cpp — a mass-spring soft body that squashes and rebounds.
 //
 // Physics demonstrated:
 //   * A soft body is built as a lattice of point masses (small spheres)
@@ -13,7 +13,7 @@
 //
 // Fixed 60 FPS timestep; the bounding height (squash) and an ASCII view are
 // printed every half second.
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
@@ -22,7 +22,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 bool finite(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);

@@ -1,4 +1,4 @@
-// Vulkan compute backend: cross-vendor GPU acceleration (NVIDIA, AMD, Intel —
+﻿// Vulkan compute backend: cross-vendor GPU acceleration (NVIDIA, AMD, Intel —
 // any driver exposing a Vulkan 1.1 compute queue), complementing the
 // NVIDIA-only CUDA backend.
 //
@@ -28,8 +28,8 @@
 // Like the CUDA backend, this backend is NOT part of the strict bitwise
 // cross-platform determinism guarantee: GPU float contraction differs from
 // the CPU reference path. Use BackendType::Cpu for lockstep replay.
-#include "velox/backend.h"
-#include "velox/sleep.h"
+#include "manivecta/backend.h"
+#include "manivecta/sleep.h"
 
 #include <vulkan/vulkan.h>
 
@@ -45,7 +45,7 @@
 #include <memory>
 #include <vector>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -459,14 +459,14 @@ private:
             return false;
         vkGetDeviceQueue(device_, queueFamily_, 0, &queue_);
 
-        if (!createShaderModule(velox_integrate_spv, velox_integrate_spv_size,
+        if (!createShaderModule(MANIVECTA_integrate_spv, MANIVECTA_integrate_spv_size,
                                 integrateModule_) ||
-            !createShaderModule(velox_solve_contacts_spv, velox_solve_contacts_spv_size,
+            !createShaderModule(MANIVECTA_solve_contacts_spv, MANIVECTA_solve_contacts_spv_size,
                                 solveModule_) ||
-            !createShaderModule(velox_narrow_sphere_spv, velox_narrow_sphere_spv_size,
+            !createShaderModule(MANIVECTA_narrow_sphere_spv, MANIVECTA_narrow_sphere_spv_size,
                                 narrowModule_) ||
-            !createShaderModule(velox_integrate_transforms_spv,
-                                velox_integrate_transforms_spv_size, transformModule_))
+            !createShaderModule(MANIVECTA_integrate_transforms_spv,
+                                MANIVECTA_integrate_transforms_spv_size, transformModule_))
             return false;
 
         VkDescriptorSetLayoutBinding bindings[4]{};
@@ -969,11 +969,11 @@ private:
     uint32_t solveCount_ = 0;
     bool gpuSolveActive_ = false;
     uint32_t lastVelocityIterations_ = 0;
-    bool gpuNarrowEnabled_ = std::getenv("VELOX_VULKAN_GPU_NARROW") != nullptr;
+    bool gpuNarrowEnabled_ = std::getenv("MANIVECTA_VULKAN_GPU_NARROW") != nullptr;
 };
 
 } // namespace
 
 Backend* createVulkanBackend() { return VulkanBackend::create(); }
 
-} // namespace velox
+} // namespace manivecta

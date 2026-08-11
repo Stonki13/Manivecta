@@ -1,4 +1,4 @@
-# PROTO24 - Cross-Platform Determinism: Foundation Status
+﻿# PROTO24 - Cross-Platform Determinism: Foundation Status
 
 ## Status
 
@@ -9,7 +9,7 @@ work.
 
 ## Design
 
-- `VELOX_STRICT_FLOATING_POINT=ON` selects reproducible CPU compiler settings:
+- `MANIVECTA_STRICT_FLOATING_POINT=ON` selects reproducible CPU compiler settings:
   `/fp:precise` on MSVC and `-fno-fast-math -ffp-contract=off` on
   GCC/Clang. The CUDA compile option is also prepared with `--fmad=false`.
 - `World::setDeterminismMode(Strict)` is accepted only by a strict build. It
@@ -31,7 +31,7 @@ Two independent Release configurations passed `velox.determinism`:
 | Configuration | Result |
 | --- | --- |
 | Default floating point, CUDA enabled | Strict mode correctly rejected |
-| `VELOX_STRICT_FLOATING_POINT=ON`, CPU only | Auto backend became CPU; parallel-island selection was rejected; 360-frame one-worker and auto-worker replays were bitwise identical |
+| `MANIVECTA_STRICT_FLOATING_POINT=ON`, CPU only | Auto backend became CPU; parallel-island selection was rejected; 360-frame one-worker and auto-worker replays were bitwise identical |
 
 The regression scene contains a resting 12-box stack with angular motion, so
 it covers deterministic broad-phase ordering, contact generation, warm

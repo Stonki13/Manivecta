@@ -1,4 +1,4 @@
-# PROTO01 - Persistent Contact Manifolds: Review Status
+﻿# PROTO01 - Persistent Contact Manifolds: Review Status
 
 ## Status
 
@@ -34,7 +34,7 @@ three solver iterations.
    premature cutoff was removed.
 8. The extended 80-scene fuzzer exposed an unbounded hinge positional bias.
    Hinge correction is now capped at 10 m/s in both the CPU world solver and
-   the shared `VELOX_HD` joint solver.
+   the shared `MANIVECTA_HD` joint solver.
 9. `ContactFeature` is now exposed through `include/velox/world.h` as required
    by the roadmap.
 10. Runtime hulls now retain packed QuickHull triangle indices in `MeshSoup`.

@@ -1,4 +1,4 @@
-# 06 — API Versioning
+﻿# 06 — API Versioning
 
 ## Goal
 
@@ -7,7 +7,7 @@ Establish a semver-based versioning scheme, a CHANGELOG format, and a deprecatio
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Library version constants. Increment major on ABI-incompatible changes,
 // minor on new features, patch on bug fixes.
@@ -19,25 +19,25 @@ inline constexpr uint32_t kVersionPatch = 0;
 inline const char* versionString() { return "0.9.0"; }
 
 // Deprecation macro: emits a compiler warning when the annotated symbol is used.
-// Usage: [VELOX_DEPRECATED("Use World::addSphereV2 instead")] BodyId addSphere(...);
+// Usage: [MANIVECTA_DEPRECATED("Use World::addSphereV2 instead")] BodyId addSphere(...);
 #if defined(_MSC_VER)
-#define VELOX_DEPRECATED(msg) __declspec(deprecated(msg))
+#define MANIVECTA_DEPRECATED(msg) __declspec(deprecated(msg))
 #elif defined(__GNUC__) || defined(__clang__)
-#define VELOX_DEPRECATED(msg) __attribute__((deprecated(msg)))
+#define MANIVECTA_DEPRECATED(msg) __attribute__((deprecated(msg)))
 #else
-#define VELOX_DEPRECATED(msg)
+#define MANIVECTA_DEPRECATED(msg)
 #endif
 
 // Minimum compiler version required. Enforced at compile time.
 inline constexpr uint32_t kMinCxxStandard = 17;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
 - Version constants — live in `include/velox/version.h` (new file).
-- `VELOX_DEPRECATED` macro — lives in `include/velox/version.h`, guards with compiler detection.
+- `MANIVECTA_DEPRECATED` macro — lives in `include/velox/version.h`, guards with compiler detection.
 - CHANGELOG.md — new file at project root, follows Keep a Changelog format.
 - DEPRECATION_POLICY.md — new file in docs/, documents the deprecation timeline.
 
@@ -51,7 +51,7 @@ inline constexpr uint32_t kMinCxxStandard = 17;
 
 **Deprecation timeline:**
 
-1. A symbol marked `VELOX_DEPRECATED` in minor version N is eligible for removal in major version N+1 (if major > 0) or minor version N+2 (if major = 0).
+1. A symbol marked `MANIVECTA_DEPRECATED` in minor version N is eligible for removal in major version N+1 (if major > 0) or minor version N+2 (if major = 0).
 2. Deprecated symbols remain functional for the entire deprecation window; they emit compiler warnings but do not change behavior.
 3. Internal symbols (not in the public header set) are exempt from deprecation markers but follow the same removal timeline in practice.
 
@@ -97,14 +97,14 @@ All notable changes to Velox will be documented in this file.
 
 ## Tests
 
-1. **Deprecation warning emits:** Compile a translation unit that calls a `VELOX_DEPRECATED` symbol; verify the compiler emits exactly one warning with the deprecation message. Test on MSVC, GCC, Clang.
-2. **Version string matches version.h:** Build the library and run a test that asserts `velox::versionString()` equals the string literal in version.h. Catches drift between header and actual release tag.
+1. **Deprecation warning emits:** Compile a translation unit that calls a `MANIVECTA_DEPRECATED` symbol; verify the compiler emits exactly one warning with the deprecation message. Test on MSVC, GCC, Clang.
+2. **Version string matches version.h:** Build the library and run a test that asserts `manivecta::versionString()` equals the string literal in version.h. Catches drift between header and actual release tag.
 3. **ABI stability across minor versions:** Compile against version 0.9.0 headers, link against a binary built from 0.8.0 sources (simulated via header swap). All struct sizes must match; all vtable offsets must match.
 
 ## Acceptance
 
 - [ ] `include/velox/version.h` exists with major/minor/patch constants and `versionString()`
-- [ ] `VELOX_DEPRECATED(msg)` macro works on MSVC, GCC, and Clang
+- [ ] `MANIVECTA_DEPRECATED(msg)` macro works on MSVC, GCC, and Clang
 - [ ] CHANGELOG.md follows Keep a Changelog format with at least one entry
 - [ ] Deprecation policy document exists in docs/
 - [ ] No public symbol is removed without being deprecated for ≥ 2 minor versions first
@@ -114,5 +114,5 @@ All notable changes to Velox will be documented in this file.
 ## Risks
 
 - Semver is source-level, not binary-level. A struct layout change that doesn't affect the ABI (adding a field at the end with a default) is technically a minor version bump but can break users who memcpy'd the struct. Must document this explicitly.
-- The deprecation macro emits warnings that some users disable globally (`-Wno-deprecated`), rendering the signal useless. Consider a separate `VELOX_DEPRECATED_HARD` that errors instead of warns for symbols past their removal date.
+- The deprecation macro emits warnings that some users disable globally (`-Wno-deprecated`), rendering the signal useless. Consider a separate `MANIVECTA_DEPRECATED_HARD` that errors instead of warns for symbols past their removal date.
 - Version.h must be included by every translation unit that uses Velox types; adding it as a dependency increases compile times marginally. Acceptable tradeoff for the clarity it provides.

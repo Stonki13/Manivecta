@@ -1,9 +1,9 @@
-#include "velox/world.h"
-#include "velox/sleep.h"
+﻿#include "manivecta/world.h"
+#include "manivecta/sleep.h"
 #include "narrowphase.h"
 #include <cmath>
 
-namespace velox {
+namespace manivecta {
 namespace {
 
 constexpr uint32_t kShapeColor = 0x58c4ddffu;
@@ -366,4 +366,4 @@ void World::debugLines(std::vector<DebugLine>& out, uint32_t flags) const {
         }
 }
 
-} // namespace velox
+} // namespace manivecta

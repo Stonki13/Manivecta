@@ -1,4 +1,4 @@
-# 17 — Runtime Collider Mutation
+﻿# 17 — Runtime Collider Mutation
 
 ## Goal
 
@@ -7,7 +7,7 @@ Allow replacing or scaling a body's shape at runtime without removing and re-add
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Shape replacement descriptor: new shape parameters for an existing body.
 struct ShapeMutation {
@@ -46,7 +46,7 @@ public:
     void setCollisionMargin(BodyId id, float margin);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

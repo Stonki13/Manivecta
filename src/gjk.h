@@ -1,10 +1,10 @@
-#pragma once
-#include "velox/backend.h"
-#include "velox/simd.h"
+﻿#pragma once
+#include "manivecta/backend.h"
+#include "manivecta/simd.h"
 
-// Header-only, VELOX_HD: the exact same GJK runs on CPU and on the GPU.
+// Header-only, MANIVECTA_HD: the exact same GJK runs on CPU and on the GPU.
 
-namespace velox {
+namespace manivecta {
 
 // A convex shape for GJK: a core support function plus an inflation radius.
 // Spheres and capsules are points/segments with a radius, which keeps their
@@ -26,7 +26,7 @@ struct Convex {
     float boundingRadius = 0.0f; // local core bound used by numerical tolerances
     GeometryQuality geometryQuality = GeometryQuality::Normal;
 
-    VELOX_HD Vec3 supportOffset(const Vec3& dir) const {
+    MANIVECTA_HD Vec3 supportOffset(const Vec3& dir) const {
         switch (kind) {
         case Point:
             return {};
@@ -42,7 +42,7 @@ struct Convex {
             return best;
         }
         case Box: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
 #else
             Vec3 d = rotateInv(orientation, dir);
@@ -50,14 +50,14 @@ struct Convex {
             Vec3 local{d.x >= 0 ? halfExtents.x : -halfExtents.x,
                        d.y >= 0 ? halfExtents.y : -halfExtents.y,
                        d.z >= 0 ? halfExtents.z : -halfExtents.z};
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             return simd::simdRotate(orientation, local);
 #else
             return rotate(orientation, local);
 #endif
         }
         case Hull: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
             // SIMD batch: 4-wide (SSE2/NEON) or 8-wide (AVX2) dot products
             // per iteration instead of one scalar dot at a time.
@@ -75,7 +75,7 @@ struct Convex {
 #endif
         }
         case Cylinder: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
 #else
             Vec3 d = rotateInv(orientation, dir);
@@ -84,14 +84,14 @@ struct Convex {
             Vec3 local{radial > 1e-9f ? geomRadius * d.x / radial : 0.0f,
                        d.y >= 0.0f ? halfExtents.y : -halfExtents.y,
                        radial > 1e-9f ? geomRadius * d.z / radial : 0.0f};
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             return simd::simdRotate(orientation, local);
 #else
             return rotate(orientation, local);
 #endif
         }
         case Cone: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
 #else
             Vec3 d = rotateInv(orientation, dir);
@@ -103,14 +103,14 @@ struct Convex {
                       radial > 1e-9f ? geomRadius * d.z / radial : 0.0f};
             Vec3 tip{0, 1.5f * halfHeight, 0};
             Vec3 local = dot(d, tip) > dot(d, base) ? tip : base;
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             return simd::simdRotate(orientation, local);
 #else
             return rotate(orientation, local);
 #endif
         }
         case RoundedBox: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
 #else
             Vec3 d = rotateInv(orientation, dir);
@@ -119,14 +119,14 @@ struct Convex {
                       d.y >= 0 ? halfExtents.y : -halfExtents.y,
                       d.z >= 0 ? halfExtents.z : -halfExtents.z};
             Vec3 n = normalize(d);
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             return simd::simdRotate(orientation, core + n * radius);
 #else
             return rotate(orientation, core + n * radius);
 #endif
         }
         case Ellipsoid: {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             Vec3 d = simd::simdRotateInv(orientation, dir);
 #else
             Vec3 d = rotateInv(orientation, dir);
@@ -136,7 +136,7 @@ struct Convex {
                         halfExtents.z * halfExtents.z * d.z};
             float len = length(scaled);
             Vec3 local = len > 1e-9f ? scaled * (1.0f / len) : Vec3{};
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
             return simd::simdRotate(orientation, local);
 #else
             return rotate(orientation, local);
@@ -146,13 +146,13 @@ struct Convex {
         return {};
     }
 
-    VELOX_HD Vec3 support(const Vec3& dir) const {
+    MANIVECTA_HD Vec3 support(const Vec3& dir) const {
         return position + supportOffset(dir);
     }
 };
 
 // soup provides hull point storage; pass {} when b cannot be a hull.
-VELOX_HD inline Convex makeConvex(const Body& b, const MeshSoupView& soup) {
+MANIVECTA_HD inline Convex makeConvex(const Body& b, const MeshSoupView& soup) {
     Convex c{};
     c.position = b.position;
     c.orientation = b.orientation;
@@ -225,7 +225,7 @@ VELOX_HD inline Convex makeConvex(const Body& b, const MeshSoupView& soup) {
     return c;
 }
 
-VELOX_HD inline Convex makeTriangle(const Vec3& a, const Vec3& b, const Vec3& c) {
+MANIVECTA_HD inline Convex makeTriangle(const Vec3& a, const Vec3& b, const Vec3& c) {
     Convex t{};
     t.kind = Convex::Triangle;
     t.position = a + ((b - a) + (c - a)) * (1.0f / 3.0f);
@@ -248,12 +248,12 @@ struct GjkResult {
 
 namespace gjk_detail {
 
-VELOX_HD inline GeometryQuality pairQuality(const Convex& A, const Convex& B) {
+MANIVECTA_HD inline GeometryQuality pairQuality(const Convex& A, const Convex& B) {
     return (uint8_t)A.geometryQuality >= (uint8_t)B.geometryQuality
         ? A.geometryQuality : B.geometryQuality;
 }
 
-VELOX_HD inline float convexScale(const Convex& c) {
+MANIVECTA_HD inline float convexScale(const Convex& c) {
     if (c.boundingRadius > 0.0f) return c.boundingRadius + c.radius;
     if (c.kind == Convex::Box) return length(c.halfExtents) + c.radius;
     if (c.kind == Convex::Segment)
@@ -264,23 +264,23 @@ VELOX_HD inline float convexScale(const Convex& c) {
     return c.radius;
 }
 
-VELOX_HD inline float pairScale(const Convex& A, const Convex& B) {
+MANIVECTA_HD inline float pairScale(const Convex& A, const Convex& B) {
     return vmax(1e-8f, convexScale(A) + convexScale(B));
 }
 
-VELOX_HD inline float relativeTolerance(const Convex& A, const Convex& B) {
+MANIVECTA_HD inline float relativeTolerance(const Convex& A, const Convex& B) {
     GeometryQuality quality = pairQuality(A, B);
     return quality == GeometryQuality::Normal ? 1e-7f :
            quality == GeometryQuality::Robust ? 3e-7f : 1e-6f;
 }
 
-VELOX_HD inline float duplicateDistanceSq(const Convex& A, const Convex& B) {
+MANIVECTA_HD inline float duplicateDistanceSq(const Convex& A, const Convex& B) {
     if (pairQuality(A, B) == GeometryQuality::Normal) return 1e-12f;
     float e = pairScale(A, B) * relativeTolerance(A, B);
     return vmax(1e-30f, e * e);
 }
 
-VELOX_HD inline float witnessResidual(const Convex& A, const Convex& B,
+MANIVECTA_HD inline float witnessResidual(const Convex& A, const Convex& B,
                                       const GjkResult& result) {
     if (result.overlapping || lengthSq(result.normal) < 0.25f) return 1e30f;
     float aPlane = dot(-result.normal, A.support(-result.normal)) - A.radius;
@@ -295,7 +295,7 @@ struct SupportVert {
     Vec3 b;  // witness on B's core
 };
 
-VELOX_HD inline SupportVert supportVertex(const Convex& A, const Convex& B,
+MANIVECTA_HD inline SupportVert supportVertex(const Convex& A, const Convex& B,
                                           const Vec3& dir) {
     SupportVert v;
     Vec3 offsetA = A.supportOffset(dir);
@@ -314,7 +314,7 @@ struct Simplex {
 
 // Closest point to the origin on the current simplex; reduces the simplex to
 // the minimal feature containing that point and records barycentrics.
-VELOX_HD inline void solveSegment(Simplex& s) {
+MANIVECTA_HD inline void solveSegment(Simplex& s) {
     Vec3 a = s.v[0].p, b = s.v[1].p;
     Vec3 ab = b - a;
     float t = -dot(a, ab);
@@ -325,7 +325,7 @@ VELOX_HD inline void solveSegment(Simplex& s) {
     s.count = 2; s.bary[0] = 1.0f - t; s.bary[1] = t;
 }
 
-VELOX_HD inline void solveTriangle(Simplex& s) {
+MANIVECTA_HD inline void solveTriangle(Simplex& s) {
     Vec3 a = s.v[0].p, b = s.v[1].p, c = s.v[2].p;
     Vec3 ab = b - a, ac = c - a, ap = -a;
     float d1 = dot(ab, ap), d2 = dot(ac, ap);
@@ -379,7 +379,7 @@ VELOX_HD inline void solveTriangle(Simplex& s) {
 }
 
 // Returns true if the origin is inside the tetrahedron.
-VELOX_HD inline bool solveTetrahedron(Simplex& s, float scale, bool robust) {
+MANIVECTA_HD inline bool solveTetrahedron(Simplex& s, float scale, bool robust) {
     (void)robust;
     float volume = dot(s.v[1].p - s.v[0].p,
                        cross(s.v[2].p - s.v[0].p, s.v[3].p - s.v[0].p));
@@ -444,7 +444,7 @@ VELOX_HD inline bool solveTetrahedron(Simplex& s, float scale, bool robust) {
     return inside;
 }
 
-VELOX_HD inline bool originInsideTetrahedron(const SupportVert& a,
+MANIVECTA_HD inline bool originInsideTetrahedron(const SupportVert& a,
                                              const SupportVert& b,
                                              const SupportVert& c,
                                              const SupportVert& d,
@@ -471,7 +471,7 @@ VELOX_HD inline bool originInsideTetrahedron(const SupportVert& a,
 // Lower-dimensional GJK simplexes are common when the origin lies exactly on
 // a search segment or triangle. Sample support directions and find a
 // tetrahedron containing the origin so EPA can start from a closed polytope.
-VELOX_HD inline bool expandOverlapSimplex(const Convex& A, const Convex& B,
+MANIVECTA_HD inline bool expandOverlapSimplex(const Convex& A, const Convex& B,
                                           Simplex& s) {
     SupportVert candidates[18];
     int count = 0;
@@ -508,7 +508,7 @@ struct EpaFace {
     bool valid;
 };
 
-VELOX_HD inline bool makeEpaFace(const SupportVert* vertices, int ia, int ib, int ic,
+MANIVECTA_HD inline bool makeEpaFace(const SupportVert* vertices, int ia, int ib, int ic,
                                  float minAreaSq, EpaFace& face) {
     Vec3 a = vertices[ia].p, b = vertices[ib].p, c = vertices[ic].p;
     Vec3 n = cross(b - a, c - a);
@@ -525,7 +525,7 @@ VELOX_HD inline bool makeEpaFace(const SupportVert* vertices, int ia, int ib, in
     return true;
 }
 
-VELOX_HD inline void epaWitness(const SupportVert* vertices, const EpaFace& face,
+MANIVECTA_HD inline void epaWitness(const SupportVert* vertices, const EpaFace& face,
                                 Vec3& pointA, Vec3& pointB) {
     Simplex tri{};
     tri.count = 3;
@@ -543,7 +543,7 @@ VELOX_HD inline void epaWitness(const SupportVert* vertices, const EpaFace& face
 
 // Expanding Polytope Algorithm. Fixed-size storage keeps this callable from
 // CUDA kernels and makes failure explicit instead of allocating unpredictably.
-VELOX_HD inline bool epaPenetration(const Convex& A, const Convex& B,
+MANIVECTA_HD inline bool epaPenetration(const Convex& A, const Convex& B,
                                     const Simplex& simplex, GjkResult& result) {
     constexpr int kMaxVertices = 64;
     constexpr int kMaxFaces = 128;
@@ -658,7 +658,7 @@ VELOX_HD inline bool epaPenetration(const Convex& A, const Convex& B,
 
 } // namespace gjk_detail
 
-VELOX_HD inline GjkResult gjkDistanceSeeded(const Convex& A, const Convex& B,
+MANIVECTA_HD inline GjkResult gjkDistanceSeeded(const Convex& A, const Convex& B,
                                             Vec3 initialDirection) {
     using namespace gjk_detail;
 
@@ -748,7 +748,7 @@ VELOX_HD inline GjkResult gjkDistanceSeeded(const Convex& A, const Convex& B,
     return r;
 }
 
-VELOX_HD inline GjkResult gjkDistance(const Convex& A, const Convex& B) {
+MANIVECTA_HD inline GjkResult gjkDistance(const Convex& A, const Convex& B) {
     GjkResult best = gjkDistanceSeeded(A, B, A.position - B.position);
     GeometryQuality quality = gjk_detail::pairQuality(A, B);
     if (quality == GeometryQuality::Normal || best.overlapping) return best;
@@ -776,4 +776,4 @@ VELOX_HD inline GjkResult gjkDistance(const Convex& A, const Convex& B) {
     return best;
 }
 
-} // namespace velox
+} // namespace manivecta

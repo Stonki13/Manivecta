@@ -1,11 +1,11 @@
-#include "doctest.h"
-#include <velox/velox.h>
-#include <velox/serialization_v2.h>
+﻿#include "doctest.h"
+#include <manivecta/velox.h>
+#include <manivecta/serialization_v2.h>
 
 #include <chrono>
 #include <cstring>
 
-using namespace velox;
+using namespace manivecta;
 
 // ===========================================================================
 // Round-trip tests

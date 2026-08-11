@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Cross-platform test runner and determinism comparator for Velox.
 
 Runs the cross-platform test suite on the local machine, collects
@@ -161,8 +161,8 @@ def extract_trace(build_dir, verbose=False):
 
     # Extract the trace line.
     for line in out.splitlines():
-        if line.startswith("VELOX_XPLATFORM_TRACE "):
-            trace_hex = line[len("VELOX_XPLATFORM_TRACE "):].strip()
+        if line.startswith("MANIVECTA_XPLATFORM_TRACE "):
+            trace_hex = line[len("MANIVECTA_XPLATFORM_TRACE "):].strip()
             return trace_hex
 
     print("[WARN] No trace found in test output")
@@ -178,8 +178,8 @@ def load_traces(trace_dir):
 
     Expected file naming: strict-trace-<os>-<arch>.txt or
     trace-<platform_id>.txt.
-    Each file contains lines starting with VELOX_XPLATFORM_TRACE or
-    VELOX_STRICT_TRACE followed by hex data.
+    Each file contains lines starting with MANIVECTA_XPLATFORM_TRACE or
+    MANIVECTA_STRICT_TRACE followed by hex data.
     """
     traces = {}
     trace_path = Path(trace_dir)
@@ -192,7 +192,7 @@ def load_traces(trace_dir):
         content = f.read_text(errors="replace")
         for line in content.splitlines():
             line = line.strip()
-            for prefix in ("VELOX_XPLATFORM_TRACE ", "VELOX_STRICT_TRACE "):
+            for prefix in ("MANIVECTA_XPLATFORM_TRACE ", "MANIVECTA_STRICT_TRACE "):
                 if line.startswith(prefix):
                     trace_hex = line[len(prefix):].strip()
                     # Derive platform name from filename.

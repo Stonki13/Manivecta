@@ -1,4 +1,4 @@
-# 03 — Multi-TOI CCD
+﻿# 03 — Multi-TOI CCD
 
 ## Goal
 
@@ -7,7 +7,7 @@ Extend the current conservative-advancement CCD safety net (which handles one im
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Result of a multi-TOI sweep for one body: ordered list of impact events
 // sorted by increasing time of impact within [0, dt].
@@ -37,7 +37,7 @@ struct WorldMultiToiSettings {
 // Query: return all TOIs for a body within the current step's motion.
 std::vector<MultiToiHit> queryMultiToi(BodyId id, float dt) const;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
@@ -71,7 +71,7 @@ The existing `meshSimpleGapProbe` / GJK-based sweep is reused. For each candidat
 **New files:**
 - `include/velox/ccd.h` — MultiToiHit, CcdConfig, WorldMultiToiSettings definitions
 - `src/multi_toi.cpp` — TOI event queue management, chronological processing
-- `src/multi_toi.h` — inline conservative advancement helpers (VELOX_HD)
+- `src/multi_toi.h` — inline conservative advancement helpers (MANIVECTA_HD)
 
 **Modified files:**
 - `include/velox/world.h` — add `WorldMultiToiSettings`, `queryMultiToi()`, `multiToiSettings_` member

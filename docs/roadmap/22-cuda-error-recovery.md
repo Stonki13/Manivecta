@@ -1,4 +1,4 @@
-# 22 — CUDA Error Recovery
+﻿# 22 — CUDA Error Recovery
 
 ## Goal
 
@@ -7,7 +7,7 @@ Handle CUDA allocation failures and device loss gracefully by falling back to th
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class DeviceLossPolicy : uint8_t {
     FallbackToCPU = 0,      // switch to CPU backend on device loss
@@ -27,7 +27,7 @@ public:
     bool resetCUDABackend();
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

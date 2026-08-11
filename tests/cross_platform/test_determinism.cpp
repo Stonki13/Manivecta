@@ -1,11 +1,11 @@
-// Cross-platform determinism tests for Velox.
+﻿// Cross-platform determinism tests for Velox.
 //
 // Verifies that the CPU backend produces bitwise-identical simulation results
 // across Windows, Linux, and macOS on both x86_64 and ARM64. These tests
 // exercise the full simulation pipeline — integration, collision detection,
 // constraint solving — and compare results at the bit level.
 //
-// When VELOX_STRICT_FLOATING_POINT is enabled the engine uses /fp:precise
+// When MANIVECTA_STRICT_FLOATING_POINT is enabled the engine uses /fp:precise
 // (MSVC) or -ffp-contract=off -fno-fast-math (GCC/Clang), which guarantees
 // IEEE 754 compliance and eliminates FMA contraction differences between
 // architectures.
@@ -13,11 +13,11 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "../unit/doctest.h"
 
-#include <velox/world.h>
-#include <velox/math.h>
-#include <velox/serialization.h>
-#include <velox/platform.h>
-#include <velox/simd.h>
+#include <manivecta/world.h>
+#include <manivecta/math.h>
+#include <manivecta/serialization.h>
+#include <manivecta/platform.h>
+#include <manivecta/simd.h>
 
 #include <cmath>
 #include <cstdint>
@@ -25,10 +25,10 @@
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
-#if VELOX_STRICT_FLOATING_POINT
-static_assert(!VELOX_SIMD_AVAILABLE,
+#if MANIVECTA_STRICT_FLOATING_POINT
+static_assert(!MANIVECTA_SIMD_AVAILABLE,
               "strict replay must use the canonical scalar math path");
 #endif
 
@@ -45,7 +45,7 @@ static uint32_t floatBits(float f) {
 
 /// Build a deterministic test scene: a stack of boxes on a plane.
 static void buildStackScene(World& world, int boxCount, float spacing) {
-#if VELOX_STRICT_FLOATING_POINT
+#if MANIVECTA_STRICT_FLOATING_POINT
     world.setDeterminismMode(DeterminismMode::Strict);
 #endif
     world.setGravity({0.0f, -9.81f, 0.0f});
@@ -113,7 +113,7 @@ TEST_SUITE("cross_platform.determinism") {
         // Serialize and deserialize into a fresh world.
         SerializedScene scene = serializeWorld(world);
         World restored(BackendType::Cpu);
-#if VELOX_STRICT_FLOATING_POINT
+#if MANIVECTA_STRICT_FLOATING_POINT
         restored.setDeterminismMode(DeterminismMode::Strict);
 #endif
         deserializeWorld(restored, scene);
@@ -185,7 +185,7 @@ TEST_SUITE("cross_platform.determinism") {
         CHECK_FALSE(allSame);
 
         // Print the trace for CI artifact collection.
-        printf("VELOX_XPLATFORM_TRACE ");
+        printf("MANIVECTA_XPLATFORM_TRACE ");
         for (uint32_t h : trace)
             printf("%08x", h);
         printf("\n");
@@ -193,10 +193,10 @@ TEST_SUITE("cross_platform.determinism") {
 
     TEST_CASE("Platform identification is consistent") {
         // Exactly one platform and one architecture must be active.
-        int platformCount = VELOX_PLATFORM_WINDOWS + VELOX_PLATFORM_LINUX + VELOX_PLATFORM_MACOS;
+        int platformCount = MANIVECTA_PLATFORM_WINDOWS + MANIVECTA_PLATFORM_LINUX + MANIVECTA_PLATFORM_MACOS;
         CHECK(platformCount == 1);
 
-        int archCount = VELOX_ARCH_X86_64 + VELOX_ARCH_ARM64;
+        int archCount = MANIVECTA_ARCH_X86_64 + MANIVECTA_ARCH_ARM64;
         CHECK(archCount == 1);
     }
 

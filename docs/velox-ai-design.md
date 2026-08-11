@@ -1,4 +1,4 @@
-# Velox AI — Design Document
+﻿# Velox AI — Design Document
 
 **Differentiable Physics Engine for AI/ML**
 Fork of Velox 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)
@@ -141,7 +141,7 @@ void Body::advanceTransform(float dt) {
 }
 
 // Differentiable: pure function returning new state
-VELOX_HD BodyState integrateTransform(const BodyState& s, float dt) {
+MANIVECTA_HD BodyState integrateTransform(const BodyState& s, float dt) {
     BodyState next;
     next.position = s.position + s.velocity * dt;
     next.orientation = normalize(s.orientation + 0.5f * dt * quatMul(s.angularVelocity, s.orientation));
@@ -172,13 +172,13 @@ The gyroscopic implicit midpoint (3 iterations) is unrolled — 3 iterations is 
 - Custom gradients via `@wp.func_grad(forward_fn)` with `wp.adjoint[input] += ...`
 - Limitation: dynamic loops don't replay correctly in backward
 
-**Velox AI approach:** Tape-based like Warp (natural fit for CUDA), but with the constraint-based solver structure of MJX. The `VELOX_HD` code-sharing model means the same C++ runs on CPU and CUDA — we instrument it once and get gradients on both.
+**Velox AI approach:** Tape-based like Warp (natural fit for CUDA), but with the constraint-based solver structure of MJX. The `MANIVECTA_HD` code-sharing model means the same C++ runs on CPU and CUDA — we instrument it once and get gradients on both.
 
 ### 1.6 Gradient API Sketch
 
 ```cpp
 // C++ gradient API
-namespace velox::ai {
+namespace manivecta::ai {
 
 struct GradientConfig {
     enum class Mode { Unrolled, Implicit, Penalty };
@@ -211,7 +211,7 @@ struct DifferentiableWorld : public World {
     void resetTape();                     // clear recorded trajectory
 };
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 ---
@@ -255,7 +255,7 @@ joint_torques:  float32 [N, J]        — actuator torques
 ### 2.3 Python API Surface
 
 ```python
-import velox_ai as vx
+import MANIVECTA_ai as vx
 
 # ─── World creation ───
 world = vx.World(backend="cuda", num_envs=4096)
@@ -320,7 +320,7 @@ grads = tape.gradient(loss, [actions, world.gravity])
 ### 2.4 JAX Integration
 
 ```python
-import velox_ai as vx
+import MANIVECTA_ai as vx
 import jax
 import jax.numpy as jnp
 
@@ -355,7 +355,7 @@ grads = grad_fn(policy_params)
 
 ```python
 import torch
-import velox_ai as vx
+import MANIVECTA_ai as vx
 
 # ─── Setup ───
 NUM_ENVS = 4096
@@ -423,8 +423,8 @@ for epoch in range(1000):
 ### 2.6 Binding Module Structure
 
 ```
-velox_ai/
-├── __init__.py          # import velox_ai as vx
+MANIVECTA_ai/
+├── __init__.py          # import MANIVECTA_ai as vx
 ├── _core.pyd            # nanobind C++ extension
 │   ├── World bindings
 │   ├── Body/Joint handle bindings
@@ -582,13 +582,13 @@ joints_:    std::vector<Joint>    — AoS, fixed count
 - Advantage: automatic differentiation through the entire pipeline via JAX
 - Disadvantage: XLA compilation overhead, less control over memory layout
 
-**Velox AI approach:** Explicit CUDA kernels (like Isaac Gym) for maximum throughput, with the `VELOX_HD` code-sharing model ensuring the same narrow-phase/solver code runs on CPU (for debugging) and GPU (for training). The SoA layout is designed for warp-coalesced access patterns.
+**Velox AI approach:** Explicit CUDA kernels (like Isaac Gym) for maximum throughput, with the `MANIVECTA_HD` code-sharing model ensuring the same narrow-phase/solver code runs on CPU (for debugging) and GPU (for training). The SoA layout is designed for warp-coalesced access patterns.
 
 ### 3.4 Environment Management
 
 ```cpp
 // C++ batched world API
-namespace velox::ai {
+namespace manivecta::ai {
 
 struct BatchConfig {
     uint32_t numEnvironments = 4096;
@@ -638,7 +638,7 @@ private:
     void* d_staticProps_;    // shared shape/material properties (read-only)
 };
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 ---
@@ -649,7 +649,7 @@ private:
 
 ```cpp
 // C++ import API
-namespace velox::ai {
+namespace manivecta::ai {
 
 struct UrdfOptions {
     bool mergeFixedJoints = true;     // collapse fixed-joint chains into single bodies
@@ -685,7 +685,7 @@ struct RobotModel {
     uint32_t dofCount;  // total degrees of freedom
 };
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 **URDF parsing pipeline:**
@@ -705,7 +705,7 @@ struct RobotModel {
 ### 4.2 Actuator Models
 
 ```cpp
-namespace velox::ai {
+namespace manivecta::ai {
 
 enum class ActuatorMode : uint8_t {
     Torque,     // direct torque/force input
@@ -751,14 +751,14 @@ void setActuatorTargets(BatchedWorld& world, uint32_t jointSlot,
 void getActuatorState(const BatchedWorld& world, uint32_t jointSlot,
                       float* out);  // [N × 3]
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 **Actuator force computation (runs inside solver kernel):**
 
 ```cpp
 // Pseudocode: actuator force for one joint in one environment
-VELOX_HD float computeActuatorForce(const ActuatorConfig& cfg,
+MANIVECTA_HD float computeActuatorForce(const ActuatorConfig& cfg,
                                      float target, float q, float qd) {
     float force;
     switch (cfg.mode) {
@@ -781,7 +781,7 @@ VELOX_HD float computeActuatorForce(const ActuatorConfig& cfg,
 Velox already has XPBD soft bodies (`softbody.h`). For robotics, we need **soft contact** (compliant contact model), not soft bodies.
 
 ```cpp
-namespace velox::ai {
+namespace manivecta::ai {
 
 struct SoftContactConfig {
     // Kelvin-Voigt contact model:
@@ -800,13 +800,13 @@ struct SoftContactConfig {
     float hertzExponent = 1.5f;
 };
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 ### 4.4 Sensor Simulation
 
 ```cpp
-namespace velox::ai {
+namespace manivecta::ai {
 
 // IMU sensor: reports acceleration + angular velocity at a body frame
 struct ImuSensor {
@@ -841,14 +841,14 @@ void readSensors(const BatchedWorld& world,
                  float* imuAccel, float* imuGyro,
                  float* ftForce, float* ftTorque);
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 **IMU computation (runs as a post-step kernel):**
 
 ```cpp
 // Pseudocode: IMU reading for one sensor in one environment
-VELOX_HD void computeImu(const Body& body, const ImuSensor& sensor,
+MANIVECTA_HD void computeImu(const Body& body, const ImuSensor& sensor,
                           Vec3 gravity, Vec3& accelOut, Vec3& gyroOut) {
     // Angular velocity in sensor frame
     Vec3 omegaWorld = body.angularVelocity;
@@ -873,12 +873,12 @@ VELOX_HD void computeImu(const Body& body, const ImuSensor& sensor,
 ### 5.1 Gymnasium API
 
 ```python
-import velox_ai as vx
+import MANIVECTA_ai as vx
 import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
 
-class VeloxEnv(gym.Env):
+class ManivectaEnv(gym.Env):
     """Gymnasium wrapper for Velox AI batched environments."""
 
     metadata = {"render_modes": ["human", "rgb_array"]}
@@ -986,7 +986,7 @@ rewards.add_term("action_rate", -0.01,
 
 ```cpp
 // C++ domain randomization config
-namespace velox::ai {
+namespace manivecta::ai {
 
 struct RandomizationConfig {
     // Applied at environment reset (per-env independent)
@@ -1022,7 +1022,7 @@ void randomizeEnvironments(BatchedWorld& world,
                            const RandomizationConfig& config,
                            uint64_t seed);
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 ### 5.4 Episode Reset Without Reallocation
@@ -1081,13 +1081,13 @@ __global__ void resetEnvironmentsKernel(
 
 | Component | Files | Why Keep |
 |-----------|-------|----------|
-| **Rigid body core** | `body.h`, `Body` struct | Data-oriented, GPU-ready, `alignas(64)`, SoA-friendly. The `VELOX_HD` annotations already support CUDA. |
-| **GJK/EPA** | `src/gjk.h`, `src/narrowphase.h` | Production-quality convex collision. `VELOX_HD` means it runs on GPU unchanged. |
+| **Rigid body core** | `body.h`, `Body` struct | Data-oriented, GPU-ready, `alignas(64)`, SoA-friendly. The `MANIVECTA_HD` annotations already support CUDA. |
+| **GJK/EPA** | `src/gjk.h`, `src/narrowphase.h` | Production-quality convex collision. `MANIVECTA_HD` means it runs on GPU unchanged. |
 | **Joint system** | `joint.h`, `src/joint_solver.h` | 14 joint types covering all robotics needs (hinge, prismatic, ball, 6DOF). Motor/limit support already present. |
 | **CCD** | `ccd.h` | Conservative advancement for fast-moving bodies. Critical for robotic manipulation (gripper closing on thin objects). |
-| **Math library** | `math.h` | `VELOX_HD`, deterministic quaternion canonicalization, overflow-safe normalize. Already GPU-ready. |
+| **Math library** | `math.h` | `MANIVECTA_HD`, deterministic quaternion canonicalization, overflow-safe normalize. Already GPU-ready. |
 | **CUDA backend** | `backend_cuda.cu` | Graph-colored parallel solver, device-resident mode, error recovery. Foundation for batched sim. |
-| **Collision filtering** | `collision_filter.h` | Three-tier filtering with `VELOX_HD` GPU-safe evaluation. Needed for robot self-collision exclusion. |
+| **Collision filtering** | `collision_filter.h` | Three-tier filtering with `MANIVECTA_HD` GPU-safe evaluation. Needed for robot self-collision exclusion. |
 | **Mesh/compound shapes** | `MeshSoup`, `CompoundChild` | GPU-traversable BVH, compound bodies for robot links with multiple collision geometries. |
 | **Solver options** | `solver.h` | Friction models, iteration policies, presets. ConeBlockSolver is a good foundation for differentiable friction. |
 | **Serialization** | `serialization.cpp` | Snapshot/rollback for episode reset and gradient checkpointing. |
@@ -1105,7 +1105,7 @@ __global__ void resetEnvironmentsKernel(
 | **Soft bodies** | `softbody.h/cpp` | XPBD cloth/soft sphere. Not needed for rigid-body robotics. Can revisit for soft robotics in a future version. |
 | **Game collision layers** | `CollisionLayers` namespace | `Character`, `Vehicle`, `Projectile`, `Water`, `Debris` — game-specific. Replace with generic robot-aware layers. |
 | **Thread safety policies** | `thread_safety.h` (partial) | `Strict/Relaxed/Concurrent` policies for game engine integration. Batched sim is single-threaded (GPU does the work). Keep `SpinLock` and `AtomicCounter` for internal use. |
-| **C API** | `velox_c.cpp`, `stable_api.cpp` | C ABI for game engine plugins. Python bindings replace this. |
+| **C API** | `MANIVECTA_c.cpp`, `stable_api.cpp` | C ABI for game engine plugins. Python bindings replace this. |
 
 ### 6.3 Replace / Modify
 
@@ -1135,7 +1135,7 @@ velox-ai/
 │   └── nanobind.cmake          # nanobind submodule + Python detection
 │
 ├── include/velox/              # Kept from Velox (core engine)
-│   ├── math.h                  # VELOX_HD math (unchanged)
+│   ├── math.h                  # MANIVECTA_HD math (unchanged)
 │   ├── body.h                  # Body struct (unchanged)
 │   ├── joint.h                 # Joint struct (unchanged)
 │   ├── ccd.h                   # CCD (unchanged)
@@ -1157,9 +1157,9 @@ velox-ai/
 │
 ├── src/                        # Kept from Velox (core engine)
 │   ├── solver.cpp              # CPU reference solver
-│   ├── narrowphase.h           # GJK/EPA (VELOX_HD)
-│   ├── gjk.h                   # GJK algorithm (VELOX_HD)
-│   ├── joint_solver.h          # Joint solver (VELOX_HD)
+│   ├── narrowphase.h           # GJK/EPA (MANIVECTA_HD)
+│   ├── gjk.h                   # GJK algorithm (MANIVECTA_HD)
+│   ├── joint_solver.h          # Joint solver (MANIVECTA_HD)
 │   ├── manifold.cpp            # Contact manifold generation
 │   ├── broadphase.h            # AABB tree
 │   ├── mass_properties.h       # Inertia computation
@@ -1184,7 +1184,7 @@ velox-ai/
 │   ├── gradient_tape.cpp       # GradientTape bindings
 │   └── urdf_bindings.cpp       # URDF/MJCF loader bindings
 │
-├── python/velox_ai/            # Python package
+├── python/MANIVECTA_ai/            # Python package
 │   ├── __init__.py
 │   ├── gym.py                  # Gymnasium wrapper
 │   ├── torch_utils.py          # PyTorch helpers
@@ -1222,51 +1222,51 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ─── Options ───
-option(VELOX_AI_ENABLE_CUDA "Build CUDA batched backend" ON)
-option(VELOX_AI_ENABLE_PYTHON "Build Python bindings" ON)
-option(VELOX_AI_ENABLE_DIFFERENTIABLE "Build differentiable solver" ON)
-option(VELOX_AI_BUILD_EXAMPLES "Build example programs" ON)
+option(MANIVECTA_AI_ENABLE_CUDA "Build CUDA batched backend" ON)
+option(MANIVECTA_AI_ENABLE_PYTHON "Build Python bindings" ON)
+option(MANIVECTA_AI_ENABLE_DIFFERENTIABLE "Build differentiable solver" ON)
+option(MANIVECTA_AI_BUILD_EXAMPLES "Build example programs" ON)
 
 # ─── Core engine (from Velox) ───
-add_library(velox_core STATIC
+add_library(MANIVECTA_core STATIC
     src/solver.cpp
     src/manifold.cpp
     src/queries.cpp
     src/serialization.cpp
 )
-target_include_directories(velox_core PUBLIC include)
-target_link_libraries(velox_core PUBLIC Threads::Threads)
+target_include_directories(MANIVECTA_core PUBLIC include)
+target_link_libraries(MANIVECTA_core PUBLIC Threads::Threads)
 
 # ─── AI/ML layer ───
-add_library(velox_ai STATIC
+add_library(MANIVECTA_ai STATIC
     src/ai/batched_world.cpp
     src/ai/differentiable.cpp
     src/ai/urdf_parser.cpp
     src/ai/mjcf_parser.cpp
     src/ai/robot_model.cpp
 )
-target_include_directories(velox_ai PUBLIC include)
-target_link_libraries(velox_ai PUBLIC velox_core)
+target_include_directories(MANIVECTA_ai PUBLIC include)
+target_link_libraries(MANIVECTA_ai PUBLIC MANIVECTA_core)
 
 # ─── CUDA kernels ───
-if(VELOX_AI_ENABLE_CUDA)
+if(MANIVECTA_AI_ENABLE_CUDA)
     enable_language(CUDA)
-    target_sources(velox_ai PRIVATE
+    target_sources(MANIVECTA_ai PRIVATE
         src/ai/batched_cuda.cu
         src/ai/actuators.cu
         src/ai/sensors.cu
         src/ai/randomize.cu
     )
-    if(VELOX_AI_ENABLE_DIFFERENTIABLE)
-        target_sources(velox_ai PRIVATE src/ai/diff_kernels.cu)
+    if(MANIVECTA_AI_ENABLE_DIFFERENTIABLE)
+        target_sources(MANIVECTA_ai PRIVATE src/ai/diff_kernels.cu)
     endif()
     find_package(CUDAToolkit REQUIRED)
-    target_link_libraries(velox_ai PUBLIC CUDA::cudart)
-    target_compile_definitions(velox_ai PUBLIC VELOX_AI_HAS_CUDA=1)
+    target_link_libraries(MANIVECTA_ai PUBLIC CUDA::cudart)
+    target_compile_definitions(MANIVECTA_ai PUBLIC MANIVECTA_AI_HAS_CUDA=1)
 endif()
 
 # ─── Python bindings ───
-if(VELOX_AI_ENABLE_PYTHON)
+if(MANIVECTA_AI_ENABLE_PYTHON)
     add_subdirectory(third_party/nanobind)
     nanobind_add_module(_velox_ai_core
         python/bindings.cpp
@@ -1274,10 +1274,10 @@ if(VELOX_AI_ENABLE_PYTHON)
         python/gradient_tape.cpp
         python/urdf_bindings.cpp
     )
-    target_link_libraries(_velox_ai_core PRIVATE velox_ai)
-    # Install into velox_ai/ package
-    install(TARGETS _velox_ai_core DESTINATION velox_ai)
-    install(DIRECTORY python/velox_ai/ DESTINATION velox_ai)
+    target_link_libraries(_velox_ai_core PRIVATE MANIVECTA_ai)
+    # Install into MANIVECTA_ai/ package
+    install(TARGETS _velox_ai_core DESTINATION MANIVECTA_ai)
+    install(DIRECTORY python/MANIVECTA_ai/ DESTINATION MANIVECTA_ai)
 endif()
 ```
 
@@ -1334,7 +1334,7 @@ Warp of 32 threads processing 32 consecutive (env, body) pairs:
 
 ```cpp
 // New backend interface for batched simulation
-namespace velox::ai {
+namespace manivecta::ai {
 
 class BatchedBackend {
 public:
@@ -1403,7 +1403,7 @@ public:
 BatchedBackend* createCpuBatchedBackend();
 BatchedBackend* createCudaBatchedBackend();
 
-} // namespace velox::ai
+} // namespace manivecta::ai
 ```
 
 ---
@@ -1420,9 +1420,9 @@ BatchedBackend* createCudaBatchedBackend();
 - [ ] Pre-allocated contact buffer with active mask (no per-step allocation)
 - [ ] Selective environment reset via indexed kernel (no reallocation)
 - [ ] nanobind Python bindings with `__cuda_array_interface__` for zero-copy PyTorch tensor access
-- [ ] Basic Gymnasium wrapper (`VeloxEnv`)
+- [ ] Basic Gymnasium wrapper (`ManivectaEnv`)
 - [ ] Example: 4096-env ant locomotion with PPO (rl_games or rsl_rl)
-- [ ] CPU fallback backend for debugging (same `VELOX_HD` code)
+- [ ] CPU fallback backend for debugging (same `MANIVECTA_HD` code)
 
 **Key risk:** Broad-phase for batched sim. Current Velox uses an incremental AABB tree per world. For batched sim, need a sort-and-sweep or spatial hashing approach that works across N independent scenes. Solution: treat each environment as an independent scene, run N parallel broad-phases (one per env) using the same kernel with env-strided indexing.
 

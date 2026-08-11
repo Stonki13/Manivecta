@@ -1,14 +1,14 @@
-// Headless demo of the deterministic multiplayer toolkit (rollback.h):
+﻿// Headless demo of the deterministic multiplayer toolkit (rollback.h):
 // a "client" predicts locally, a "server" simulates authoritatively with a
 // late input, and the client rewinds via RollbackBuffer + re-simulates once
 // it detects a canonical-hash mismatch against the server's snapshot.
-#include <velox/velox.h>
-#include <velox/rollback.h>
+#include <manivecta/velox.h>
+#include <manivecta/rollback.h>
 
 #include <cstdio>
 #include <cstdlib>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

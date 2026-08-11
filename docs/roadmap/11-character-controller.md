@@ -1,4 +1,4 @@
-# 11 — Character Controller
+﻿# 11 — Character Controller
 
 ## Goal
 
@@ -7,7 +7,7 @@ Provide a capsule-based character controller that handles sweep-and-slide moveme
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 struct CharacterControllerDesc {
     float capsuleRadius = 0.3f;
@@ -47,7 +47,7 @@ private:
     float jumpVel_ = 0.0f;
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

@@ -1,29 +1,29 @@
-#include "diff_test.h"
+﻿#include "diff_test.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <stdexcept>
 
 namespace difftest {
 namespace {
 
-velox::Vec3 toVelox(const Vec3f& v) { return {v.x, v.y, v.z}; }
-Vec3f fromVelox(const velox::Vec3& v) { return {v.x, v.y, v.z}; }
-Quatf fromVelox(const velox::Quat& q) { return {q.x, q.y, q.z, q.w}; }
+manivecta::Vec3 toVelox(const Vec3f& v) { return {v.x, v.y, v.z}; }
+Vec3f fromVelox(const manivecta::Vec3& v) { return {v.x, v.y, v.z}; }
+Quatf fromVelox(const manivecta::Quat& q) { return {q.x, q.y, q.z, q.w}; }
 
 } // namespace
 
 Trajectory runVelox(const SceneDesc& scene) {
     // Differential runs use the CPU backend: bitwise deterministic and the
     // reference path the CUDA backend is itself validated against.
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     world.gravity = toVelox(scene.gravity);
     world.substeps = scene.substeps;
 
-    std::vector<velox::BodyId> ids;
+    std::vector<manivecta::BodyId> ids;
     ids.reserve(scene.bodies.size());
     for (const BodyDesc& desc : scene.bodies) {
-        velox::BodyId id;
+        manivecta::BodyId id;
         switch (desc.shape) {
         case BodyDesc::Shape::Sphere:
             id = world.addSphere(toVelox(desc.position), desc.radius, desc.mass);
@@ -37,7 +37,7 @@ Trajectory runVelox(const SceneDesc& scene) {
             id = world.addBox(toVelox(desc.position), toVelox(desc.halfExtents), desc.mass);
             break;
         case BodyDesc::Shape::Mesh: {
-            std::vector<velox::Vec3> verts;
+            std::vector<manivecta::Vec3> verts;
             verts.reserve(desc.meshVertices.size());
             for (const Vec3f& v : desc.meshVertices) verts.push_back(toVelox(v));
             id = world.addStaticMesh(verts, desc.meshIndices);
@@ -46,7 +46,7 @@ Trajectory runVelox(const SceneDesc& scene) {
         default:
             throw std::runtime_error("unsupported shape");
         }
-        velox::Body& body = world.body(id);
+        manivecta::Body& body = world.body(id);
         body.restitution = desc.restitution;
         body.friction = desc.friction;
         body.enableSleep = desc.allowSleep;
@@ -61,10 +61,10 @@ Trajectory runVelox(const SceneDesc& scene) {
 
     for (const JointDesc& joint : scene.joints) {
         if (joint.type == JointDesc::Type::HingeMotor) {
-            velox::JointId hinge = world.addHingeJoint(
+            manivecta::JointId hinge = world.addHingeJoint(
                 ids[static_cast<size_t>(joint.bodyA)], ids[static_cast<size_t>(joint.bodyB)],
                 toVelox(joint.worldAnchor), toVelox(joint.worldAxis));
-            velox::Joint& j = world.joint(hinge);
+            manivecta::Joint& j = world.joint(hinge);
             j.enableMotor = true;
             j.motorSpeed = joint.motorSpeed;
             j.maxMotorTorque = joint.maxMotorTorque;
@@ -84,7 +84,7 @@ Trajectory runVelox(const SceneDesc& scene) {
         state.time = scene.dt * static_cast<float>(frame + 1);
         state.bodies.reserve(scene.tracked.size());
         for (int index : scene.tracked) {
-            const velox::Body& body = world.body(ids[static_cast<size_t>(index)]);
+            const manivecta::Body& body = world.body(ids[static_cast<size_t>(index)]);
             BodySample sample;
             sample.position = fromVelox(body.position);
             sample.orientation = fromVelox(body.orientation);
@@ -98,27 +98,27 @@ Trajectory runVelox(const SceneDesc& scene) {
 }
 
 CharacterResult runVeloxCharacter(const CharacterSceneDesc& scene) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
 
     // Build a slope: a large static box rotated by slopeAngleDeg around X.
     float angleRad = scene.slopeAngleDeg * 3.14159265f / 180.0f;
     auto slope = world.addBox({0, -0.5f, 0}, {25.0f, 0.5f, 25.0f}, 0.0f);
-    velox::Body& slopeBody = world.body(slope);
-    slopeBody.orientation = velox::fromAxisAngle({1, 0, 0}, -angleRad);
+    manivecta::Body& slopeBody = world.body(slope);
+    slopeBody.orientation = manivecta::fromAxisAngle({1, 0, 0}, -angleRad);
     slopeBody.friction = 0.8f;
 
-    velox::CharacterControllerDesc desc;
+    manivecta::CharacterControllerDesc desc;
     desc.capsuleRadius = scene.capsuleRadius;
     desc.capsuleHalfHeight = scene.capsuleHalfHeight;
     desc.slopeLimitCosine = scene.slopeLimitCosine;
-    desc.movementSpeed = velox::length(toVelox(scene.targetVelocity));
+    desc.movementSpeed = manivecta::length(toVelox(scene.targetVelocity));
 
-    velox::CharacterController controller(world, desc);
+    manivecta::CharacterController controller(world, desc);
     // Start at the low end of the slope.
     float startY = scene.capsuleHalfHeight + scene.capsuleRadius + 0.5f;
     controller.SetPosition({0, startY, -5.0f});
 
-    velox::Vec3 vel = toVelox(scene.targetVelocity);
+    manivecta::Vec3 vel = toVelox(scene.targetVelocity);
     float verticalVel = 0.0f;
     CharacterResult result;
     for (int i = 0; i < scene.frames; ++i) {
@@ -126,13 +126,13 @@ CharacterResult runVeloxCharacter(const CharacterSceneDesc& scene) {
         // Apply gravity to the vertical velocity, then combine with
         // the desired horizontal movement.
         verticalVel -= 9.81f * scene.dt;
-        velox::Vec3 displacement = vel * scene.dt;
+        manivecta::Vec3 displacement = vel * scene.dt;
         displacement.y = verticalVel * scene.dt;
         auto moveResult = controller.Move(displacement);
         if (moveResult.grounded) verticalVel = 0.0f;
         result.grounded = moveResult.grounded;
     }
-    velox::Vec3 finalPos = controller.Position();
+    manivecta::Vec3 finalPos = controller.Position();
     result.finalPosition = fromVelox(finalPos);
     result.heightGained = finalPos.y - startY;
     result.horizontalDistance = std::sqrt(

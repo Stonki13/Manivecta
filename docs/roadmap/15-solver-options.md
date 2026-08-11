@@ -1,4 +1,4 @@
-# 15 — Solver Options
+﻿# 15 — Solver Options
 
 ## Goal
 
@@ -7,7 +7,7 @@ Expose per-world and per-contact solver tuning knobs: friction-cone block solvin
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class FrictionModel : uint8_t {
     TwoAxisCoulomb = 0,   // current: two tangent impulses with elliptic clamp
@@ -40,7 +40,7 @@ inline SolverPreset PresetHighQuality() { /* high iterations, cone solver */ }
 inline SolverPreset PresetFast()        { /* low iterations, two-axis */ }
 inline SolverPreset PresetStacking()    { /* stack stabilization on */ }
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

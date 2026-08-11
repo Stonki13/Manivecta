@@ -1,13 +1,13 @@
-#pragma once
-#include "velox/joint.h"
+﻿#pragma once
+#include "manivecta/joint.h"
 
-namespace velox::joint_solver {
+namespace manivecta::joint_solver {
 
 constexpr int kIterations = 8;
 constexpr float kBeta = 0.2f;
 constexpr float kMaxPositionBias = 10.0f;
 
-VELOX_HD inline Vec3 clampPositionBias(const Vec3& bias) {
+MANIVECTA_HD inline Vec3 clampPositionBias(const Vec3& bias) {
     float magnitudeSq = lengthSq(bias);
     if (magnitudeSq <= kMaxPositionBias * kMaxPositionBias) return bias;
     return bias * (kMaxPositionBias / sqrtf(magnitudeSq));
@@ -17,11 +17,11 @@ struct Mat3 {
     Vec3 c0, c1, c2;
 };
 
-VELOX_HD inline Vec3 mul(const Mat3& m, const Vec3& v) {
+MANIVECTA_HD inline Vec3 mul(const Mat3& m, const Vec3& v) {
     return m.c0 * v.x + m.c1 * v.y + m.c2 * v.z;
 }
 
-VELOX_HD inline Mat3 inverse(const Mat3& m) {
+MANIVECTA_HD inline Mat3 inverse(const Mat3& m) {
     Vec3 r0 = cross(m.c1, m.c2);
     Vec3 r1 = cross(m.c2, m.c0);
     Vec3 r2 = cross(m.c0, m.c1);
@@ -32,7 +32,7 @@ VELOX_HD inline Mat3 inverse(const Mat3& m) {
             {r0.z * inv, r1.z * inv, r2.z * inv}};
 }
 
-VELOX_HD inline Mat3 pointMass(const Body& a, const Body& b,
+MANIVECTA_HD inline Mat3 pointMass(const Body& a, const Body& b,
                                const Vec3& ra, const Vec3& rb) {
     Vec3 axes[3] = {{1,0,0}, {0,1,0}, {0,0,1}};
     Mat3 result;
@@ -47,24 +47,24 @@ VELOX_HD inline Mat3 pointMass(const Body& a, const Body& b,
     return result;
 }
 
-VELOX_HD inline Mat3 angularMass(const Body& a, const Body& b) {
+MANIVECTA_HD inline Mat3 angularMass(const Body& a, const Body& b) {
     return {a.invInertiaMul({1,0,0}) + b.invInertiaMul({1,0,0}),
             a.invInertiaMul({0,1,0}) + b.invInertiaMul({0,1,0}),
             a.invInertiaMul({0,0,1}) + b.invInertiaMul({0,0,1})};
 }
 
-VELOX_HD inline Vec3 anchorVelocity(const Body& body, const Vec3& r) {
+MANIVECTA_HD inline Vec3 anchorVelocity(const Body& body, const Vec3& r) {
     return body.velocity + cross(body.angularVelocity, r);
 }
 
-VELOX_HD inline void applyImpulse(Body& body, const Vec3& r,
+MANIVECTA_HD inline void applyImpulse(Body& body, const Vec3& r,
                                   const Vec3& impulse, float sign) {
     if (!body.isDynamic() || body.isLocked()) return;
     body.velocity += impulse * (sign * body.solverInvMass());
     body.angularVelocity += body.invInertiaMul(cross(r, impulse)) * sign;
 }
 
-VELOX_HD inline void applyLinear(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void applyLinear(Joint& joint, Body& a, Body& b,
                                  const Vec3& ra, const Vec3& rb,
                                  const Vec3& impulse, float signA) {
     applyImpulse(a, ra, impulse, signA);
@@ -72,14 +72,14 @@ VELOX_HD inline void applyLinear(Joint& joint, Body& a, Body& b,
     joint.reactionLinearImpulse += impulse * signA;
 }
 
-VELOX_HD inline void applyAngular(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void applyAngular(Joint& joint, Body& a, Body& b,
                                   const Vec3& impulse, float signA = 1.0f) {
     if (a.isDynamic() && !a.isLocked()) a.angularVelocity += a.invInertiaMul(impulse) * signA;
     if (b.isDynamic() && !b.isLocked()) b.angularVelocity -= b.invInertiaMul(impulse) * signA;
     joint.reactionAngularImpulse += impulse * signA;
 }
 
-VELOX_HD inline void frame(const Joint& joint, const Body& a, const Body& b,
+MANIVECTA_HD inline void frame(const Joint& joint, const Body& a, const Body& b,
                            Vec3& xA, Vec3& yA, Vec3& zA,
                            Vec3& xB, Vec3& yB, Vec3& zB) {
     xA = normalize(rotate(a.orientation, joint.localAxisA));
@@ -92,7 +92,7 @@ VELOX_HD inline void frame(const Joint& joint, const Body& a, const Body& b,
     yB = cross(zB, xB);
 }
 
-VELOX_HD inline Quat matrixQuaternion(float m00, float m01, float m02,
+MANIVECTA_HD inline Quat matrixQuaternion(float m00, float m01, float m02,
                                       float m10, float m11, float m12,
                                       float m20, float m21, float m22) {
     Quat q;
@@ -117,7 +117,7 @@ VELOX_HD inline Quat matrixQuaternion(float m00, float m01, float m02,
     return normalize(q);
 }
 
-VELOX_HD inline Vec3 rotationVector(const Joint& joint,
+MANIVECTA_HD inline Vec3 rotationVector(const Joint& joint,
                                     const Body& a, const Body& b) {
     Vec3 xA, yA, zA, xB, yB, zB;
     frame(joint, a, b, xA, yA, zA, xB, yB, zB);
@@ -133,15 +133,15 @@ VELOX_HD inline Vec3 rotationVector(const Joint& joint,
     return v * (angle / sinHalf);
 }
 
-VELOX_HD inline float component(const Vec3& value, int axis) {
+MANIVECTA_HD inline float component(const Vec3& value, int axis) {
     return axis == 0 ? value.x : (axis == 1 ? value.y : value.z);
 }
 
-VELOX_HD inline float& component(Vec3& value, int axis) {
+MANIVECTA_HD inline float& component(Vec3& value, int axis) {
     return axis == 0 ? value.x : (axis == 1 ? value.y : value.z);
 }
 
-VELOX_HD inline void reset(Joint& joint) {
+MANIVECTA_HD inline void reset(Joint& joint) {
     joint.motorImpulse = 0.0f;
     joint.limitImpulse = 0.0f;
     joint.swingImpulse = 0.0f;
@@ -156,7 +156,7 @@ VELOX_HD inline void reset(Joint& joint) {
     joint.broken = false;
 }
 
-VELOX_HD inline void solveAngularFrame(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveAngularFrame(Joint& joint, Body& a, Body& b,
                                        float biasScale) {
     Vec3 xA, yA, zA, xB, yB, zB;
     frame(joint, a, b, xA, yA, zA, xB, yB, zB);
@@ -168,7 +168,7 @@ VELOX_HD inline void solveAngularFrame(Joint& joint, Body& a, Body& b,
     applyAngular(joint, a, b, impulse);
 }
 
-VELOX_HD inline void solveSixDof(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveSixDof(Joint& joint, Body& a, Body& b,
                                  const Vec3& ra, const Vec3& rb,
                                  const Vec3& pa, const Vec3& pb, float dt) {
     Vec3 xA, yA, zA, xB, yB, zB;
@@ -256,7 +256,7 @@ VELOX_HD inline void solveSixDof(Joint& joint, Body& a, Body& b,
     }
 }
 
-VELOX_HD inline void solvePrismatic(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solvePrismatic(Joint& joint, Body& a, Body& b,
                                     const Vec3& ra, const Vec3& rb,
                                     const Vec3& pa, const Vec3& pb, float dt) {
     Vec3 axis = normalize(rotate(a.orientation, joint.localAxisA));
@@ -314,7 +314,7 @@ VELOX_HD inline void solvePrismatic(Joint& joint, Body& a, Body& b,
         applyLinear(joint, a, b, ra, rb, axis * lambda, -1.0f);
 }
 
-VELOX_HD inline void solveHinge(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveHinge(Joint& joint, Body& a, Body& b,
                                 const Vec3& ra, const Vec3& rb,
                                 const Vec3& pa, const Vec3& pb, float dt) {
     Vec3 velocity = anchorVelocity(a, ra) - anchorVelocity(b, rb);
@@ -374,7 +374,7 @@ VELOX_HD inline void solveHinge(Joint& joint, Body& a, Body& b,
     if (lambda != 0.0f) applyAngular(joint, a, b, axisA * lambda);
 }
 
-VELOX_HD inline void solveConeTwist(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveConeTwist(Joint& joint, Body& a, Body& b,
                                     const Vec3& ra, const Vec3& rb,
                                     const Vec3& pa, const Vec3& pb, float dt) {
     Vec3 velocity = anchorVelocity(a, ra) - anchorVelocity(b, rb);
@@ -436,7 +436,7 @@ VELOX_HD inline void solveConeTwist(Joint& joint, Body& a, Body& b,
     if (lambda != 0.0f) applyAngular(joint, a, b, axisA * lambda);
 }
 
-VELOX_HD inline void solveWeld(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveWeld(Joint& joint, Body& a, Body& b,
                                const Vec3& ra, const Vec3& rb,
                                const Vec3& pa, const Vec3& pb, float dt) {
     // Linear: lock the anchor points together.
@@ -473,7 +473,7 @@ VELOX_HD inline void solveWeld(Joint& joint, Body& a, Body& b,
     }
 }
 
-VELOX_HD inline void solveWheel(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveWheel(Joint& joint, Body& a, Body& b,
                                 const Vec3& ra, const Vec3& rb,
                                 const Vec3& pa, const Vec3& pb, float dt) {
     // The wheel joint constrains body B (the wheel) to stay on a line defined
@@ -582,7 +582,7 @@ VELOX_HD inline void solveWheel(Joint& joint, Body& a, Body& b,
     }
 }
 
-VELOX_HD inline void solveRope(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solveRope(Joint& joint, Body& a, Body& b,
                                const Vec3& ra, const Vec3& rb,
                                const Vec3& pa, const Vec3& pb, float dt) {
     // Rope: only resists stretching beyond maxLength. Slack is free.
@@ -606,7 +606,7 @@ VELOX_HD inline void solveRope(Joint& joint, Body& a, Body& b,
     applyLinear(joint, a, b, ra, rb, n * lambda, 1.0f);
 }
 
-VELOX_HD inline void solvePulley(Joint& joint, Body& a, Body& b,
+MANIVECTA_HD inline void solvePulley(Joint& joint, Body& a, Body& b,
                                  const Vec3& ra, const Vec3& rb,
                                  const Vec3& pa, const Vec3& pb, float dt) {
     // Pulley: lengthA + ratio * lengthB = restTotal (constant).
@@ -650,7 +650,7 @@ VELOX_HD inline void solvePulley(Joint& joint, Body& a, Body& b,
     joint.reactionLinearImpulse += nA * lambda;
 }
 
-VELOX_HD inline void solveGear(Joint& joint, Body& a, Body& b, float dt) {
+MANIVECTA_HD inline void solveGear(Joint& joint, Body& a, Body& b, float dt) {
     // Gear: couples angular velocity about each body's local axis.
     // wB_dot_axisB = -gearRatio * wA_dot_axisA
     Vec3 axisA = normalize(rotate(a.orientation, joint.localAxisA));
@@ -679,7 +679,7 @@ VELOX_HD inline void solveGear(Joint& joint, Body& a, Body& b, float dt) {
     joint.reactionAngularImpulse += axisA * lambda;
 }
 
-VELOX_HD inline void solve(Joint& joint, Body& a, Body& b, float dt) {
+MANIVECTA_HD inline void solve(Joint& joint, Body& a, Body& b, float dt) {
     Vec3 ra = rotate(a.orientation, joint.localAnchorA);
     Vec3 rb = rotate(b.orientation, joint.localAnchorB);
     Vec3 pa = a.position + ra;
@@ -778,4 +778,4 @@ inline bool supported(const Joint& joint) {
     return (uint8_t)joint.type <= (uint8_t)JointType::Gear;
 }
 
-} // namespace velox::joint_solver
+} // namespace manivecta::joint_solver

@@ -1,4 +1,4 @@
-# Roadmap 27: Platform Coverage
+﻿# Roadmap 27: Platform Coverage
 
 ## Delivered
 
@@ -12,7 +12,7 @@
   platform and one architecture at compile time.
 - Made macOS coverage explicit in CI job names: `macos-15-intel` is the Intel
   lane and `macos-15` is the Apple Silicon ARM64 lane. Both CPU and strict
-  replay matrices configure with `VELOX_ENABLE_CUDA=OFF`, so CUDA is skipped
+  replay matrices configure with `MANIVECTA_ENABLE_CUDA=OFF`, so CUDA is skipped
   deliberately on unsupported platforms. These are GitHub's current standard
   hosted runner labels; the retired `macos-13` lane no longer receives jobs.
 

@@ -1,4 +1,4 @@
-# 04 — CCD Quality Controls
+﻿# 04 — CCD Quality Controls
 
 ## Goal
 
@@ -7,7 +7,7 @@ Expose per-body motion quality flags and tuning knobs so that performance-critic
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Per-body motion quality: controls how aggressively CCD and broad-phase
 // expansion are applied. Higher quality = more expensive but safer.
@@ -44,7 +44,7 @@ void setCcdDefaults(WorldCcdDefaults defaults);
 BodyCcdTuning ccdTuning() const;
 void setCcdTuning(BodyCcdTuning tuning);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

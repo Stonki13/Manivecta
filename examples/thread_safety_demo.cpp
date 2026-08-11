@@ -1,4 +1,4 @@
-#include "velox/velox.h"
+﻿#include "manivecta/velox.h"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -8,7 +8,7 @@
 
 namespace {
 
-bool finite(const velox::Vec3& value) {
+bool finite(const manivecta::Vec3& value) {
     return std::isfinite(value.x) && std::isfinite(value.y) &&
            std::isfinite(value.z);
 }
@@ -23,9 +23,9 @@ bool expect(bool condition, const char* message) {
 
 int main() {
     bool ok = true;
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
-    const velox::BodyId sphere = world.addSphere({0, 3, 0}, 0.5f, 1.0f);
+    const manivecta::BodyId sphere = world.addSphere({0, 3, 0}, 0.5f, 1.0f);
 
     std::atomic<bool> strictRejected{false};
     std::thread strictQuery([&] {
@@ -38,7 +38,7 @@ int main() {
     strictQuery.join();
     ok &= expect(strictRejected, "Strict policy must reject cross-thread queries");
 
-    world.setThreadSafetyPolicy(velox::ThreadSafetyPolicy::Relaxed);
+    world.setThreadSafetyPolicy(manivecta::ThreadSafetyPolicy::Relaxed);
     std::atomic<bool> relaxedQueryHit{false};
     std::thread relaxedQuery([&] {
         relaxedQueryHit = world.rayCast({0, 6, 0}, {0, -1, 0}, 12.0f).hit;
@@ -58,7 +58,7 @@ int main() {
     ok &= expect(relaxedMutationRejected,
                  "Relaxed policy must reject cross-thread mutations");
 
-    world.setThreadSafetyPolicy(velox::ThreadSafetyPolicy::Concurrent);
+    world.setThreadSafetyPolicy(manivecta::ThreadSafetyPolicy::Concurrent);
     std::atomic<bool> run{true};
     std::atomic<uint32_t> failures{0};
     std::vector<std::thread> readers;
@@ -67,7 +67,7 @@ int main() {
         readers.emplace_back([&] {
             try {
                 while (run.load(std::memory_order_relaxed)) {
-                    std::vector<velox::BodyId> overlaps;
+                    std::vector<manivecta::BodyId> overlaps;
                     (void)world.rayCast({0, 8, 0}, {0, -1, 0}, 16.0f);
                     world.overlapSphere({0, 1, 0}, 4.0f, overlaps);
                     if (!finite(world.bodyState(sphere).position))
@@ -86,7 +86,7 @@ int main() {
     run = false;
     for (std::thread& reader : readers) reader.join();
 
-    const velox::ThreadSafetyReport report = world.threadSafetyReport();
+    const manivecta::ThreadSafetyReport report = world.threadSafetyReport();
     ok &= expect(failures == 0, "concurrent query traffic must not fail");
     ok &= expect(report.queryCallsFromNonMainThread > 0,
                  "thread safety report must record cross-thread queries");

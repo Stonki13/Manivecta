@@ -1,4 +1,4 @@
-// gpu_debris_demo: a large-body/debris scene sized to land in the regime
+﻿// gpu_debris_demo: a large-body/debris scene sized to land in the regime
 // Phase 2's profiling showed CUDA actually wins in (dense dynamic-dynamic
 // contact scenes at 2000+ bodies) -- a weld-joint wall breaks apart under an
 // explosion into thousands of independent debris cubes, then piles up.
@@ -7,14 +7,14 @@
 // requirement); either way the smoke test only asserts correctness
 // (finite, bounded state), not a hard performance number, since CPU timing
 // varies far more across machines than "did the simulation stay sane."
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 int main() {
     World world(BackendType::Auto);

@@ -1,10 +1,10 @@
-#include "velox/sound.h"
+﻿#include "manivecta/sound.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 constexpr float kPi = 3.14159265358979323846f;
@@ -223,4 +223,4 @@ size_t PhysicsAudio::activeVoiceCount() const {
     return count;
 }
 
-} // namespace velox
+} // namespace manivecta

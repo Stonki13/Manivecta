@@ -1,9 +1,9 @@
-#include "velox/vehicle.h"
+﻿#include "manivecta/vehicle.h"
 
 #include <algorithm>
 #include <cmath>
 
-namespace velox {
+namespace manivecta {
 namespace {
 
 constexpr float kPi = 3.14159265358979323846f;
@@ -432,4 +432,4 @@ void Vehicle::Step(float dt) {
     }
 }
 
-} // namespace velox
+} // namespace manivecta

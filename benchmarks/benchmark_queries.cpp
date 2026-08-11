@@ -1,4 +1,4 @@
-// Scene-query benchmark.
+﻿// Scene-query benchmark.
 //
 // Queries (raycasts, overlaps, shape casts) run outside step(), so they are
 // timed directly rather than read from StepStats. Each measured iteration
@@ -12,7 +12,7 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <string>
 #include <vector>
@@ -31,7 +31,7 @@ float rand01(uint32_t& state) {
 }
 
 BenchResult runRaycast(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::staticField(world, bodyCount);
 
     BenchConfig config;
@@ -44,10 +44,10 @@ BenchResult runRaycast(const Options& opts, int bodyCount) {
         uint32_t state = 12345u;
         return timeMs([&]() {
             for (int i = 0; i < kBatch; ++i) {
-                velox::Vec3 origin{(rand01(state) - 0.5f) * 60.0f,
+                manivecta::Vec3 origin{(rand01(state) - 0.5f) * 60.0f,
                                    5.0f + rand01(state) * 5.0f,
                                    (rand01(state) - 0.5f) * 60.0f};
-                velox::Vec3 dir{(rand01(state) - 0.5f), -1.0f,
+                manivecta::Vec3 dir{(rand01(state) - 0.5f), -1.0f,
                                 (rand01(state) - 0.5f)};
                 (void)world.rayCast(origin, dir, 100.0f);
             }
@@ -58,9 +58,9 @@ BenchResult runRaycast(const Options& opts, int bodyCount) {
 }
 
 BenchResult runOverlap(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::staticField(world, bodyCount);
-    std::vector<velox::BodyId> hits;
+    std::vector<manivecta::BodyId> hits;
 
     BenchConfig config;
     config.name = "queries/overlap_sphere_" + std::to_string(bodyCount);
@@ -72,7 +72,7 @@ BenchResult runOverlap(const Options& opts, int bodyCount) {
         uint32_t state = 98765u;
         return timeMs([&]() {
             for (int i = 0; i < kBatch; ++i) {
-                velox::Vec3 center{(rand01(state) - 0.5f) * 60.0f, 0.0f,
+                manivecta::Vec3 center{(rand01(state) - 0.5f) * 60.0f, 0.0f,
                                    (rand01(state) - 0.5f) * 60.0f};
                 hits.clear();
                 world.overlapSphere(center, 3.0f, hits);
@@ -84,7 +84,7 @@ BenchResult runOverlap(const Options& opts, int bodyCount) {
 }
 
 BenchResult runSphereCast(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::staticField(world, bodyCount);
 
     BenchConfig config;
@@ -97,9 +97,9 @@ BenchResult runSphereCast(const Options& opts, int bodyCount) {
         uint32_t state = 55555u;
         return timeMs([&]() {
             for (int i = 0; i < kBatch; ++i) {
-                velox::Vec3 center{(rand01(state) - 0.5f) * 60.0f, 1.0f,
+                manivecta::Vec3 center{(rand01(state) - 0.5f) * 60.0f, 1.0f,
                                    (rand01(state) - 0.5f) * 60.0f};
-                velox::Vec3 dir{(rand01(state) - 0.5f), 0.0f,
+                manivecta::Vec3 dir{(rand01(state) - 0.5f), 0.0f,
                                 (rand01(state) - 0.5f)};
                 (void)world.sphereCast(center, 0.5f, dir, 50.0f);
             }

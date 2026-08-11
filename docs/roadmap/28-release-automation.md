@@ -1,4 +1,4 @@
-# 28 — Release Automation
+﻿# 28 — Release Automation
 
 ## Goal
 
@@ -11,7 +11,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 // scripts, and version management infrastructure.
 
 // Version extraction macro (used in CMake to read version from version.h):
-// VELOX_VERSION_MAJOR, VELOX_VERSION_MINOR, VELOX_VERSION_PATCH
+// MANIVECTA_VERSION_MAJOR, MANIVECTA_VERSION_MINOR, MANIVECTA_VERSION_PATCH
 // These are set by cmake/version.cmake at configure time.
 
 ```
@@ -73,7 +73,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 1. **Release build:** Run `scripts/build_release.py` for a test version (e.g., `v0.9.1-test`). Verify that zip files are produced for all platforms and contain the expected files.
 2. **vcpkg install:** Install Velox via vcpkg from the test release; verify that `find_package(velox)` works in a consumer project.
 3. **Conan install:** Install Velox via Conan from the test release; verify that the package is available and links correctly.
-4. **Version consistency:** The version in `include/velox/version.h` matches the GitHub release tag and the version reported by `velox::versionString()`.
+4. **Version consistency:** The version in `include/velox/version.h` matches the GitHub release tag and the version reported by `manivecta::versionString()`.
 
 ## Acceptance
 

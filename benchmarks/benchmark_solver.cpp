@@ -1,4 +1,4 @@
-// Constraint solver benchmark.
+﻿// Constraint solver benchmark.
 //
 // Measures the two solver stages the engine times separately:
 //
@@ -13,7 +13,7 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/velox.h>
 
 #include <string>
 
@@ -23,14 +23,14 @@ namespace {
 
 BenchResult runContactSolver(const Options& opts, int bodyCount,
                              int velocityIterations) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::sphereRain(world, bodyCount);
 
-    velox::SolverOptions solver = world.solverOptions();
+    manivecta::SolverOptions solver = world.solverOptions();
     solver.velocityIterations = velocityIterations;
     world.setSolverOptions(solver);
 
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "solver/contact_" + std::to_string(bodyCount) + "_it" +
@@ -51,9 +51,9 @@ BenchResult runContactSolver(const Options& opts, int bodyCount,
 }
 
 BenchResult runJointSolver(const Options& opts, int jointCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::jointFan(world, jointCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "solver/joints_" + std::to_string(jointCount);
