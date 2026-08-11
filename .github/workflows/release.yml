@@ -23,7 +23,7 @@ jobs:
       - name: Configure CPU package
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DVELOX_ENABLE_CUDA=OFF -DVELOX_BUILD_EXAMPLES=OFF
+          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Install

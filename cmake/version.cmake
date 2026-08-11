@@ -3,7 +3,7 @@
     foreach(component Major Minor Patch)
         string(REGEX MATCH "kVersion${component} = ([0-9]+)" match "${contents}")
         if(NOT match)
-            message(FATAL_ERROR "velox: failed to read kVersion${component} from ${header}")
+            message(FATAL_ERROR "manivecta: failed to read kVersion${component} from ${header}")
         endif()
         set(version_${component} "${CMAKE_MATCH_1}")
     endforeach()

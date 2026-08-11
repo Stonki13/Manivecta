@@ -32,9 +32,9 @@ compile_commands.json
 coverage/
 benchmark-results/
 benchmark-output/
-velox-*.zip
-velox-*.sha256
-velox-package-smoke.zip
+manivecta-*.zip
+manivecta-*.sha256
+manivecta-package-smoke.zip
 
 # Generated documentation and language caches
 /docs/api-reference/

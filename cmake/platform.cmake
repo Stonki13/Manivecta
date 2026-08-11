@@ -4,7 +4,7 @@
 function(MANIVECTA_configure_platform target)
     if(APPLE)
         target_compile_definitions(${target} PUBLIC MANIVECTA_CMAKE_PLATFORM_MACOS=1)
-        message(STATUS "velox: macOS portable CPU build (CUDA disabled when unavailable)")
+        message(STATUS "manivecta: macOS portable CPU build (CUDA disabled when unavailable)")
     elseif(WIN32)
         target_compile_definitions(${target} PUBLIC MANIVECTA_CMAKE_PLATFORM_WINDOWS=1)
     elseif(UNIX)

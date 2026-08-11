@@ -24,9 +24,9 @@ jobs:
       - name: Configure CUDA build
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DVELOX_ENABLE_CUDA=ON
-          -DVELOX_CUDA_ARCHITECTURES=${{ inputs.cuda_architectures }}
-          -DVELOX_BUILD_SANDBOX=OFF -DVELOX_BUILD_DIFFTEST=OFF
+          -DMANIVECTA_ENABLE_CUDA=ON
+          -DMANIVECTA_CUDA_ARCHITECTURES=${{ inputs.cuda_architectures }}
+          -DMANIVECTA_BUILD_SANDBOX=OFF -DMANIVECTA_BUILD_DIFFTEST=OFF
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Require CUDA execution and CPU/CUDA parity
