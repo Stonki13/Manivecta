@@ -14,7 +14,7 @@
 //
 // Fixed 60 FPS timestep; a side view (water line + tank floor + bodies) is
 // printed every second.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

@@ -1,6 +1,6 @@
 ﻿#include "doctest.h"
 #include <manivecta/thread_safety.h>
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <atomic>
 #include <thread>

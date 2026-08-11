@@ -1,4 +1,4 @@
-﻿#include "manivecta/velox.h"
+﻿#include <manivecta/manivecta.h>
 #include <cstdio>
 
 int main() {

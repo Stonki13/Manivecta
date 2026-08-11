@@ -1,5 +1,5 @@
 ﻿#include "doctest.h"
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <cmath>
 
 using namespace manivecta;

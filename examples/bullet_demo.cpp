@@ -1,7 +1,7 @@
 ﻿// Proof of the no-tunneling claim: fire a tiny sphere at 2 km/s at the ground.
 // A discrete engine at 60 Hz would move it ~33 m per step and skip straight
 // through. Velox's CCD catches the impact mid-step and it bounces.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <cstdio>
 
 int main() {

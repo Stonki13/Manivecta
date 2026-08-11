@@ -5,7 +5,7 @@
 // Run it, then open the produced "MANIVECTA_profiler_trace.json" in
 // chrome://tracing or https://ui.perfetto.dev to see the zone hierarchy.
 
-#include "manivecta/velox.h"
+#include <manivecta/manivecta.h>
 #include "manivecta/profiler.h"
 
 #include <cstdio>

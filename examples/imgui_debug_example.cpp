@@ -20,7 +20,7 @@
 
 #include "imgui_debug_draw.h"
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cstdio>
 

@@ -2,7 +2,7 @@
 // Tests face extraction, polygon clipping, and feature ID persistence.
 
 #include "../src/narrowphase.h"
-#include "../include/velox/world.h"
+#include "../include/manivecta/world.h"
 #include <cstdio>
 #include <cmath>
 #include <cstring>

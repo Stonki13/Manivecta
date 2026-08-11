@@ -3,7 +3,7 @@
 //   B) sphere rain onto a procedurally bumpy triangle-mesh terrain (BVH)
 //   C) independent distance constraints (joint solver throughput)
 //   D) many disjoint static mesh islands (mesh broad-phase pruning)
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>

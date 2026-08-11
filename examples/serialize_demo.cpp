@@ -1,7 +1,7 @@
 ﻿// Serialization (roadmap 18) verification: bitwise round trip, resume
 // determinism, container pack/unpack, version rejection, and replay
 // verification incl. tamper detection.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cstdio>
 #include <cstring>

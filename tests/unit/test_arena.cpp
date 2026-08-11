@@ -1,6 +1,6 @@
 ﻿#include "doctest.h"
 #include <manivecta/arena.h>
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <algorithm>
 #include <atomic>
 #include <cstdint>

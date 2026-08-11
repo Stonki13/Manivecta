@@ -6,7 +6,7 @@
 // measure. The layouts mirror the scenes in examples/benchmark.cpp so results
 // are comparable with the historical CPU/CUDA benchmark.
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdint>

@@ -1,5 +1,5 @@
-﻿#include "manivecta/MANIVECTA_c.h"
-#include "manivecta/velox.h"
+﻿#include <manivecta/manivecta_c.h>
+#include "manivecta/manivecta.h"
 #include <new>
 
 using namespace manivecta;

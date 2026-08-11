@@ -13,7 +13,7 @@
 //     pile of independent rigid bodies.
 //
 // Fixed 60 FPS timestep; an ASCII side view is printed every half second.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

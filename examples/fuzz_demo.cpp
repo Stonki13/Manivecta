@@ -11,7 +11,7 @@
 //   4. identical (seed, scene) runs produce identical trajectories on the
 //      serial CPU backend (local determinism)
 //   5. soak: piles eventually sleep and stay asleep, with zero drift after
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

@@ -1,6 +1,6 @@
 ﻿// A compact catalogue of Velox joint types. Each independent assembly uses
 // a static anchor so the example remains stable and easy to inspect.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

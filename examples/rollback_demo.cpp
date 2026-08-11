@@ -2,7 +2,7 @@
 // a "client" predicts locally, a "server" simulates authoritatively with a
 // late input, and the client rewinds via RollbackBuffer + re-simulates once
 // it detects a canonical-hash mismatch against the server's snapshot.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <manivecta/rollback.h>
 
 #include <cstdio>

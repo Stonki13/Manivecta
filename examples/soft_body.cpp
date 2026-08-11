@@ -13,7 +13,7 @@
 //
 // Fixed 60 FPS timestep; the bounding height (squash) and an ASCII view are
 // printed every half second.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

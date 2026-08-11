@@ -15,7 +15,7 @@
 //
 // Fixed 60 FPS timestep; an ASCII side profile (along the direction of
 // travel) is printed every half second.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

@@ -9,7 +9,7 @@
 // OpenGL/Vulkan/ImGui; see docs/debugging.md and examples/imgui_debug_draw.h.
 
 #include <manivecta/debug_draw.h>
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cstdio>
 #include <set>

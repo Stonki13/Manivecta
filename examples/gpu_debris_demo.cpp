@@ -7,7 +7,7 @@
 // requirement); either way the smoke test only asserts correctness
 // (finite, bounded state), not a hard performance number, since CPU timing
 // varies far more across machines than "did the simulation stay sane."
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

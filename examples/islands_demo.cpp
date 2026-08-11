@@ -5,7 +5,7 @@
 //  2. Mode toggle: Sequential mode on the pool must also match.
 //  3. Speedup: the parallel solve should not be slower than sequential on a
 //     many-island workload (informational; hard-fails only on determinism).
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <chrono>
 #include <cstdio>

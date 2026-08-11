@@ -13,7 +13,7 @@
 //
 // Fixed 60 FPS timestep; a side-view cross-section (with the sphere drawn as
 // a circle) is printed every second.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

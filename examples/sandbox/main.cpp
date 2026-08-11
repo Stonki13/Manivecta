@@ -2,7 +2,7 @@
 #include "renderer.h"
 #include "window.h"
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <algorithm>
 #include <array>

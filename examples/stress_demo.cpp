@@ -1,6 +1,6 @@
 ﻿// Stress tests for Predictive Contact Sweeping — each case targets a classic
 // CCD failure mode. Exits nonzero if any invariant is violated.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include "../src/gjk.h"
 #include <algorithm>
 #include <cmath>

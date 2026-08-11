@@ -1,6 +1,6 @@
 ﻿#include "diff_test.h"
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <stdexcept>
 

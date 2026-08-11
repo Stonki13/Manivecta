@@ -8,7 +8,7 @@
 // within a loose behavioral tolerance -- this is a cross-backend numerical
 // comparison, not a bitwise determinism check (see tests/difftest for that
 // convention against Jolt).
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <algorithm>
 #include <cmath>

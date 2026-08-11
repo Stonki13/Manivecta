@@ -13,7 +13,7 @@
 //
 // The simulation runs on a fixed 60 FPS timestep and prints an ASCII side
 // view every half second so the swinging chain is visible in the console.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

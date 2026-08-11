@@ -1,5 +1,5 @@
 ﻿#include "doctest.h"
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <manivecta/serialization_v2.h>
 
 #include <chrono>

@@ -8,7 +8,7 @@
 // (exit 0, message) when the library was built without MANIVECTA_ENABLE_VULKAN
 // or no Vulkan driver/device is present, matching cuda_recovery_demo's
 // convention.
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>

@@ -10,7 +10,7 @@
 //   cycles: number of full scenario cycles (default 10, ~30 s each = ~5 min).
 //           Use a large value (e.g. 720) for a multi-hour soak test.
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 #include <cstdio>
 #include <cmath>
 #include <cstdlib>

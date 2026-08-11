@@ -12,7 +12,7 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <manivecta/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <string>
 

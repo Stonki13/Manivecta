@@ -191,7 +191,7 @@ write_basic_package_version_file(
     COMPATIBILITY SameMajorVersion)
 install(EXPORT ManivectaTargets
     FILE ManivectaTargets.cmake
-    namespace manivecta::
+    NAMESPACE manivecta::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Manivecta)
 install(FILES
     ${CMAKE_CURRENT_BINARY_DIR}/ManivectaConfig.cmake
