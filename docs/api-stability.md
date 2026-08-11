@@ -78,8 +78,8 @@ Consumers can embed layout assertions in their own code:
 #include <manivecta/api_version.h>
 #include <manivecta/MANIVECTA_c.h>
 
-MANIVECTA_ABI_CHECK_SIZE(MANIVECTA_Vec3, 12);
-MANIVECTA_ABI_CHECK_ALIGN(MANIVECTA_Vec3, 4);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Vec3, 12);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Vec3, 4);
 MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_RayHit, distance, 12);
 ```
 
@@ -172,7 +172,7 @@ if (!MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0))) {
     // handle incompatibility
 }
 
-MANIVECTA_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
+manivecta_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
 api.World_Step(w, 1.0f / 60.0f);
 api.World_Destroy(w);
 ```
@@ -183,13 +183,13 @@ Legacy call signatures are preserved as inline `_Legacy` wrappers:
 
 ```c
 // Old: int backend selector
-MANIVECTA_World* w = MANIVECTA_World_Create_Legacy(1);
+manivecta_World* w = manivecta_World_Create_Legacy(1);
 
 // Old: double timestep
-MANIVECTA_World_Step_Legacy(w, 1.0 / 60.0);
+manivecta_World_Step_Legacy(w, 1.0 / 60.0);
 
 // Old: three-float gravity
-MANIVECTA_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
+manivecta_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
 ```
 
 These shims carry deprecation warnings and will be removed in the next major

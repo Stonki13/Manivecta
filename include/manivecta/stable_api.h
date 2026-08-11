@@ -22,7 +22,7 @@
  *     fprintf(stderr, "Incompatible Manivecta runtime\n");
  *     return 1;
  * }
- * MANIVECTA_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
+ * manivecta_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
  * api.World_Step(w, 1.0f / 60.0f);
  * api.World_Destroy(w);
  * @endcode
@@ -59,59 +59,59 @@ typedef struct MANIVECTA_Api {
     uint32_t version_patch;
 
     /* World lifecycle */
-    MANIVECTA_World* (*World_Create)(MANIVECTA_BackendType backend);
-    void         (*World_Destroy)(MANIVECTA_World* world);
-    void         (*World_Step)(MANIVECTA_World* world, float dt);
-    void         (*World_SetGravity)(MANIVECTA_World* world, MANIVECTA_Vec3 gravity);
-    void         (*World_SetSubsteps)(MANIVECTA_World* world, int substeps);
+    manivecta_World* (*World_Create)(manivecta_BackendType backend);
+    void         (*World_Destroy)(manivecta_World* world);
+    void         (*World_Step)(manivecta_World* world, float dt);
+    void         (*World_SetGravity)(manivecta_World* world, manivecta_Vec3 gravity);
+    void         (*World_SetSubsteps)(manivecta_World* world, int substeps);
 
     /* Body creation */
-    MANIVECTA_BodyId (*World_AddSphere)(MANIVECTA_World* w, MANIVECTA_Vec3 pos, float radius, float mass);
-    MANIVECTA_BodyId (*World_AddBox)(MANIVECTA_World* w, MANIVECTA_Vec3 pos, MANIVECTA_Vec3 half, float mass);
-    MANIVECTA_BodyId (*World_AddCapsule)(MANIVECTA_World* w, MANIVECTA_Vec3 pos, float r, float hh, float mass);
-    MANIVECTA_BodyId (*World_AddCylinder)(MANIVECTA_World* w, MANIVECTA_Vec3 pos, float r, float hh, float mass);
-    MANIVECTA_BodyId (*World_AddCone)(MANIVECTA_World* w, MANIVECTA_Vec3 pos, float r, float h, float mass);
-    MANIVECTA_BodyId (*World_AddStaticPlane)(MANIVECTA_World* w, MANIVECTA_Vec3 normal, float offset);
-    void         (*World_RemoveBody)(MANIVECTA_World* w, MANIVECTA_BodyId body);
+    manivecta_BodyId (*World_AddSphere)(manivecta_World* w, manivecta_Vec3 pos, float radius, float mass);
+    manivecta_BodyId (*World_AddBox)(manivecta_World* w, manivecta_Vec3 pos, manivecta_Vec3 half, float mass);
+    manivecta_BodyId (*World_AddCapsule)(manivecta_World* w, manivecta_Vec3 pos, float r, float hh, float mass);
+    manivecta_BodyId (*World_AddCylinder)(manivecta_World* w, manivecta_Vec3 pos, float r, float hh, float mass);
+    manivecta_BodyId (*World_AddCone)(manivecta_World* w, manivecta_Vec3 pos, float r, float h, float mass);
+    manivecta_BodyId (*World_AddStaticPlane)(manivecta_World* w, manivecta_Vec3 normal, float offset);
+    void         (*World_RemoveBody)(manivecta_World* w, manivecta_BodyId body);
 
     /* Body accessors */
-    MANIVECTA_Vec3   (*Body_GetPosition)(MANIVECTA_World* w, MANIVECTA_BodyId b);
-    MANIVECTA_Quat   (*Body_GetOrientation)(MANIVECTA_World* w, MANIVECTA_BodyId b);
-    MANIVECTA_Vec3   (*Body_GetVelocity)(MANIVECTA_World* w, MANIVECTA_BodyId b);
-    MANIVECTA_Vec3   (*Body_GetAngularVelocity)(MANIVECTA_World* w, MANIVECTA_BodyId b);
-    void         (*Body_SetPosition)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 pos);
-    void         (*Body_SetOrientation)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Quat q);
-    void         (*Body_SetVelocity)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 vel);
-    void         (*Body_SetAngularVelocity)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 w_vel);
-    void         (*Body_ApplyForce)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 force);
-    void         (*Body_ApplyTorque)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 torque);
-    void         (*Body_ApplyImpulse)(MANIVECTA_World* w, MANIVECTA_BodyId b, MANIVECTA_Vec3 impulse);
-    float        (*Body_GetMass)(MANIVECTA_World* w, MANIVECTA_BodyId b);
-    void         (*Body_SetMass)(MANIVECTA_World* w, MANIVECTA_BodyId b, float mass);
-    MANIVECTA_ShapeType (*Body_GetShapeType)(MANIVECTA_World* w, MANIVECTA_BodyId b);
+    manivecta_Vec3   (*Body_GetPosition)(manivecta_World* w, manivecta_BodyId b);
+    manivecta_Quat   (*Body_GetOrientation)(manivecta_World* w, manivecta_BodyId b);
+    manivecta_Vec3   (*Body_GetVelocity)(manivecta_World* w, manivecta_BodyId b);
+    manivecta_Vec3   (*Body_GetAngularVelocity)(manivecta_World* w, manivecta_BodyId b);
+    void         (*Body_SetPosition)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 pos);
+    void         (*Body_SetOrientation)(manivecta_World* w, manivecta_BodyId b, manivecta_Quat q);
+    void         (*Body_SetVelocity)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 vel);
+    void         (*Body_SetAngularVelocity)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 w_vel);
+    void         (*Body_ApplyForce)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 force);
+    void         (*Body_ApplyTorque)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 torque);
+    void         (*Body_ApplyImpulse)(manivecta_World* w, manivecta_BodyId b, manivecta_Vec3 impulse);
+    float        (*Body_GetMass)(manivecta_World* w, manivecta_BodyId b);
+    void         (*Body_SetMass)(manivecta_World* w, manivecta_BodyId b, float mass);
+    manivecta_ShapeType (*Body_GetShapeType)(manivecta_World* w, manivecta_BodyId b);
 
     /* Queries */
-    MANIVECTA_RayHit (*World_Raycast)(MANIVECTA_World* w, MANIVECTA_Vec3 origin, MANIVECTA_Vec3 dir, float maxDist);
+    manivecta_RayHit (*World_Raycast)(manivecta_World* w, manivecta_Vec3 origin, manivecta_Vec3 dir, float maxDist);
 
     /* Joints */
-    MANIVECTA_JointId (*World_AddBallJoint)(MANIVECTA_World* w, MANIVECTA_BodyId a, MANIVECTA_BodyId b, MANIVECTA_Vec3 anchor);
-    MANIVECTA_JointId (*World_AddHingeJoint)(MANIVECTA_World* w, MANIVECTA_BodyId a, MANIVECTA_BodyId b, MANIVECTA_Vec3 anchor, MANIVECTA_Vec3 axis);
-    MANIVECTA_JointId (*World_AddDistanceJoint)(MANIVECTA_World* w, MANIVECTA_BodyId a, MANIVECTA_BodyId b, MANIVECTA_Vec3 anchorA, MANIVECTA_Vec3 anchorB);
-    MANIVECTA_JointId (*World_AddMotorJoint)(MANIVECTA_World* w, MANIVECTA_BodyId a, MANIVECTA_BodyId b, MANIVECTA_Vec3 anchorA, MANIVECTA_Vec3 anchorB, float maxForce, float maxTorque);
-    void          (*World_RemoveJoint)(MANIVECTA_World* w, MANIVECTA_JointId joint);
+    manivecta_JointId (*World_AddBallJoint)(manivecta_World* w, manivecta_BodyId a, manivecta_BodyId b, manivecta_Vec3 anchor);
+    manivecta_JointId (*World_AddHingeJoint)(manivecta_World* w, manivecta_BodyId a, manivecta_BodyId b, manivecta_Vec3 anchor, manivecta_Vec3 axis);
+    manivecta_JointId (*World_AddDistanceJoint)(manivecta_World* w, manivecta_BodyId a, manivecta_BodyId b, manivecta_Vec3 anchorA, manivecta_Vec3 anchorB);
+    manivecta_JointId (*World_AddMotorJoint)(manivecta_World* w, manivecta_BodyId a, manivecta_BodyId b, manivecta_Vec3 anchorA, manivecta_Vec3 anchorB, float maxForce, float maxTorque);
+    void          (*World_RemoveJoint)(manivecta_World* w, manivecta_JointId joint);
 
     /* Effects */
-    void (*World_Explode)(MANIVECTA_World* w, MANIVECTA_Vec3 origin, float radius, float impulse);
+    void (*World_Explode)(manivecta_World* w, manivecta_Vec3 origin, float radius, float impulse);
 
     /* Replay */
-    MANIVECTA_ReplayRecording* (*ReplayRecording_Create)(void);
-    void     (*ReplayRecording_Destroy)(MANIVECTA_ReplayRecording* rec);
-    void     (*ReplayRecording_Begin)(MANIVECTA_ReplayRecording* rec, MANIVECTA_World* w, float dt);
-    void     (*ReplayRecording_RecordFrame)(MANIVECTA_ReplayRecording* rec, MANIVECTA_World* w);
-    uint64_t (*ReplayRecording_Verify)(MANIVECTA_ReplayRecording* rec, float posTol, float velTol);
+    manivecta_ReplayRecording* (*ReplayRecording_Create)(void);
+    void     (*ReplayRecording_Destroy)(manivecta_ReplayRecording* rec);
+    void     (*ReplayRecording_Begin)(manivecta_ReplayRecording* rec, manivecta_World* w, float dt);
+    void     (*ReplayRecording_RecordFrame)(manivecta_ReplayRecording* rec, manivecta_World* w);
+    uint64_t (*ReplayRecording_Verify)(manivecta_ReplayRecording* rec, float posTol, float velTol);
 
     /* --- Version 1.1.0 (future — append here) --- */
-    /* void (*World_StepFixed)(MANIVECTA_World* w); */
+    /* void (*World_StepFixed)(manivecta_World* w); */
 
 } MANIVECTA_Api;
 
@@ -173,29 +173,29 @@ const char* MANIVECTA_Api_VersionString(const MANIVECTA_Api* api);
 
 /**
  * @brief Legacy world creation (pre-1.0 used an int backend selector).
- * @deprecated Use MANIVECTA_World_Create with a MANIVECTA_BackendType enum.
+ * @deprecated Use manivecta_World_Create with a manivecta_BackendType enum.
  */
-static inline MANIVECTA_World* MANIVECTA_World_Create_Legacy(int backendInt) {
-    return MANIVECTA_World_Create((MANIVECTA_BackendType)backendInt);
+static inline manivecta_World* manivecta_World_Create_Legacy(int backendInt) {
+    return manivecta_World_Create((manivecta_BackendType)backendInt);
 }
 
 /**
  * @brief Legacy step that took a double timestep.
- * @deprecated Use MANIVECTA_World_Step with a float dt.
+ * @deprecated Use manivecta_World_Step with a float dt.
  */
-static inline void MANIVECTA_World_Step_Legacy(MANIVECTA_World* world, double dt) {
-    MANIVECTA_World_Step(world, (float)dt);
+static inline void manivecta_World_Step_Legacy(manivecta_World* world, double dt) {
+    manivecta_World_Step(world, (float)dt);
 }
 
 /**
  * @brief Legacy gravity setter that took three floats instead of a Vec3.
- * @deprecated Use MANIVECTA_World_SetGravity with a MANIVECTA_Vec3.
+ * @deprecated Use manivecta_World_SetGravity with a manivecta_Vec3.
  */
-static inline void MANIVECTA_World_SetGravity_Legacy(MANIVECTA_World* world,
+static inline void manivecta_World_SetGravity_Legacy(manivecta_World* world,
                                                   float gx, float gy, float gz) {
-    MANIVECTA_Vec3 g;
+    manivecta_Vec3 g;
     g.x = gx; g.y = gy; g.z = gz;
-    MANIVECTA_World_SetGravity(world, g);
+    manivecta_World_SetGravity(world, g);
 }
 
 /** @} */ /* Compatibility shims */

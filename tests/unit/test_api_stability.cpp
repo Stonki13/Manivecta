@@ -34,27 +34,27 @@ static_assert(MANIVECTA_ABI_COMPATIBLE_SINCE <= MANIVECTA_VERSION,
 // =========================================================================
 
 // Vec3: 3 floats, no padding.
-MANIVECTA_ABI_CHECK_SIZE(MANIVECTA_Vec3, 12);
-MANIVECTA_ABI_CHECK_ALIGN(MANIVECTA_Vec3, 4);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Vec3, x, 0);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Vec3, y, 4);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Vec3, z, 8);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Vec3, 12);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Vec3, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, x, 0);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, y, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, z, 8);
 
 // Quat: 4 floats, no padding.
-MANIVECTA_ABI_CHECK_SIZE(MANIVECTA_Quat, 16);
-MANIVECTA_ABI_CHECK_ALIGN(MANIVECTA_Quat, 4);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Quat, x, 0);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Quat, y, 4);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Quat, z, 8);
-MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_Quat, w, 12);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Quat, 16);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Quat, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, x, 0);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, y, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, z, 8);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, w, 12);
 
 // BodyId / JointId are uint64_t.
-static_assert(sizeof(MANIVECTA_BodyId) == 8, "MANIVECTA_BodyId must be 8 bytes");
+static_assert(sizeof(manivecta_BodyId) == 8, "manivecta_BodyId must be 8 bytes");
 static_assert(sizeof(MANIVECTA_JointId) == 8, "MANIVECTA_JointId must be 8 bytes");
 
 // Enum underlying sizes.
-static_assert(sizeof(MANIVECTA_BackendType) == sizeof(int), "BackendType size");
-static_assert(sizeof(MANIVECTA_ShapeType) == sizeof(int), "ShapeType size");
+static_assert(sizeof(manivecta_BackendType) == sizeof(int), "BackendType size");
+static_assert(sizeof(manivecta_ShapeType) == sizeof(int), "ShapeType size");
 
 // =========================================================================
 // Version compatibility tests
@@ -111,21 +111,21 @@ TEST_CASE("isAbiCompatible accepts versions in range") {
 // ABI layout tests (runtime checks that mirror the static_asserts)
 // =========================================================================
 
-TEST_CASE("MANIVECTA_Vec3 layout") {
-    CHECK(sizeof(MANIVECTA_Vec3) == 12);
-    CHECK(alignof(MANIVECTA_Vec3) == 4);
-    CHECK(offsetof(MANIVECTA_Vec3, x) == 0);
-    CHECK(offsetof(MANIVECTA_Vec3, y) == 4);
-    CHECK(offsetof(MANIVECTA_Vec3, z) == 8);
+TEST_CASE("manivecta_Vec3 layout") {
+    CHECK(sizeof(manivecta_Vec3) == 12);
+    CHECK(alignof(manivecta_Vec3) == 4);
+    CHECK(offsetof(manivecta_Vec3, x) == 0);
+    CHECK(offsetof(manivecta_Vec3, y) == 4);
+    CHECK(offsetof(manivecta_Vec3, z) == 8);
 }
 
-TEST_CASE("MANIVECTA_Quat layout") {
-    CHECK(sizeof(MANIVECTA_Quat) == 16);
-    CHECK(alignof(MANIVECTA_Quat) == 4);
-    CHECK(offsetof(MANIVECTA_Quat, x) == 0);
-    CHECK(offsetof(MANIVECTA_Quat, y) == 4);
-    CHECK(offsetof(MANIVECTA_Quat, z) == 8);
-    CHECK(offsetof(MANIVECTA_Quat, w) == 12);
+TEST_CASE("manivecta_Quat layout") {
+    CHECK(sizeof(manivecta_Quat) == 16);
+    CHECK(alignof(manivecta_Quat) == 4);
+    CHECK(offsetof(manivecta_Quat, x) == 0);
+    CHECK(offsetof(manivecta_Quat, y) == 4);
+    CHECK(offsetof(manivecta_Quat, z) == 8);
+    CHECK(offsetof(manivecta_Quat, w) == 12);
 }
 
 TEST_CASE("MANIVECTA_RayHit layout stability") {
@@ -281,15 +281,15 @@ TEST_CASE("MANIVECTA_Api vtable function pointers match direct C API") {
     CHECK(api.World_Raycast != nullptr);
 #else
     CHECK(reinterpret_cast<void*>(api.World_Create) ==
-          reinterpret_cast<void*>(MANIVECTA_World_Create));
+          reinterpret_cast<void*>(manivecta_World_Create));
     CHECK(reinterpret_cast<void*>(api.World_Destroy) ==
-          reinterpret_cast<void*>(MANIVECTA_World_Destroy));
+          reinterpret_cast<void*>(manivecta_World_Destroy));
     CHECK(reinterpret_cast<void*>(api.World_Step) ==
-          reinterpret_cast<void*>(MANIVECTA_World_Step));
+          reinterpret_cast<void*>(manivecta_World_Step));
     CHECK(reinterpret_cast<void*>(api.Body_GetPosition) ==
-          reinterpret_cast<void*>(MANIVECTA_Body_GetPosition));
+          reinterpret_cast<void*>(manivecta_Body_GetPosition));
     CHECK(reinterpret_cast<void*>(api.World_Raycast) ==
-          reinterpret_cast<void*>(MANIVECTA_World_Raycast));
+          reinterpret_cast<void*>(manivecta_World_Raycast));
 #endif
 }
 
@@ -300,11 +300,11 @@ TEST_CASE("MANIVECTA_Api vtable is functional end-to-end") {
     MANIVECTA_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
     REQUIRE(w != nullptr);
 
-    MANIVECTA_Vec3 gravity = {0.0f, -9.81f, 0.0f};
+    manivecta_Vec3 gravity = {0.0f, -9.81f, 0.0f};
     api.World_SetGravity(w, gravity);
 
-    MANIVECTA_Vec3 pos = {0.0f, 5.0f, 0.0f};
-    MANIVECTA_BodyId ball = api.World_AddSphere(w, pos, 0.5f, 1.0f);
+    manivecta_Vec3 pos = {0.0f, 5.0f, 0.0f};
+    manivecta_BodyId ball = api.World_AddSphere(w, pos, 0.5f, 1.0f);
     CHECK(ball != UINT64_MAX);
 
     // Step a few frames; the ball should fall.
@@ -312,7 +312,7 @@ TEST_CASE("MANIVECTA_Api vtable is functional end-to-end") {
         api.World_Step(w, 1.0f / 60.0f);
     }
 
-    MANIVECTA_Vec3 newPos = api.Body_GetPosition(w, ball);
+    manivecta_Vec3 newPos = api.Body_GetPosition(w, ball);
     CHECK(newPos.y < 5.0f); // gravity pulled it down
 
     api.World_Destroy(w);
@@ -323,17 +323,17 @@ TEST_CASE("MANIVECTA_Api vtable is functional end-to-end") {
 // =========================================================================
 
 TEST_CASE("Legacy shims forward correctly") {
-    // MANIVECTA_World_Create_Legacy with int backend
-    MANIVECTA_World* w = MANIVECTA_World_Create_Legacy(1); // 1 == MANIVECTA_BACKEND_CPU
+    // manivecta_World_Create_Legacy with int backend
+    MANIVECTA_World* w = manivecta_World_Create_Legacy(1); // 1 == MANIVECTA_BACKEND_CPU
     REQUIRE(w != nullptr);
 
-    // MANIVECTA_World_SetGravity_Legacy with three floats
-    MANIVECTA_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
+    // manivecta_World_SetGravity_Legacy with three floats
+    manivecta_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
 
-    // MANIVECTA_World_Step_Legacy with double dt
-    MANIVECTA_World_Step_Legacy(w, 1.0 / 60.0);
+    // manivecta_World_Step_Legacy with double dt
+    manivecta_World_Step_Legacy(w, 1.0 / 60.0);
 
-    MANIVECTA_World_Destroy(w);
+    manivecta_World_Destroy(w);
 }
 
 // =========================================================================
@@ -400,8 +400,8 @@ TEST_CASE("MANIVECTA_REMOVAL_IN macro expands correctly") {
 // =========================================================================
 
 TEST_CASE("Public C types are trivially copyable") {
-    CHECK(std::is_trivially_copyable<MANIVECTA_Vec3>::value);
-    CHECK(std::is_trivially_copyable<MANIVECTA_Quat>::value);
+    CHECK(std::is_trivially_copyable<manivecta_Vec3>::value);
+    CHECK(std::is_trivially_copyable<manivecta_Quat>::value);
     CHECK(std::is_trivially_copyable<MANIVECTA_RayHit>::value);
 }
 

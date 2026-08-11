@@ -15,36 +15,36 @@ extern "C" {
  * This header exposes a flat, opaque-handle API for embedding Manivecta in C
  * programs or foreign-language runtimes (C#, Python, Rust, ...). It wraps a
  * subset of the C++ `manivecta::World` surface. All state lives behind the opaque
- * @ref MANIVECTA_World handle; bodies and joints are referenced by integer ids.
+ * @ref manivecta_World handle; bodies and joints are referenced by integer ids.
  *
  * @note The C API is not thread-safe. Serialize all calls to a given world
  *       from a single thread, mirroring the C++ `ThreadSafetyPolicy::Strict`
  *       default.
  *
  * @code{.c}
- * MANIVECTA_World* world = MANIVECTA_World_Create(MANIVECTA_BACKEND_CPU);
- * MANIVECTA_World_SetGravity(world, (MANIVECTA_Vec3){0.0f, -9.81f, 0.0f});
- * MANIVECTA_World_AddStaticPlane(world, (MANIVECTA_Vec3){0, 1, 0}, 0.0f);
- * MANIVECTA_BodyId ball = MANIVECTA_World_AddSphere(world, (MANIVECTA_Vec3){0, 5, 0}, 0.5f, 1.0f);
+ * manivecta_World* world = manivecta_World_Create(MANIVECTA_BACKEND_CPU);
+ * manivecta_World_SetGravity(world, (manivecta_Vec3){0.0f, -9.81f, 0.0f});
+ * manivecta_World_AddStaticPlane(world, (manivecta_Vec3){0, 1, 0}, 0.0f);
+ * manivecta_BodyId ball = manivecta_World_AddSphere(world, (manivecta_Vec3){0, 5, 0}, 0.5f, 1.0f);
  * for (int i = 0; i < 600; ++i) {
- *     MANIVECTA_World_Step(world, 1.0f / 60.0f);
- *     MANIVECTA_Vec3 p = MANIVECTA_Body_GetPosition(world, ball);
+ *     manivecta_World_Step(world, 1.0f / 60.0f);
+ *     manivecta_Vec3 p = manivecta_Body_GetPosition(world, ball);
  * }
- * MANIVECTA_World_Destroy(world);
+ * manivecta_World_Destroy(world);
  * @endcode
  */
 
-/** @brief Opaque physics world. Create with @ref MANIVECTA_World_Create. */
-typedef struct MANIVECTA_World MANIVECTA_World;
+/** @brief Opaque physics world. Create with @ref manivecta_World_Create. */
+typedef struct manivecta_World manivecta_World;
 /** @brief Stable handle to a body (packed slot + generation). */
-typedef uint64_t MANIVECTA_BodyId;
+typedef uint64_t manivecta_BodyId;
 /** @brief Stable handle to a joint (packed slot + generation). */
-typedef uint64_t MANIVECTA_JointId;
+typedef uint64_t manivecta_JointId;
 
 /** @brief Three-component single-precision vector. */
-typedef struct { float x, y, z; } MANIVECTA_Vec3;
+typedef struct { float x, y, z; } manivecta_Vec3;
 /** @brief Quaternion orientation `(x, y, z, w)`. */
-typedef struct { float x, y, z, w; } MANIVECTA_Quat;
+typedef struct { float x, y, z, w; } manivecta_Quat;
 
 /** @brief Solver backend selection. */
 typedef enum {
@@ -52,7 +52,7 @@ typedef enum {
     MANIVECTA_BACKEND_CPU = 1,   ///< Portable CPU reference backend.
     MANIVECTA_BACKEND_CUDA = 2,  ///< NVIDIA CUDA backend (creation fails if unavailable).
     MANIVECTA_BACKEND_VULKAN = 3 ///< Cross-vendor Vulkan compute backend (creation fails if unavailable).
-} MANIVECTA_BackendType;
+} manivecta_BackendType;
 
 /** @brief Collider primitive family. */
 typedef enum {
@@ -67,16 +67,16 @@ typedef enum {
     MANIVECTA_SHAPE_COMPOUND = 8,
     MANIVECTA_SHAPE_ROUNDED_BOX = 9,
     MANIVECTA_SHAPE_ELLIPSOID = 10
-} MANIVECTA_ShapeType;
+} manivecta_ShapeType;
 
 /** @brief Result of a raycast query. */
 typedef struct {
     bool hit;             ///< True when the ray intersected a body.
-    MANIVECTA_BodyId body;    ///< Handle of the body that was hit.
+    manivecta_BodyId body;    ///< Handle of the body that was hit.
     float distance;       ///< Distance along the ray to the hit point.
-    MANIVECTA_Vec3 point;     ///< World-space hit point.
-    MANIVECTA_Vec3 normal;    ///< Outward surface normal at the hit point.
-} MANIVECTA_RayHit;
+    manivecta_Vec3 point;     ///< World-space hit point.
+    manivecta_Vec3 normal;    ///< Outward surface normal at the hit point.
+} manivecta_RayHit;
 
 /** @name World management
  *  @{
@@ -84,37 +84,37 @@ typedef struct {
 
 /**
  * @brief Create a physics world.
- * @param backend Solver backend to use (@ref MANIVECTA_BackendType).
- * @return Owning pointer to the new world; release with @ref MANIVECTA_World_Destroy.
+ * @param backend Solver backend to use (@ref manivecta_BackendType).
+ * @return Owning pointer to the new world; release with @ref manivecta_World_Destroy.
  */
-MANIVECTA_World* MANIVECTA_World_Create(MANIVECTA_BackendType backend);
+manivecta_World* manivecta_World_Create(manivecta_BackendType backend);
 
 /**
  * @brief Destroy a world and free all of its resources.
- * @param world World created by @ref MANIVECTA_World_Create.
+ * @param world World created by @ref manivecta_World_Create.
  */
-void MANIVECTA_World_Destroy(MANIVECTA_World* world);
+void manivecta_World_Destroy(manivecta_World* world);
 
 /**
  * @brief Advance the simulation by one fixed timestep.
  * @param world Target world.
  * @param dt    Timestep in seconds (use a fixed value, e.g. `1/60`).
  */
-void MANIVECTA_World_Step(MANIVECTA_World* world, float dt);
+void manivecta_World_Step(manivecta_World* world, float dt);
 
 /**
  * @brief Set the world gravity vector.
  * @param world   Target world.
  * @param gravity Gravity acceleration (m/s²), e.g. `{0, -9.81, 0}`.
  */
-void MANIVECTA_World_SetGravity(MANIVECTA_World* world, MANIVECTA_Vec3 gravity);
+void manivecta_World_SetGravity(manivecta_World* world, manivecta_Vec3 gravity);
 
 /**
- * @brief Set the number of solver substeps per @ref MANIVECTA_World_Step call.
+ * @brief Set the number of solver substeps per @ref manivecta_World_Step call.
  * @param world    Target world.
  * @param substeps Substep count; more substeps yield stiffer stacks.
  */
-void MANIVECTA_World_SetSubsteps(MANIVECTA_World* world, int substeps);
+void manivecta_World_SetSubsteps(manivecta_World* world, int substeps);
 /** @} */
 
 /** @name Body creation
@@ -129,7 +129,7 @@ void MANIVECTA_World_SetSubsteps(MANIVECTA_World* world, int substeps);
  * @param mass     Mass in kilograms (positive for a dynamic body).
  * @return Handle to the new body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddSphere(MANIVECTA_World* world, MANIVECTA_Vec3 position, float radius, float mass);
+manivecta_BodyId manivecta_World_AddSphere(manivecta_World* world, manivecta_Vec3 position, float radius, float mass);
 
 /**
  * @brief Add a dynamic box.
@@ -139,7 +139,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddSphere(MANIVECTA_World* world, MANIVECTA_Vec
  * @param mass        Mass in kilograms.
  * @return Handle to the new body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddBox(MANIVECTA_World* world, MANIVECTA_Vec3 position, MANIVECTA_Vec3 halfExtents, float mass);
+manivecta_BodyId manivecta_World_AddBox(manivecta_World* world, manivecta_Vec3 position, manivecta_Vec3 halfExtents, float mass);
 
 /**
  * @brief Add a dynamic capsule.
@@ -150,7 +150,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddBox(MANIVECTA_World* world, MANIVECTA_Vec3 p
  * @param mass       Mass in kilograms.
  * @return Handle to the new body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddCapsule(MANIVECTA_World* world, MANIVECTA_Vec3 position, float radius, float halfHeight, float mass);
+manivecta_BodyId manivecta_World_AddCapsule(manivecta_World* world, manivecta_Vec3 position, float radius, float halfHeight, float mass);
 
 /**
  * @brief Add a dynamic cylinder.
@@ -161,7 +161,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddCapsule(MANIVECTA_World* world, MANIVECTA_Ve
  * @param mass       Mass in kilograms.
  * @return Handle to the new body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddCylinder(MANIVECTA_World* world, MANIVECTA_Vec3 position, float radius, float halfHeight, float mass);
+manivecta_BodyId manivecta_World_AddCylinder(manivecta_World* world, manivecta_Vec3 position, float radius, float halfHeight, float mass);
 
 /**
  * @brief Add a dynamic cone.
@@ -172,7 +172,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddCylinder(MANIVECTA_World* world, MANIVECTA_V
  * @param mass     Mass in kilograms.
  * @return Handle to the new body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddCone(MANIVECTA_World* world, MANIVECTA_Vec3 position, float radius, float height, float mass);
+manivecta_BodyId manivecta_World_AddCone(manivecta_World* world, manivecta_Vec3 position, float radius, float height, float mass);
 
 /**
  * @brief Add a static infinite plane.
@@ -181,7 +181,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddCone(MANIVECTA_World* world, MANIVECTA_Vec3 
  * @param offset Signed distance from the origin along @p normal.
  * @return Handle to the new static body.
  */
-MANIVECTA_BodyId MANIVECTA_World_AddStaticPlane(MANIVECTA_World* world, MANIVECTA_Vec3 normal, float offset);
+manivecta_BodyId manivecta_World_AddStaticPlane(manivecta_World* world, manivecta_Vec3 normal, float offset);
 /** @} */
 
 /**
@@ -189,7 +189,7 @@ MANIVECTA_BodyId MANIVECTA_World_AddStaticPlane(MANIVECTA_World* world, MANIVECT
  * @param world Target world.
  * @param body  Handle of the body to remove.
  */
-void MANIVECTA_World_RemoveBody(MANIVECTA_World* world, MANIVECTA_BodyId body);
+void manivecta_World_RemoveBody(manivecta_World* world, manivecta_BodyId body);
 
 /** @name Body property access
  *  @{
@@ -201,7 +201,7 @@ void MANIVECTA_World_RemoveBody(MANIVECTA_World* world, MANIVECTA_BodyId body);
  * @param body  Body handle.
  * @return Current center-of-mass position.
  */
-MANIVECTA_Vec3 MANIVECTA_Body_GetPosition(MANIVECTA_World* world, MANIVECTA_BodyId body);
+manivecta_Vec3 manivecta_Body_GetPosition(manivecta_World* world, manivecta_BodyId body);
 
 /**
  * @brief Get a body's world-space orientation.
@@ -209,7 +209,7 @@ MANIVECTA_Vec3 MANIVECTA_Body_GetPosition(MANIVECTA_World* world, MANIVECTA_Body
  * @param body  Body handle.
  * @return Current orientation quaternion.
  */
-MANIVECTA_Quat MANIVECTA_Body_GetOrientation(MANIVECTA_World* world, MANIVECTA_BodyId body);
+manivecta_Quat manivecta_Body_GetOrientation(manivecta_World* world, manivecta_BodyId body);
 
 /**
  * @brief Get a body's linear velocity.
@@ -217,7 +217,7 @@ MANIVECTA_Quat MANIVECTA_Body_GetOrientation(MANIVECTA_World* world, MANIVECTA_B
  * @param body  Body handle.
  * @return Linear velocity (m/s).
  */
-MANIVECTA_Vec3 MANIVECTA_Body_GetVelocity(MANIVECTA_World* world, MANIVECTA_BodyId body);
+manivecta_Vec3 manivecta_Body_GetVelocity(manivecta_World* world, manivecta_BodyId body);
 
 /**
  * @brief Get a body's angular velocity.
@@ -225,7 +225,7 @@ MANIVECTA_Vec3 MANIVECTA_Body_GetVelocity(MANIVECTA_World* world, MANIVECTA_Body
  * @param body  Body handle.
  * @return Angular velocity (rad/s).
  */
-MANIVECTA_Vec3 MANIVECTA_Body_GetAngularVelocity(MANIVECTA_World* world, MANIVECTA_BodyId body);
+manivecta_Vec3 manivecta_Body_GetAngularVelocity(manivecta_World* world, manivecta_BodyId body);
 
 /**
  * @brief Teleport a body to a new position.
@@ -233,7 +233,7 @@ MANIVECTA_Vec3 MANIVECTA_Body_GetAngularVelocity(MANIVECTA_World* world, MANIVEC
  * @param body     Body handle.
  * @param position New world-space center.
  */
-void MANIVECTA_Body_SetPosition(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 position);
+void manivecta_Body_SetPosition(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 position);
 
 /**
  * @brief Set a body's orientation.
@@ -241,7 +241,7 @@ void MANIVECTA_Body_SetPosition(MANIVECTA_World* world, MANIVECTA_BodyId body, M
  * @param body        Body handle.
  * @param orientation New orientation quaternion.
  */
-void MANIVECTA_Body_SetOrientation(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Quat orientation);
+void manivecta_Body_SetOrientation(manivecta_World* world, manivecta_BodyId body, manivecta_Quat orientation);
 
 /**
  * @brief Set a body's linear velocity.
@@ -249,7 +249,7 @@ void MANIVECTA_Body_SetOrientation(MANIVECTA_World* world, MANIVECTA_BodyId body
  * @param body     Body handle.
  * @param velocity New linear velocity (m/s).
  */
-void MANIVECTA_Body_SetVelocity(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 velocity);
+void manivecta_Body_SetVelocity(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 velocity);
 
 /**
  * @brief Set a body's angular velocity.
@@ -257,7 +257,7 @@ void MANIVECTA_Body_SetVelocity(MANIVECTA_World* world, MANIVECTA_BodyId body, M
  * @param body            Body handle.
  * @param angularVelocity New angular velocity (rad/s).
  */
-void MANIVECTA_Body_SetAngularVelocity(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 angularVelocity);
+void manivecta_Body_SetAngularVelocity(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 angularVelocity);
 
 /**
  * @brief Accumulate a force applied at the center of mass.
@@ -265,7 +265,7 @@ void MANIVECTA_Body_SetAngularVelocity(MANIVECTA_World* world, MANIVECTA_BodyId 
  * @param body  Body handle.
  * @param force Force vector (N); integrated over the next step.
  */
-void MANIVECTA_Body_ApplyForce(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 force);
+void manivecta_Body_ApplyForce(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 force);
 
 /**
  * @brief Accumulate a torque about the center of mass.
@@ -273,7 +273,7 @@ void MANIVECTA_Body_ApplyForce(MANIVECTA_World* world, MANIVECTA_BodyId body, MA
  * @param body   Body handle.
  * @param torque Torque vector (N*m).
  */
-void MANIVECTA_Body_ApplyTorque(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 torque);
+void manivecta_Body_ApplyTorque(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 torque);
 
 /**
  * @brief Apply an instantaneous linear impulse at the center of mass.
@@ -281,7 +281,7 @@ void MANIVECTA_Body_ApplyTorque(MANIVECTA_World* world, MANIVECTA_BodyId body, M
  * @param body    Body handle.
  * @param impulse Impulse vector (N*s).
  */
-void MANIVECTA_Body_ApplyImpulse(MANIVECTA_World* world, MANIVECTA_BodyId body, MANIVECTA_Vec3 impulse);
+void manivecta_Body_ApplyImpulse(manivecta_World* world, manivecta_BodyId body, manivecta_Vec3 impulse);
 
 /**
  * @brief Get a body's mass.
@@ -289,7 +289,7 @@ void MANIVECTA_Body_ApplyImpulse(MANIVECTA_World* world, MANIVECTA_BodyId body, 
  * @param body  Body handle.
  * @return Mass in kilograms (`0` for a static body).
  */
-float MANIVECTA_Body_GetMass(MANIVECTA_World* world, MANIVECTA_BodyId body);
+float manivecta_Body_GetMass(manivecta_World* world, manivecta_BodyId body);
 
 /**
  * @brief Set a body's mass.
@@ -297,15 +297,15 @@ float MANIVECTA_Body_GetMass(MANIVECTA_World* world, MANIVECTA_BodyId body);
  * @param body  Body handle.
  * @param mass  New mass in kilograms.
  */
-void MANIVECTA_Body_SetMass(MANIVECTA_World* world, MANIVECTA_BodyId body, float mass);
+void manivecta_Body_SetMass(manivecta_World* world, manivecta_BodyId body, float mass);
 
 /**
  * @brief Get a body's collider shape type.
  * @param world Target world.
  * @param body  Body handle.
- * @return The @ref MANIVECTA_ShapeType of the body's collider.
+ * @return The @ref manivecta_ShapeType of the body's collider.
  */
-MANIVECTA_ShapeType MANIVECTA_Body_GetShapeType(MANIVECTA_World* world, MANIVECTA_BodyId body);
+manivecta_ShapeType manivecta_Body_GetShapeType(manivecta_World* world, manivecta_BodyId body);
 /** @} */
 
 /** @name Queries
@@ -318,9 +318,9 @@ MANIVECTA_ShapeType MANIVECTA_Body_GetShapeType(MANIVECTA_World* world, MANIVECT
  * @param origin      Ray origin (world space).
  * @param direction   Ray direction (need not be normalized).
  * @param maxDistance Maximum ray length.
- * @return A @ref MANIVECTA_RayHit; check its `hit` field before use.
+ * @return A @ref manivecta_RayHit; check its `hit` field before use.
  */
-MANIVECTA_RayHit MANIVECTA_World_Raycast(MANIVECTA_World* world, MANIVECTA_Vec3 origin, MANIVECTA_Vec3 direction, float maxDistance);
+manivecta_RayHit manivecta_World_Raycast(manivecta_World* world, manivecta_Vec3 origin, manivecta_Vec3 direction, float maxDistance);
 /** @} */
 
 /** @name Joints
@@ -335,7 +335,7 @@ MANIVECTA_RayHit MANIVECTA_World_Raycast(MANIVECTA_World* world, MANIVECTA_Vec3 
  * @param anchor World-space anchor point.
  * @return Handle to the new joint.
  */
-MANIVECTA_JointId MANIVECTA_World_AddBallJoint(MANIVECTA_World* world, MANIVECTA_BodyId bodyA, MANIVECTA_BodyId bodyB, MANIVECTA_Vec3 anchor);
+manivecta_JointId manivecta_World_AddBallJoint(manivecta_World* world, manivecta_BodyId bodyA, manivecta_BodyId bodyB, manivecta_Vec3 anchor);
 
 /**
  * @brief Connect two bodies with a hinge (revolute) joint.
@@ -346,7 +346,7 @@ MANIVECTA_JointId MANIVECTA_World_AddBallJoint(MANIVECTA_World* world, MANIVECTA
  * @param axis   World-space hinge axis.
  * @return Handle to the new joint.
  */
-MANIVECTA_JointId MANIVECTA_World_AddHingeJoint(MANIVECTA_World* world, MANIVECTA_BodyId bodyA, MANIVECTA_BodyId bodyB, MANIVECTA_Vec3 anchor, MANIVECTA_Vec3 axis);
+manivecta_JointId manivecta_World_AddHingeJoint(manivecta_World* world, manivecta_BodyId bodyA, manivecta_BodyId bodyB, manivecta_Vec3 anchor, manivecta_Vec3 axis);
 
 /**
  * @brief Connect two bodies with a fixed-distance joint.
@@ -357,7 +357,7 @@ MANIVECTA_JointId MANIVECTA_World_AddHingeJoint(MANIVECTA_World* world, MANIVECT
  * @param anchorB World-space anchor on body B.
  * @return Handle to the new joint.
  */
-MANIVECTA_JointId MANIVECTA_World_AddDistanceJoint(MANIVECTA_World* world, MANIVECTA_BodyId bodyA, MANIVECTA_BodyId bodyB, MANIVECTA_Vec3 anchorA, MANIVECTA_Vec3 anchorB);
+manivecta_JointId manivecta_World_AddDistanceJoint(manivecta_World* world, manivecta_BodyId bodyA, manivecta_BodyId bodyB, manivecta_Vec3 anchorA, manivecta_Vec3 anchorB);
 
 /**
  * @brief Connect two bodies with a motor joint.
@@ -373,14 +373,14 @@ MANIVECTA_JointId MANIVECTA_World_AddDistanceJoint(MANIVECTA_World* world, MANIV
  * @param maxTorque Maximum corrective angular torque.
  * @return Handle to the new joint.
  */
-MANIVECTA_JointId MANIVECTA_World_AddMotorJoint(MANIVECTA_World* world, MANIVECTA_BodyId bodyA, MANIVECTA_BodyId bodyB, MANIVECTA_Vec3 anchorA, MANIVECTA_Vec3 anchorB, float maxForce, float maxTorque);
+manivecta_JointId manivecta_World_AddMotorJoint(manivecta_World* world, manivecta_BodyId bodyA, manivecta_BodyId bodyB, manivecta_Vec3 anchorA, manivecta_Vec3 anchorB, float maxForce, float maxTorque);
 
 /**
  * @brief Remove a joint.
  * @param world Target world.
  * @param joint Handle of the joint to remove.
  */
-void MANIVECTA_World_RemoveJoint(MANIVECTA_World* world, MANIVECTA_JointId joint);
+void manivecta_World_RemoveJoint(manivecta_World* world, manivecta_JointId joint);
 /** @} */
 
 /**
@@ -392,26 +392,26 @@ void MANIVECTA_World_RemoveJoint(MANIVECTA_World* world, MANIVECTA_JointId joint
  * @param radius  Effect radius.
  * @param impulse Impulse magnitude at the center.
  */
-void MANIVECTA_World_Explode(MANIVECTA_World* world, MANIVECTA_Vec3 origin, float radius, float impulse);
+void manivecta_World_Explode(manivecta_World* world, manivecta_Vec3 origin, float radius, float impulse);
 
 /** @name Recording/Replay
  *  @{
  */
 
 /** @brief Opaque deterministic-replay recording. */
-typedef struct MANIVECTA_ReplayRecording MANIVECTA_ReplayRecording;
+typedef struct manivecta_ReplayRecording manivecta_ReplayRecording;
 
 /**
  * @brief Create a replay recording.
- * @return Owning pointer; release with @ref MANIVECTA_ReplayRecording_Destroy.
+ * @return Owning pointer; release with @ref manivecta_ReplayRecording_Destroy.
  */
-MANIVECTA_ReplayRecording* MANIVECTA_ReplayRecording_Create(void);
+manivecta_ReplayRecording* manivecta_ReplayRecording_Create(void);
 
 /**
  * @brief Destroy a replay recording and free its resources.
- * @param recording Recording created by @ref MANIVECTA_ReplayRecording_Create.
+ * @param recording Recording created by @ref manivecta_ReplayRecording_Create.
  */
-void MANIVECTA_ReplayRecording_Destroy(MANIVECTA_ReplayRecording* recording);
+void manivecta_ReplayRecording_Destroy(manivecta_ReplayRecording* recording);
 
 /**
  * @brief Begin recording a world's trajectory.
@@ -419,14 +419,14 @@ void MANIVECTA_ReplayRecording_Destroy(MANIVECTA_ReplayRecording* recording);
  * @param world     World whose state is captured.
  * @param dt        Fixed timestep that will be used for each recorded frame.
  */
-void MANIVECTA_ReplayRecording_Begin(MANIVECTA_ReplayRecording* recording, MANIVECTA_World* world, float dt);
+void manivecta_ReplayRecording_Begin(manivecta_ReplayRecording* recording, manivecta_World* world, float dt);
 
 /**
  * @brief Capture one frame of the world into the recording.
- * @param recording Target recording (must have been started with @ref MANIVECTA_ReplayRecording_Begin).
+ * @param recording Target recording (must have been started with @ref manivecta_ReplayRecording_Begin).
  * @param world     World to capture.
  */
-void MANIVECTA_ReplayRecording_RecordFrame(MANIVECTA_ReplayRecording* recording, MANIVECTA_World* world);
+void manivecta_ReplayRecording_RecordFrame(manivecta_ReplayRecording* recording, manivecta_World* world);
 
 /**
  * @brief Replay the recording and count frames that diverge beyond tolerance.
@@ -435,7 +435,7 @@ void MANIVECTA_ReplayRecording_RecordFrame(MANIVECTA_ReplayRecording* recording,
  * @param velocityTolerance  Allowed per-body velocity error.
  * @return Number of frames that exceeded either tolerance (`0` = exact replay).
  */
-uint64_t MANIVECTA_ReplayRecording_Verify(MANIVECTA_ReplayRecording* recording, float positionTolerance, float velocityTolerance);
+uint64_t manivecta_ReplayRecording_Verify(manivecta_ReplayRecording* recording, float positionTolerance, float velocityTolerance);
 /** @} */
 
 #ifdef __cplusplus
