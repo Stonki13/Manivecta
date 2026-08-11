@@ -1268,15 +1268,15 @@ endif()
 # ─── Python bindings ───
 if(MANIVECTA_AI_ENABLE_PYTHON)
     add_subdirectory(third_party/nanobind)
-    nanobind_add_module(_velox_ai_core
+    nanobind_add_module(_manivecta_ai_core
         python/bindings.cpp
         python/tensor_state.cpp
         python/gradient_tape.cpp
         python/urdf_bindings.cpp
     )
-    target_link_libraries(_velox_ai_core PRIVATE MANIVECTA_ai)
+    target_link_libraries(_manivecta_ai_core PRIVATE MANIVECTA_ai)
     # Install into MANIVECTA_ai/ package
-    install(TARGETS _velox_ai_core DESTINATION MANIVECTA_ai)
+    install(TARGETS _manivecta_ai_core DESTINATION MANIVECTA_ai)
     install(DIRECTORY python/MANIVECTA_ai/ DESTINATION MANIVECTA_ai)
 endif()
 ```

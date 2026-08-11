@@ -33,7 +33,7 @@ support matrix, known platform differences, and guidelines for porting.
 
 ### Strict Floating-Point Mode
 
-When built with `-DVELOX_STRICT_FLOATING_POINT=ON`, Manivecta guarantees
+When built with `-DMANIVECTA_STRICT_FLOATING_POINT=ON`, Manivecta guarantees
 bitwise-identical simulation results across all supported platforms:
 
 | Compiler | Flags Applied |
@@ -113,7 +113,7 @@ enabled in normal relaxed builds.
 4. **Run the test suite**:
    ```bash
    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-     -DVELOX_ENABLE_CUDA=OFF -DVELOX_STRICT_FLOATING_POINT=ON
+     -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_STRICT_FLOATING_POINT=ON
    cmake --build build --parallel
    ctest --test-dir build -C Release --output-on-failure
    ```
@@ -157,7 +157,7 @@ enabled in normal relaxed builds.
 ```bash
 # Build and run cross-platform tests
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-  -DVELOX_ENABLE_CUDA=OFF -DVELOX_STRICT_FLOATING_POINT=ON
+  -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_STRICT_FLOATING_POINT=ON
 cmake --build build --parallel
 ctest --test-dir build -C Release -R "Manivecta\.xplatform\." --output-on-failure
 ```

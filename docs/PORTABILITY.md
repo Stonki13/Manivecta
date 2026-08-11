@@ -7,7 +7,7 @@ standard threading library, with no Intel- or AMD-specific instruction-set
 requirement. Configure a portable build with:
 
 ```powershell
-cmake -S . -B build-cpu -DVELOX_ENABLE_CUDA=OFF
+cmake -S . -B build-cpu -DMANIVECTA_ENABLE_CUDA=OFF
 cmake --build build-cpu --config Release
 ctest --test-dir build-cpu -C Release --output-on-failure
 ```

@@ -8,7 +8,7 @@ across structural changes.
 ## Build
 
 ```powershell
-cmake -S . -B build -DVELOX_ENABLE_CUDA=ON
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=ON
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
@@ -94,7 +94,7 @@ sharing the world; see the [threading contract](threading.md). Borrowed
 references from `body()` and `joint()` still require external synchronization.
 
 For deterministic CPU replay across supported compilers, configure with
-`-DVELOX_STRICT_FLOATING_POINT=ON`, then select
+`-DMANIVECTA_STRICT_FLOATING_POINT=ON`, then select
 `world.setDeterminismMode(manivecta::DeterminismMode::Strict)`. Strict mode uses
 the sequential CPU reference backend. CUDA remains a relaxed, high-throughput
 backend until ordered device solving has cross-platform parity coverage.

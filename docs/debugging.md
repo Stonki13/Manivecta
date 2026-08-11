@@ -171,7 +171,7 @@ draw.end();
 is **off by default** so the core build never depends on ImGui; enable it with:
 
 ```bash
-cmake -S . -B build -DVELOX_BUILD_IMGUI_EXAMPLE=ON -DCMAKE_PREFIX_PATH=<imgui-install>
+cmake -S . -B build -DMANIVECTA_BUILD_IMGUI_EXAMPLE=ON -DCMAKE_PREFIX_PATH=<imgui-install>
 ```
 
 If ImGui is not found, the example still builds as a dependency-free stub that

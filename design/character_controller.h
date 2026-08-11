@@ -3,7 +3,7 @@
 // TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::Vec3, manivecta::Quat.
 //
 // NOTE: This design sketch has been superseded by the production implementation
-// in include/velox/character.h and src/character.cpp. This file is retained
+// in include/manivecta/character.h and src/character.cpp. This file is retained
 // only as a historical reference.
 
 #pragma once

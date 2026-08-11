@@ -3,7 +3,7 @@
 Manivecta installs a standard CMake package named `Manivecta`:
 
 ```powershell
-cmake -S . -B build -DVELOX_ENABLE_CUDA=OFF -DVELOX_BUILD_EXAMPLES=OFF
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
 cmake --build build --config Release
 cmake --install build --config Release --prefix install
 ```

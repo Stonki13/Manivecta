@@ -1,5 +1,5 @@
 ﻿# ---------------------------------------------------------------------------
-# Velox Doxygen configuration
+# Manivecta Doxygen configuration
 #
 # Generate the API reference from the project root with:
 #     doxygen docs/Doxyfile
@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 
 # --- Project metadata ------------------------------------------------------
-PROJECT_NAME           = Velox
+PROJECT_NAME           = Manivecta
 PROJECT_BRIEF          = "Rigid-body physics for games"
 PROJECT_NUMBER         = 1.0.0
 PROJECT_LOGO           =
