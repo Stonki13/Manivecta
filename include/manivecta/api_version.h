@@ -33,12 +33,12 @@
     MANIVECTA_VERSION_ENCODE(MANIVECTA_VERSION_MAJOR, MANIVECTA_VERSION_MINOR, MANIVECTA_VERSION_PATCH)
 
 // Mirror the C++ constants as preprocessor macros so #if guards work.
-#define MANIVECTA_VERSION_MAJOR 1
+#define MANIVECTA_VERSION_MAJOR 2
 #define MANIVECTA_VERSION_MINOR 0
 #define MANIVECTA_VERSION_PATCH 0
 
 /// Human-readable version string.
-#define MANIVECTA_VERSION_STRING "1.0.0"
+#define MANIVECTA_VERSION_STRING "2.0.0"
 
 /// Minimum C++ standard required (encoded as YYYYMM, e.g. 201703 for C++17).
 #define MANIVECTA_MIN_CXX_STANDARD 201703L
@@ -46,7 +46,7 @@
 /// The minimum API version this header set is backward-compatible with.
 /// Consumers compiled against any version >= this and <= MANIVECTA_VERSION
 /// will link and run correctly.
-#define MANIVECTA_ABI_COMPATIBLE_SINCE MANIVECTA_VERSION_ENCODE(1, 0, 0)
+#define MANIVECTA_ABI_COMPATIBLE_SINCE MANIVECTA_VERSION_ENCODE(2, 0, 0)
 
 // ---------------------------------------------------------------------------
 // Compile-time version assertion

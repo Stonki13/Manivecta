@@ -86,12 +86,12 @@ bool manivecta_Api_IsCompatible(const manivecta_Api* api, uint32_t requiredEncod
     return true;
 }
 
-uint32_t MANIVECTA_Api_Version(const manivecta_Api* api) {
+uint32_t manivecta_Api_Version(const manivecta_Api* api) {
     if (!api) return 0;
     return MANIVECTA_VERSION_ENCODE(api->version_major, api->version_minor, api->version_patch);
 }
 
-const char* MANIVECTA_Api_VersionString(const manivecta_Api* /*api*/) {
+const char* manivecta_Api_VersionString(const manivecta_Api* /*api*/) {
     return MANIVECTA_VERSION_STRING;
 }
 

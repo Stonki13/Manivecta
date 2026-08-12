@@ -19,10 +19,10 @@
 // Compile-time version assertions (fail the build if headers are wrong)
 // =========================================================================
 
-MANIVECTA_REQUIRE_VERSION(1, 0, 0);
+MANIVECTA_REQUIRE_VERSION(2, 0, 0);
 
 // The encoded version must match the individual components.
-static_assert(MANIVECTA_VERSION == MANIVECTA_VERSION_ENCODE(1, 0, 0),
+static_assert(MANIVECTA_VERSION == MANIVECTA_VERSION_ENCODE(2, 0, 0),
               "MANIVECTA_VERSION encoding mismatch");
 
 // ABI-compatible-since must not be in the future.
@@ -61,11 +61,11 @@ static_assert(sizeof(manivecta_ShapeType) == sizeof(int), "ShapeType size");
 // =========================================================================
 
 TEST_CASE("Version macros are consistent") {
-    CHECK(MANIVECTA_VERSION_MAJOR == 1);
+    CHECK(MANIVECTA_VERSION_MAJOR == 2);
     CHECK(MANIVECTA_VERSION_MINOR == 0);
     CHECK(MANIVECTA_VERSION_PATCH == 0);
-    CHECK(MANIVECTA_VERSION == 10000u);
-    CHECK(std::strcmp(MANIVECTA_VERSION_STRING, "1.0.0") == 0);
+    CHECK(MANIVECTA_VERSION == 20000u);
+    CHECK(std::strcmp(MANIVECTA_VERSION_STRING, "2.0.0") == 0);
 }
 
 TEST_CASE("MANIVECTA_VERSION_ENCODE produces correct values") {
@@ -164,7 +164,7 @@ TEST_CASE("manivecta_Api_Init populates version fields") {
     manivecta_Api api;
     int rc = manivecta_Api_Init(&api);
     CHECK(rc == 0);
-    CHECK(api.version_major == 1);
+    CHECK(api.version_major == 2);
     CHECK(api.version_minor == 0);
     CHECK(api.version_patch == 0);
 }
@@ -235,34 +235,34 @@ TEST_CASE("manivecta_Api_IsCompatible") {
     manivecta_Api_Init(&api);
 
     // Same major, same minor: compatible.
-    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
 
     // Same major, lower minor: compatible.
-    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 99)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 99)));
 
     // Different major: incompatible.
-    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(3, 0, 0)));
     CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(0, 9, 0)));
 
     // Higher minor than runtime: incompatible.
-    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 1, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 1, 0)));
 
     // NULL api: incompatible.
-    CHECK_FALSE(manivecta_Api_IsCompatible(nullptr, MANIVECTA_VERSION_ENCODE(1, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(nullptr, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
 }
 
-TEST_CASE("MANIVECTA_Api_Version returns encoded version") {
+TEST_CASE("manivecta_Api_Version returns encoded version") {
     manivecta_Api api;
     manivecta_Api_Init(&api);
-    CHECK(MANIVECTA_Api_Version(&api) == MANIVECTA_VERSION);
-    CHECK(MANIVECTA_Api_Version(nullptr) == 0);
+    CHECK(manivecta_Api_Version(&api) == MANIVECTA_VERSION);
+    CHECK(manivecta_Api_Version(nullptr) == 0);
 }
 
-TEST_CASE("MANIVECTA_Api_VersionString returns correct string") {
+TEST_CASE("manivecta_Api_VersionString returns correct string") {
     manivecta_Api api;
     manivecta_Api_Init(&api);
-    CHECK(std::strcmp(MANIVECTA_Api_VersionString(&api), "1.0.0") == 0);
-    CHECK(std::strcmp(MANIVECTA_Api_VersionString(nullptr), "1.0.0") == 0);
+    CHECK(std::strcmp(manivecta_Api_VersionString(&api), "2.0.0") == 0);
+    CHECK(std::strcmp(manivecta_Api_VersionString(nullptr), "2.0.0") == 0);
 }
 
 TEST_CASE("manivecta_Api vtable function pointers match direct C API") {

@@ -149,14 +149,14 @@ bool manivecta_Api_IsCompatible(const manivecta_Api* api, uint32_t requiredEncod
  * @param api Initialized API table.
  * @return MANIVECTA_VERSION_ENCODE(major, minor, patch).
  */
-uint32_t MANIVECTA_Api_Version(const manivecta_Api* api);
+uint32_t manivecta_Api_Version(const manivecta_Api* api);
 
 /**
  * @brief Return a human-readable version string for the runtime.
  * @param api Initialized API table (may be NULL for a static string).
  * @return Static string like "1.0.0".
  */
-const char* MANIVECTA_Api_VersionString(const manivecta_Api* api);
+const char* manivecta_Api_VersionString(const manivecta_Api* api);
 
 /* ----------------------------------------------------------------------- */
 /* Backward-compatibility shims                                            */
