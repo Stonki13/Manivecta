@@ -2,7 +2,7 @@
 
 ## Delivered
 
-- Added `include/Manivecta/ragdoll.h` and `src/ragdoll.cpp` with
+- Added `include/manivecta/ragdoll.h` and `src/ragdoll.cpp` with
   `RagdollBone`, `RagdollJoint`, and `RagdollBuilder`.
 - `Build` accepts caller-owned bodies, validates that the directed link graph
   is one connected tree, normalizes dynamic bone masses while preserving each

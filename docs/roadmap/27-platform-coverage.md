@@ -26,7 +26,7 @@ Add macOS and ARM-based CI lanes to Manivecta's existing Windows + Linux x86_64 
 
 ## Data structures
 
-- No new library data structures. Platform detection macros are added to `include/Manivecta/platform.h` (new header).
+- No new library data structures. Platform detection macros are added to `include/manivecta/platform.h` (new header).
 
 ## Algorithm
 
@@ -48,7 +48,7 @@ Add macOS and ARM-based CI lanes to Manivecta's existing Windows + Linux x86_64 
 
 ## Files
 
-- `include/Manivecta/platform.h` — new header with platform detection macros
+- `include/manivecta/platform.h` — new header with platform detection macros
 - `.github/workflows/ci.yml` — add macOS and ARM job definitions (modify existing workflow)
 - `cmake/platform.cmake` — new file with platform-specific build configuration
 

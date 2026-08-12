@@ -9,7 +9,7 @@ archives the prefix and writes a SHA-256 sidecar. The publish job attaches the
 archives and combined manifest only after every platform package succeeds.
 
 The new Conan 2 recipe builds from the checked-out source and derives its
-version from `include/Manivecta/version.h`. It deliberately does not download
+version from `include/manivecta/version.h`. It deliberately does not download
 unverified prebuilt binaries. CUDA is an explicit, off-by-default option, so
 the default package works on Intel and AMD CPU systems without an NVIDIA
 toolkit.

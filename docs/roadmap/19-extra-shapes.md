@@ -64,8 +64,8 @@ ShapeCastHit ellipsoidCast(Vec3 center, const EllipsoidShape& shape, Quat orient
 
 ## Data structures
 
-- `RoundedBoxShape`, `EllipsoidShape` — new structs in `include/Manivecta/shapes.h`.
-- `VoxelTerrain` — new struct in `include/Manivecta/shapes.h`.
+- `RoundedBoxShape`, `EllipsoidShape` — new structs in `include/manivecta/shapes.h`.
+- `VoxelTerrain` — new struct in `include/manivecta/shapes.h`.
 - New ShapeType enum values: `ShapeType::RoundedBox`, `ShapeType::Ellipsoid`, `ShapeType::VoxelTerrain`.
 - New World methods: `addRoundedBox()`, `addEllipsoid()`, `addVoxelTerrain()`, overlap/cast variants.
 
@@ -91,7 +91,7 @@ ShapeCastHit ellipsoidCast(Vec3 center, const EllipsoidShape& shape, Quat orient
 
 ## Files
 
-- `include/Manivecta/shapes.h` — new header with RoundedBoxShape, EllipsoidShape, VoxelTerrain
+- `include/manivecta/shapes.h` — new header with RoundedBoxShape, EllipsoidShape, VoxelTerrain
 - `src/rounded_box.cpp` — rounded box support function, GJK integration
 - `src/ellipsoid.cpp` — ellipsoid support function, GJK integration
 - `src/voxel_terrain.cpp` — voxel collision detection (design only for mutable terrain)

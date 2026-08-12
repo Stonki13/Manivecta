@@ -2,7 +2,7 @@
 
 **Version:** 2 (V2)
 **Status:** Production
-**Header:** `include/Manivecta/serialization_v2.h`
+**Header:** `include/manivecta/serialization_v2.h`
 **Implementation:** `src/serialization_v2.cpp`
 
 ---

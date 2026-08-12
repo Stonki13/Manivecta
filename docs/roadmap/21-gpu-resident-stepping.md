@@ -25,7 +25,7 @@ public:
 
 ## Data structures
 
-- `GPUResidentMode` enum — new, lives in `include/Manivecta/world.h`.
+- `GPUResidentMode` enum — new, lives in `include/manivecta/world.h`.
 - `World::gpuResidentMode_` member — added to World.
 - New CUDA buffer objects: device-side body array, contact array, joint array that persist across substeps.
 
@@ -64,7 +64,7 @@ public:
 
 ## Files
 
-- `include/Manivecta/world.h` — add GPUResidentMode enum and accessor methods
+- `include/manivecta/world.h` — add GPUResidentMode enum and accessor methods
 - `src/backend_cuda.cu` — implement resident buffer management, multi-substep kernel launches
 - `cmake/cuda.cmake` — document CUDA residency requirements (new file)
 

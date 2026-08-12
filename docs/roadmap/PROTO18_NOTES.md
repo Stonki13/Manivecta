@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented on `proto/serialize`: `include/Manivecta/serialization.h` +
+Implemented on `proto/serialize`: `include/manivecta/serialization.h` +
 `src/serialization.cpp`, verified by `examples/serialize_demo.cpp` (ctest
 `Manivecta.serialize`).
 

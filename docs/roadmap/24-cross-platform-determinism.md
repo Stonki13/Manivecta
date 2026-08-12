@@ -25,7 +25,7 @@ public:
 
 ## Data structures
 
-- `DeterminismMode` enum — new, lives in `include/Manivecta/world.h`.
+- `DeterminismMode` enum — new, lives in `include/manivecta/world.h`.
 - `World::determinismMode_` member — added to World.
 
 ## Algorithm
@@ -50,7 +50,7 @@ public:
 
 ## Files
 
-- `include/Manivecta/world.h` — add DeterminismMode enum and accessor
+- `include/manivecta/world.h` — add DeterminismMode enum and accessor
 - `cmake/determinism.cmake` — new file with compiler flag configuration for strict determinism
 - `src/math.h` — add MANIVECTA_FMA_DISABLE macro that prevents FMA contraction
 

@@ -35,7 +35,7 @@ three solver iterations.
 8. The extended 80-scene fuzzer exposed an unbounded hinge positional bias.
    Hinge correction is now capped at 10 m/s in both the CPU world solver and
    the shared `MANIVECTA_HD` joint solver.
-9. `ContactFeature` is now exposed through `include/Manivecta/world.h` as required
+9. `ContactFeature` is now exposed through `include/manivecta/world.h` as required
    by the roadmap.
 10. Runtime hulls now retain packed QuickHull triangle indices in `MeshSoup`.
     Clipping selects and merges coplanar support triangles into one stable

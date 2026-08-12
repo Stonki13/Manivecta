@@ -44,7 +44,7 @@ BodyId addSphere(Vec3 position, float radius, float mass);
 - Doxygen configuration — `docs/Doxyfile` (new file), standard Doxyfile with PROJECT_NAME = "Manivecta", EXTRACT_ALL = YES, SOURCE_BROWSER = YES, INLINE_SOURCES = YES.
 - Getting started guide — `docs/getting-started.md` (new file).
 - Concepts document — `docs/concepts.md` (new file).
-- Doc comments added to existing headers — `include/Manivecta/world.h`, `include/Manivecta/body.h`, `include/Manivecta/joint.h`, `include/Manivecta/backend.h` get Doxygen-style `///` comments on every public symbol.
+- Doc comments added to existing headers — `include/manivecta/world.h`, `include/manivecta/body.h`, `include/manivecta/joint.h`, `include/manivecta/backend.h` get Doxygen-style `///` comments on every public symbol.
 
 ## Algorithm
 
@@ -57,7 +57,7 @@ BodyId addSphere(Vec3 position, float radius, float mass);
 
 **Doc comment additions to existing headers:**
 
-For each public symbol in `include/Manivecta/world.h`:
+For each public symbol in `include/manivecta/world.h`:
 - Add `///` brief description before the declaration
 - Add `@param` for each parameter with units and constraints
 - Add `@return` describing the return value semantics
@@ -73,10 +73,10 @@ For each public symbol in `include/Manivecta/world.h`:
 - `docs/api-reference/` — generated output directory (not committed; documented in .gitignore)
 
 **Modified files:**
-- `include/Manivecta/world.h` — add Doxygen comments to all public methods
-- `include/Manivecta/body.h` — add Doxygen comments to Body struct fields and methods
-- `include/Manivecta/joint.h` — add Doxygen comments to Joint struct fields
-- `include/Manivecta/backend.h` — add Doxygen comments to Backend interface
+- `include/manivecta/world.h` — add Doxygen comments to all public methods
+- `include/manivecta/body.h` — add Doxygen comments to Body struct fields and methods
+- `include/manivecta/joint.h` — add Doxygen comments to Joint struct fields
+- `include/manivecta/backend.h` — add Doxygen comments to Backend interface
 
 ## Tests
 

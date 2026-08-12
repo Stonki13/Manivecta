@@ -31,7 +31,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
    - Each with and without CUDA support (if an NVIDIA GPU is available in the runner)
 2. **Artifact packaging:** For each platform/build combination, produce:
    - `Manivecta-{version}-{platform}-{buildtype}.zip` containing:
-     - `include/Manivecta/*.h` — public headers
+     - `include/manivecta/*.h` — public headers
      - `lib/libvelox.a` or `lib/Manivecta.lib` — static library
      - `bin/Manivecta.dll` or `libvelox.so` — shared library (if built)
      - `cmake/Manivecta-config.cmake` — CMake package config for `find_package(Manivecta)`
@@ -61,7 +61,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 
 ## Files
 
-- `cmake/version.cmake` — read version from `include/Manivecta/version.h` and set CMake variables
+- `cmake/version.cmake` — read version from `include/manivecta/version.h` and set CMake variables
 - `cmake/Manivecta-config.cmake.in` — CMake package config template
 - `scripts/build_release.py` — automation script that builds all platforms and uploads artifacts
 - `ports/Manivecta/portfile.cmake` — vcpkg portfile (for upstream submission)
@@ -73,7 +73,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 1. **Release build:** Run `scripts/build_release.py` for a test version (e.g., `v0.9.1-test`). Verify that zip files are produced for all platforms and contain the expected files.
 2. **vcpkg install:** Install Manivecta via vcpkg from the test release; verify that `find_package(Manivecta)` works in a consumer project.
 3. **Conan install:** Install Manivecta via Conan from the test release; verify that the package is available and links correctly.
-4. **Version consistency:** The version in `include/Manivecta/version.h` matches the GitHub release tag and the version reported by `manivecta::versionString()`.
+4. **Version consistency:** The version in `include/manivecta/version.h` matches the GitHub release tag and the version reported by `manivecta::versionString()`.
 
 ## Acceptance
 

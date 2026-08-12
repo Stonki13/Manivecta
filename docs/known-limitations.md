@@ -18,7 +18,7 @@ for the full comparison; the headline gaps:
   cloth and deformable spheres with collision against static rigid bodies
   (planes, spheres, boxes). No self-collision, no tetrahedral FEM, no
   coupling back into the rigid-body solver (soft bodies do not push rigid
-  bodies). See `include/Manivecta/softbody.h`.
+  bodies). See `include/manivecta/softbody.h`.
 - **One vehicle model (extended).** A raycast vehicle with suspension,
   anti-roll bars, and a configurable differential (open/limited-slip/
   locked). Still a single model vs. Jolt's wheeled/tracked/motorcycle
@@ -69,7 +69,7 @@ for the full comparison; the headline gaps:
   `WorldSnapshot`'s existing, deliberate contract). To adopt a different
   `World`'s state — e.g. a client adopting the server's authoritative
   snapshot over the network — use `serializeWorld`/`deserializeWorld`
-  (`serialization.h`) instead. See `include/Manivecta/rollback.h`'s header
+  (`serialization.h`) instead. See `include/manivecta/rollback.h`'s header
   comment for the full division of responsibility.
 - The canonical hash/delta format (`kRollbackToolkitVersion`) is versioned
   but has exactly one version so far; no migration path has been
@@ -81,7 +81,7 @@ The fastest way to get a bug fixed is a minimal, deterministic repro:
 
 1. Build the scene with the CPU backend (`BackendType::Cpu`) so the repro
    is bitwise reproducible across machines.
-2. Serialize it with `serializeWorld()` (`include/Manivecta/serialization.h`)
+2. Serialize it with `serializeWorld()` (`include/manivecta/serialization.h`)
    and attach the resulting bytes, or paste the short source that builds
    the scene from scratch — whichever is smaller.
 3. If the bug is a divergence between two runs (e.g. client vs. server,

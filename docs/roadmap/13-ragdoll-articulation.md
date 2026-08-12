@@ -45,8 +45,8 @@ public:
 
 ## Data structures
 
-- `RagdollBone`, `RagdollJoint` — new file `include/Manivecta/ragdoll.h`.
-- `RagdollBuilder` — new file `include/Manivecta/ragdoll.h`, impl in `src/ragdoll.cpp`.
+- `RagdollBone`, `RagdollJoint` — new file `include/manivecta/ragdoll.h`.
+- `RagdollBuilder` — new file `include/manivecta/ragdoll.h`, impl in `src/ragdoll.cpp`.
 
 ## Algorithm
 
@@ -56,7 +56,7 @@ public:
 
 ## Files
 
-- `include/Manivecta/ragdoll.h` — new header
+- `include/manivecta/ragdoll.h` — new header
 - `src/ragdoll.cpp` — new source file
 
 ## Tests

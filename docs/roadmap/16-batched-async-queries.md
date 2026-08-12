@@ -61,8 +61,8 @@ QueryResult getAsyncResult(World& world, AsyncQueryHandle handle);
 
 ## Data structures
 
-- `QueryDesc`, `QueryResult` — new file `include/Manivecta/queries.h`.
-- `AsyncQueryHandle` — new file `include/Manivecta/queries.h`.
+- `QueryDesc`, `QueryResult` — new file `include/manivecta/queries.h`.
+- `AsyncQueryHandle` — new file `include/manivecta/queries.h`.
 - `World::batchQueries()` — new method on World.
 - `World::submitAsyncQuery()`, `getAsyncResult()` — new methods on World.
 
@@ -82,7 +82,7 @@ QueryResult getAsyncResult(World& world, AsyncQueryHandle handle);
 
 ## Files
 
-- `include/Manivecta/queries.h` — new header with batched/async API
+- `include/manivecta/queries.h` — new header with batched/async API
 - `src/queries.cpp` — implement batch execution and async queue
 - `tests/batched_queries.cpp` — test file
 

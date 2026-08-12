@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented on `proto/vehicle`: `include/Manivecta/vehicle.h` + `src/vehicle.cpp`
+Implemented on `proto/vehicle`: `include/manivecta/vehicle.h` + `src/vehicle.cpp`
 in the library, verified by `examples/vehicle_demo.cpp` (ctest
 `Manivecta.vehicle`).
 

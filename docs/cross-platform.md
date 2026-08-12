@@ -104,7 +104,7 @@ enabled in normal relaxed builds.
 1. **Verify compiler support**: Ensure your compiler supports C++17 and
    IEEE 754 single-precision arithmetic.
 
-2. **Add platform macros**: Update `include/Manivecta/platform.h` with
+2. **Add platform macros**: Update `include/manivecta/platform.h` with
    detection logic for the new platform/architecture combination.
 
 3. **Update CMake**: Add platform-specific flags in `cmake/platform.cmake`
@@ -187,7 +187,7 @@ The CI pipeline runs cross-platform tests on every push and PR:
 
 ## References
 
-- `include/Manivecta/platform.h` — Compile-time platform detection
+- `include/manivecta/platform.h` — Compile-time platform detection
 - `cmake/determinism.cmake` — Floating-point compiler flags
 - `cmake/platform.cmake` — Platform-specific build policy
 - `tests/cross_platform/` — Cross-platform test suite

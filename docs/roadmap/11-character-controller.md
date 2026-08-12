@@ -52,9 +52,9 @@ private:
 
 ## Data structures
 
-- `CharacterControllerDesc` — new file `include/Manivecta/character.h`. Configuration.
-- `CharacterControllerResult` — new file `include/Manivecta/character.h`. Per-frame output.
-- `CharacterController` class — new file `include/Manivecta/character.h`, impl in `src/character.cpp`.
+- `CharacterControllerDesc` — new file `include/manivecta/character.h`. Configuration.
+- `CharacterControllerResult` — new file `include/manivecta/character.h`. Per-frame output.
+- `CharacterController` class — new file `include/manivecta/character.h`, impl in `src/character.cpp`.
 
 ## Algorithm
 
@@ -67,7 +67,7 @@ private:
 
 ## Files
 
-- `include/Manivecta/character.h` — new header
+- `include/manivecta/character.h` — new header
 - `src/character.cpp` — new source file
 
 ## Tests

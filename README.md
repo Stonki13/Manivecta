@@ -1,11 +1,21 @@
 # Manivecta
 
-**C++17 3D rigid-body physics with CCD, persistent contact manifolds, strict CPU replay, and optional NVIDIA CUDA acceleration.**
+**C++17 3D rigid-body physics: CCD, persistent contact manifolds, bitwise-deterministic CPU replay, a rollback-netcode toolkit, XPBD soft bodies, and GPU compute on NVIDIA (CUDA) or any vendor (Vulkan).**
 
-Manivecta 1.0 is a released, MIT-licensed physics library for games and realtime
-simulation. It provides a portable CPU backend, an optional CUDA backend, C and
-C++ APIs, deterministic CPU replay mode, a raycast vehicle, a query-only capsule
-character controller, and a renderer-independent debug-line interface.
+Manivecta 2.0 is an MIT-licensed physics library for games and realtime
+simulation. It provides a portable CPU backend, optional CUDA and cross-vendor
+Vulkan compute backends, C and C++ APIs, a strict bitwise-deterministic replay
+mode, a deterministic-multiplayer toolkit, an XPBD soft-body solver, a raycast
+vehicle with a differential model, a query-only capsule character controller,
+and a renderer-independent debug-line interface.
+
+Behaviour is validated against [Jolt Physics](https://github.com/jrouwe/JoltPhysics)
+by an optional differential suite: 11 rigid-body scenes (difficult stacks,
+joints and motors, mesh terrain, high-speed and grazing CCD, gyroscopic motion,
+sleep/wake) plus 3 character-controller scenes (flat walk, gentle slope, steep
+slope). It compares behavioural invariants and statistical tolerances rather
+than exact trajectories, because two independent engines should agree on
+physics, not on floating-point noise.
 
 ## Capabilities
 
@@ -15,12 +25,22 @@ character controller, and a renderer-independent debug-line interface.
   resting contact and friction constraints.
 - Strict mode provides cross-platform CPU trace regression coverage across the
   supported build matrix.
-- The CPU backend uses stable ordering and worker parallelism for eligible work;
-  the CUDA backend targets NVIDIA GPUs.
+- A deterministic-multiplayer toolkit (`rollback.h`) supplies a canonical
+  versioned state hash, compact delta snapshots, a bounded rollback buffer, and
+  first-divergence diagnostics reporting the exact frame, body, and field where
+  two runs stopped agreeing.
+- The CPU backend uses stable ordering and worker parallelism for eligible work.
+  Two GPU backends are available: CUDA (NVIDIA) and Vulkan compute, which runs
+  on any vendor exposing a Vulkan 1.1 compute queue.
 
-> **Support boundary:** Strict determinism is a CPU reference mode. CPU and CUDA
-> use different constraint execution orders and are not lockstep-identical.
-> CUDA is NVIDIA-only; Intel and AMD systems use the portable CPU backend.
+> **Support boundary:** Strict determinism is a CPU reference mode. The GPU
+> backends use different constraint execution orders and are not
+> lockstep-identical with the CPU path — use `BackendType::Cpu` for lockstep
+> replay. CUDA is NVIDIA-only. Vulkan is cross-vendor but its GPU coverage is
+> narrower than CUDA's (see [GPU acceleration](#gpu-acceleration)), so on many
+> workloads the CPU backend is still the fastest choice; measure before
+> assuming. Known gaps are listed in
+> [docs/known-limitations.md](docs/known-limitations.md).
 
 ## Predictive Contact Sweeping (PCS)
 
@@ -46,7 +66,21 @@ still let extreme cases slip). Manivecta layers them:
 a 125-sphere pile, 3 km/s head-on impacts, a 1.5 km/s spinning box, resting
 stability for every shape, and a ball settling inside a triangle-mesh trough.
 
-## CUDA acceleration
+## GPU acceleration
+
+Two GPU backends are available, with deliberately different scope.
+
+| | CUDA | Vulkan |
+|---|---|---|
+| Vendors | NVIDIA only | NVIDIA, AMD, Intel (any Vulkan 1.1 compute queue) |
+| On GPU | broad phase, narrow phase, contact + joint solve, integration | velocity integration, graph-coloured contact solve, transform integration |
+| On CPU | — | broad phase, narrow phase, joints |
+| Selected by `Auto` | yes | no — opt in with `BackendType::Vulkan` |
+
+Neither is part of the strict determinism guarantee. Both are opt-in at build
+time and degrade to the CPU backend when unavailable.
+
+### CUDA
 
 The narrow phase (GJK, manifolds, and mesh BVH traversal) uses device-compatible
 code, and the CUDA backend executes against device buffers. Sequential impulses
@@ -69,6 +103,39 @@ joint path to avoid graph overhead.
 Performance is workload- and hardware-dependent. Run `examples/benchmark` on
 your target hardware and use [the performance guide](docs/performance.md) for
 the measurement protocol, tuning controls, and regression workflow.
+
+### Vulkan (cross-vendor)
+
+Build with `-DMANIVECTA_ENABLE_VULKAN=ON` (a Vulkan SDK with `glslc` is required
+at build time; shaders are compiled to SPIR-V and embedded, so the installed
+library has no runtime shader-file dependency). Velocity integration and the
+graph-coloured contact solve run on the GPU, using the same deterministic
+host-side contact sort and greedy colouring as the CUDA path. Collision
+detection stays on the CPU, so the useful-scale threshold is higher than CUDA's.
+
+Configurations the compute shaders do not cover — `ConeBlockSolver` friction,
+the `Adaptive` iteration policy, joints, and anisotropic-inertia bodies — fall
+back to the CPU reference path for the whole step rather than being
+approximated. A GPU sphere/plane narrow phase also exists but is **disabled by
+default**: it measured slower than the CPU narrow phase, so it ships behind
+`MANIVECTA_VULKAN_GPU_NARROW=1` as a documented experiment rather than a
+default regression.
+
+Measured on this release, dense sphere-rain scenes, median ms/step over 20
+steps × 3 samples at 60 Hz, 4 solver substeps, RTX 5080 via the Vulkan driver,
+16-core CPU, CUDA disabled so `auto` resolves to CPU:
+
+| Scene | best CPU | Vulkan | |
+|---|---|---|---|
+| 512-sphere rain | **4.68 ms** | 5.65 ms | CPU faster |
+| 2048-sphere rain | 18.90 ms | **10.73 ms** | Vulkan 1.8× |
+| 8192-sphere rain | 78.32 ms | **38.11 ms** | Vulkan 2.1× |
+
+The crossover sits in the low thousands of bodies for this scene shape. Below
+it, per-dispatch overhead dominates and the CPU backend wins; joint-heavy and
+sparse-contact scenes favour the CPU further still. These are one machine's
+numbers on one scene family — measure your own workload rather than assuming
+they transfer.
 
 ## Solver
 
@@ -129,14 +196,25 @@ operand symmetry, common-translation invariance, and witness consistency.
    links or motorized hinge links, and can wake/query the resulting rig.
 - **Gameplay helpers**: a query-only capsule `CharacterController` for
   sweep-and-slide movement and a raycast `Vehicle` with suspension, steering,
-  drivetrain, and braking controls.
+  drivetrain, differential (open / limited-slip / locked), and braking controls.
+- **Soft bodies** (`softbody.h`): an XPBD solver for cloth grids and deformable
+  volumetric primitives, stepped inside `World::step` after the rigid solve.
+  Scope is explicit: soft bodies collide with **static and kinematic** rigid
+  bodies only — no dynamic-rigid collision, no self-collision, and no two-way
+  coupling (they do not push rigid bodies back).
+- **Deterministic multiplayer** (`rollback.h`): a canonical versioned state hash
+  for cheap per-frame peer comparison, compact delta snapshots between two
+  states, a capacity-bounded rollback ring buffer for client prediction, and
+  `findFirstDivergence`, which reports the exact frame, body index, and field
+  where two recordings stopped agreeing. `examples/replay_diff_cli` diffs two
+  recorded traces offline and prints that divergence point.
 - **Body control**: static/kinematic/dynamic motion types, accumulated forces
   and torques, point impulses, per-body damping and gravity scaling, custom
   mass properties with independently oriented principal-inertia axes, sensor flags,
   sleep control, fixed rotation, and collision filter masks
 - **Body lifecycle events**: Created/Destroyed/Moved events for gameplay logic
 - **Explosion API**: radial impulse with linear falloff for gameplay effects
-- **C API wrapper**: `include/Manivecta/MANIVECTA_c.h` provides FFI-compatible bindings
+- **C API wrapper**: `include/manivecta/manivecta_c.h` provides FFI-compatible bindings
   for integration with any language/engine without C++ dependency
 - **Materials**: average/geometric/minimum/multiply/maximum combine modes,
   body-local anisotropic friction, restitution, and load-bounded rolling and
@@ -201,9 +279,17 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 This builds the portable CPU backend. Set `-DMANIVECTA_ENABLE_CUDA=ON` on an NVIDIA
-system with a CUDA toolkit to build CUDA acceleration. On Visual Studio, run
-`build\\examples\\Release\\bullet_demo.exe` for the CCD example; on a
-single-config generator, run `./build/examples/bullet_demo`.
+system with a CUDA toolkit to build CUDA acceleration, or
+`-DMANIVECTA_ENABLE_VULKAN=ON` with a Vulkan SDK for the cross-vendor compute
+backend. On Visual Studio, run `build\\examples\\Release\\bullet_demo.exe` for the
+CCD example; on a single-config generator, run `./build/examples/bullet_demo`.
+
+`ctest` runs 58 suites — unit tests, randomized fuzzing, long-duration soak,
+cross-platform determinism traces, and headless smoke tests for every example.
+The 2.0.0 release was verified green on all 58 (Windows, MSVC 19.44, CPU +
+Vulkan). Add `-DMANIVECTA_BUILD_DIFFTEST=ON` to fetch Jolt Physics and build the
+optional 14-scene differential suite; it is off by default so the normal build
+has no network dependency.
 
 ## Documentation
 
@@ -240,7 +326,7 @@ single-config generator, run `./build/examples/bullet_demo`.
 - [Known limitations](docs/known-limitations.md) lists honest gaps versus
   Jolt Physics, known pre-existing test issues, and how to attach a
   reproducible scene or replay trace to a bug report.
-- [C API reference](include/Manivecta/MANIVECTA_c.h) provides FFI-compatible bindings
+- [C API reference](include/manivecta/manivecta_c.h) provides FFI-compatible bindings
   for integration with C, Rust, Python, and other languages.
 - `doxygen docs/Doxyfile` generates API reference HTML in `docs/api-reference`.
 

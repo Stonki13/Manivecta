@@ -53,8 +53,8 @@ bool verifyReplay(const ReplayRecording& recording, const World& world);
 
 ## Data structures
 
-- `SerializedScene`, `ReplayFrame`, `ReplayRecording` — new file `include/Manivecta/serialization.h`.
-- `CompressionMode` enum — new file `include/Manivecta/serialization.h`.
+- `SerializedScene`, `ReplayFrame`, `ReplayRecording` — new file `include/manivecta/serialization.h`.
+- `CompressionMode` enum — new file `include/manivecta/serialization.h`.
 - New World methods: `serializeWorld()`, `deserializeWorld()`, `compressScene()`, `decompressScene()`, `recordReplayFrame()`, `verifyReplay()`.
 
 ## Algorithm
@@ -81,7 +81,7 @@ bool verifyReplay(const ReplayRecording& recording, const World& world);
 
 ## Files
 
-- `include/Manivecta/serialization.h` — new header
+- `include/manivecta/serialization.h` — new header
 - `src/serialization.cpp` — implementation (serialize, deserialize, compress, decompress)
 - `tests/serialization.cpp` — test file
 - Third-party: LZ4 and ZSTD libraries (document as optional dependencies)

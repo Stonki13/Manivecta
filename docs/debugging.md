@@ -59,7 +59,7 @@ world.debugLines(lines, manivecta::DebugDrawShapes | manivecta::DebugDrawContact
 
 ## Layer reference
 
-Each layer is an independent bit in `DebugDrawFlags` (`include/Manivecta/world.h`).
+Each layer is an independent bit in `DebugDrawFlags` (`include/manivecta/world.h`).
 Combine freely with bitwise OR.
 
 | Flag | What it draws | Color |

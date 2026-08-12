@@ -14,7 +14,7 @@ header:
 ```
 
 A C binding for embedding and foreign-language interop is available in
-[`<Manivecta/MANIVECTA_c.h>`](../include/Manivecta/MANIVECTA_c.h).
+[`<manivecta/manivecta_c.h>`](../include/manivecta/manivecta_c.h).
 
 ---
 

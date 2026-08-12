@@ -49,12 +49,12 @@ void setCcdTuning(BodyCcdTuning tuning);
 
 ## Data structures
 
-- `MotionQuality` enum — new, lives in `include/Manivecta/body.h`. Stored as uint8_t on Body.
-- `BodyCcdTuning` struct — new file `include/Manivecta/ccd.h`. Per-body CCD configuration.
-- `WorldCcdDefaults` struct — new file `include/Manivecta/ccd.h`. World-level defaults.
-- `Body::motionQuality` field — added to `include/Manivecta/body.h`, default `Medium`.
-- `Body::collisionMargin` field — added to `include/Manivecta/body.h`, default 0.0f (uses shape radius).
-- `World::ccdDefaults_` member — lives in `include/Manivecta/world.h`, private.
+- `MotionQuality` enum — new, lives in `include/manivecta/body.h`. Stored as uint8_t on Body.
+- `BodyCcdTuning` struct — new file `include/manivecta/ccd.h`. Per-body CCD configuration.
+- `WorldCcdDefaults` struct — new file `include/manivecta/ccd.h`. World-level defaults.
+- `Body::motionQuality` field — added to `include/manivecta/body.h`, default `Medium`.
+- `Body::collisionMargin` field — added to `include/manivecta/body.h`, default 0.0f (uses shape radius).
+- `World::ccdDefaults_` member — lives in `include/manivecta/world.h`, private.
 
 ## Algorithm
 
@@ -83,11 +83,11 @@ void setCcdTuning(BodyCcdTuning tuning);
 ## Files
 
 **New files:**
-- `include/Manivecta/ccd.h` — MotionQuality, BodyCcdTuning, WorldCcdDefaults definitions
+- `include/manivecta/ccd.h` — MotionQuality, BodyCcdTuning, WorldCcdDefaults definitions
 
 **Modified files:**
-- `include/Manivecta/body.h` — add `motionQuality`, `collisionMargin`, `ccdTuning` fields to Body struct
-- `include/Manivecta/world.h` — add `WorldCcdDefaults ccdDefaults_` member and accessors
+- `include/manivecta/body.h` — add `motionQuality`, `collisionMargin`, `ccdTuning` fields to Body struct
+- `include/manivecta/world.h` — add `WorldCcdDefaults ccdDefaults_` member and accessors
 - `src/narrowphase.h` — use `collisionMargin` in `bodyAabb()` expansion; use `speculativeDistance` in `emit()` reach calculation
 - `src/solver.cpp` — dispatch CCD path based on `Body::motionQuality`; skip conservative advancement for Low quality
 

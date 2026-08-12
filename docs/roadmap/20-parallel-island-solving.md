@@ -25,7 +25,7 @@ public:
 
 ## Data structures
 
-- `IslandSolvingMode` enum — new, lives in `include/Manivecta/world.h`.
+- `IslandSolvingMode` enum — new, lives in `include/manivecta/world.h`.
 - `World::islandSolvingMode_` member — added to World.
 
 ## Algorithm
@@ -42,7 +42,7 @@ public:
 
 ## Files
 
-- `include/Manivecta/world.h` — add IslandSolvingMode enum and accessor methods
+- `include/manivecta/world.h` — add IslandSolvingMode enum and accessor methods
 - `src/solver.cpp` — modify the solve loop to dispatch islands to the worker pool
 - `tests/parallel_islands.cpp` — test file
 

@@ -1134,7 +1134,7 @@ Manivecta-ai/
 │   ├── cuda.cmake              # CUDA toolkit detection, arch flags
 │   └── nanobind.cmake          # nanobind submodule + Python detection
 │
-├── include/Manivecta/              # Kept from Manivecta (core engine)
+├── include/manivecta/              # Kept from Manivecta (core engine)
 │   ├── math.h                  # MANIVECTA_HD math (unchanged)
 │   ├── body.h                  # Body struct (unchanged)
 │   ├── joint.h                 # Joint struct (unchanged)
@@ -1145,7 +1145,7 @@ Manivecta-ai/
 │   ├── queries.h               # Scene queries (unchanged)
 │   └── version.h               # Version bump to 2.0.0
 │
-├── include/Manivecta/ai/           # NEW: AI/ML layer
+├── include/manivecta/ai/           # NEW: AI/ML layer
 │   ├── batched_world.h         # BatchedWorld — N-env simulation
 │   ├── batched_backend.h       # BatchedBackend interface
 │   ├── differentiable.h        # GradientTape, GradientConfig

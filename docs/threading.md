@@ -58,11 +58,11 @@ by ThreadSanitizer.
 World destruction and direct access through any borrowed reference always
 require external synchronization.
 
-## Thread-Safety Utilities (`<Manivecta/thread_safety.h>`)
+## Thread-Safety Utilities (`<manivecta/thread_safety.h>`)
 
 Manivecta ships a small, header-only concurrency toolkit for code that shares data
 with a `World` or runs its own workers. It depends only on the C++17 standard
-library and is included by the `<Manivecta/Manivecta.h>` umbrella header.
+library and is included by the `<manivecta/Manivecta.h>` umbrella header.
 
 ### Thread-safe wrapper types
 

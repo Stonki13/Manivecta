@@ -32,7 +32,7 @@ public:
 
 ## Data structures
 
-- `DeviceLossPolicy` enum — new, lives in `include/Manivecta/world.h`.
+- `DeviceLossPolicy` enum — new, lives in `include/manivecta/world.h`.
 - `World::deviceLossPolicy_` member — added to World.
 - `World::fallbackToCPU_` flag — tracks whether CPU fallback is active.
 
@@ -66,7 +66,7 @@ public:
 
 ## Files
 
-- `include/Manivecta/world.h` — add DeviceLossPolicy enum, accessors, fallback flag
+- `include/manivecta/world.h` — add DeviceLossPolicy enum, accessors, fallback flag
 - `src/backend_cuda.cu` — add error checking wrappers, fallback logic
 - `src/backend.cpp` — implement `isOnCPUBackend()`, `resetCUDABackend()`
 

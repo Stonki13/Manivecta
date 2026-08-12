@@ -63,3 +63,9 @@ __pycache__/
 
 # Promotional assets are not part of the engine source distribution.
 /marketing/
+
+# Legacy pre-rename build artifacts (patterns above were renamed, so
+# old-named leftovers stopped being ignored).
+velox-*.zip
+velox-*.sha256
+velox-package-smoke.zip

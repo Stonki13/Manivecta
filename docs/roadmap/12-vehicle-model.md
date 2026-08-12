@@ -55,8 +55,8 @@ private:
 
 ## Data structures
 
-- `VehicleConfig`, `WheelConfig` — new file `include/Manivecta/vehicle.h`.
-- `Vehicle` class — new file `include/Manivecta/vehicle.h`, impl in `src/vehicle.cpp`.
+- `VehicleConfig`, `WheelConfig` — new file `include/manivecta/vehicle.h`.
+- `Vehicle` class — new file `include/manivecta/vehicle.h`, impl in `src/vehicle.cpp`.
 
 ## Algorithm
 
@@ -70,7 +70,7 @@ private:
 
 ## Files
 
-- `include/Manivecta/vehicle.h` — new header
+- `include/manivecta/vehicle.h` — new header
 - `src/vehicle.cpp` — new source file
 
 ## Tests

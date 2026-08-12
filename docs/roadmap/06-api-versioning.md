@@ -36,8 +36,8 @@ inline constexpr uint32_t kMinCxxStandard = 17;
 
 ## Data structures
 
-- Version constants — live in `include/Manivecta/version.h` (new file).
-- `MANIVECTA_DEPRECATED` macro — lives in `include/Manivecta/version.h`, guards with compiler detection.
+- Version constants — live in `include/manivecta/version.h` (new file).
+- `MANIVECTA_DEPRECATED` macro — lives in `include/manivecta/version.h`, guards with compiler detection.
 - CHANGELOG.md — new file at project root, follows Keep a Changelog format.
 - DEPRECATION_POLICY.md — new file in docs/, documents the deprecation timeline.
 
@@ -80,14 +80,14 @@ All notable changes to Manivecta will be documented in this file.
 
 **ABI stability checks:**
 
-1. Every struct in `include/Manivecta/*.h` is frozen once shipped in a minor version; new fields are appended at the end with default values.
+1. Every struct in `include/manivecta/*.h` is frozen once shipped in a minor version; new fields are appended at the end with default values.
 2. Virtual method signatures on `Backend` cannot change between minor versions; new methods are added to the end of the vtable.
 3. `BodyId` and `JointId` layout (uint64_t with slot/generation split) is frozen; internal dense index representation may change.
 
 ## Files
 
 **New files:**
-- `include/Manivecta/version.h` — version constants, deprecation macro
+- `include/manivecta/version.h` — version constants, deprecation macro
 - `CHANGELOG.md` — Keep a Changelog format history
 - `docs/DEPRECATION_POLICY.md` — full deprecation timeline and rules
 - `cmake/version.cmake` — CMake snippet to set project version from version.h (new file, not modifying CMakeLists.txt)
@@ -103,7 +103,7 @@ All notable changes to Manivecta will be documented in this file.
 
 ## Acceptance
 
-- [ ] `include/Manivecta/version.h` exists with major/minor/patch constants and `versionString()`
+- [ ] `include/manivecta/version.h` exists with major/minor/patch constants and `versionString()`
 - [ ] `MANIVECTA_DEPRECATED(msg)` macro works on MSVC, GCC, and Clang
 - [ ] CHANGELOG.md follows Keep a Changelog format with at least one entry
 - [ ] Deprecation policy document exists in docs/

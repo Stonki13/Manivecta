@@ -13,7 +13,7 @@ roadmap items + their `PROTO*_NOTES.md`), `docs/production-readiness.md`,
 `docs/api-stability.md`, `docs/serialization.md`, `docs/threading.md`,
 `docs/performance.md`, `.github/workflows/{ci,cuda,release}.yml`,
 `tests/difftest/` (the existing Jolt differential suite), the full public
-API surface under `include/Manivecta/`, and `benchmarks/`. Jolt's public
+API surface under `include/manivecta/`, and `benchmarks/`. Jolt's public
 documentation and header comments (from prior general knowledge, not a fresh
 clone) inform the gap analysis; no Jolt source was modified or vendored.
 
@@ -34,10 +34,10 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
   compute backend at all.
 - **Deterministic replay foundation already exists**: `WorldSnapshot`
   (`World::saveSnapshot/restoreSnapshot`), a versioned binary
-  `SerializedScene` format (`include/Manivecta/serialization.h`), and a
+  `SerializedScene` format (`include/manivecta/serialization.h`), and a
   `ReplayRecording`/`verifyReplay` pair that re-simulates and reports the
   first mismatching **frame**. Serialization V2
-  (`include/Manivecta/serialization_v2.h`) adds CRC-32 section integrity,
+  (`include/manivecta/serialization_v2.h`) adds CRC-32 section integrity,
   chunked/incremental serialization for large worlds, JSON/scene-graph
   export, and a V1 migration path.
 - **Cross-platform bitwise determinism is already CI-gated**: strict
@@ -60,8 +60,8 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
 - Character controller, raycast vehicle, and a ragdoll authoring builder are
   shipped in the core library with dedicated unit tests.
 - Error handling is a structured `ErrorCode` hierarchy with actionable
-  recovery suggestions (`include/Manivecta/error.h`), a documented ABI-stability
-  policy (`docs/api-stability.md`), and a C API (`MANIVECTA_c.h`) plus a
+  recovery suggestions (`include/manivecta/error.h`), a documented ABI-stability
+  policy (`docs/api-stability.md`), and a C API (`manivecta_c.h`) plus a
   versioned stable vtable (`stable_api.h`) for FFI/dynamic-loading
   consumers.
 
@@ -74,11 +74,11 @@ clone) inform the gap analysis; no Jolt source was modified or vendored.
   XPBD solver (Phase B): cloth and deformable spheres with distance
   constraints, collision against static rigid bodies. No self-collision,
   no tetrahedral FEM, no two-way rigid-body coupling — see
-  `include/Manivecta/softbody.h` and `docs/known-limitations.md`.
+  `include/manivecta/softbody.h` and `docs/known-limitations.md`.
 - **Vehicle depth.** Jolt ships `WheeledVehicleController`,
   `TrackedVehicleController`, and `MotorcycleController` with differential
   and anti-roll-bar tuning. Manivecta has one raycast vehicle model
-  (`include/Manivecta/vehicle.h`). This is a real, acknowledged gap, not a
+  (`include/manivecta/vehicle.h`). This is a real, acknowledged gap, not a
   target for this plan.
 - **Ecosystem maturity.** Jolt has years of public issue history, third-party
   bindings, and battle-tested edge cases from real shipped games. Manivecta's
@@ -156,7 +156,7 @@ independently addressing recent regressions on the same subsystems.
 
 Added, all in the isolated worktree on `feature/competitive-Manivecta`:
 
-- `include/Manivecta/rollback.h` / `src/rollback.cpp` — a network-facing layer
+- `include/manivecta/rollback.h` / `src/rollback.cpp` — a network-facing layer
   above the existing `WorldSnapshot` (same-instance rollback) and
   `SerializedScene` (cross-instance/cross-machine transfer):
   - `CanonicalHash computeCanonicalHash(const World&)` / `hashCanonicalBodyState(...)`:
@@ -177,7 +177,7 @@ Added, all in the isolated worktree on `feature/competitive-Manivecta`:
     field-by-field, and reports the first (frame, bodyIndex, field,
     magnitude) that exceeds tolerance — or a `bodyCount`/`frameCount`
     mismatch if the recordings differ in shape before any field does.
-  - `include/Manivecta/serialization.h` gained one new public function,
+  - `include/manivecta/serialization.h` gained one new public function,
     `captureCanonicalBodyState`, a thin wrapper over the existing private
     `SerializationAccess::captureBodies` used internally by
     `recordReplayFrame`/`verifyReplay` — no second definition of the
@@ -492,7 +492,7 @@ category is deferred as an explicit, documented gap rather than forced in:
 **Not implemented this phase, flagged explicitly rather than silently
 dropped.** A meaningful character-slopes comparison needs a character
 controller running side-by-side in both engines (Manivecta's
-`include/Manivecta/character.h` vs. Jolt's `CharacterVirtual`), which is a
+`include/manivecta/character.h` vs. Jolt's `CharacterVirtual`), which is a
 materially different system from the simple rigid-body `BodyDesc`/
 `JointDesc` descriptors this harness compares — capsule-vs-slope contact
 resolution, step-up handling, and slide thresholds differ enough in
@@ -577,7 +577,7 @@ reference doing this but didn't point anywhere). Added:
   `README.md`'s documentation index.
 - Confirmed (grep across `include/`, `src/`) there is no telemetry,
   analytics, or phone-home code path anywhere in the codebase — the one
-  "telemetry" string match (`include/Manivecta/vehicle.h`) refers to
+  "telemetry" string match (`include/manivecta/vehicle.h`) refers to
   per-wheel state readable for rendering/UI, not reporting. Nothing to
   gate behind opt-in because nothing exists; documented explicitly in
   `known-limitations.md` rather than left unstated.
@@ -871,7 +871,7 @@ gap acknowledged since Phase 0.
 
 ### What was added
 
-- `include/Manivecta/softbody.h` — public API: `SoftBodyId` handle,
+- `include/manivecta/softbody.h` — public API: `SoftBodyId` handle,
   `SoftBody` runtime state (particles, velocities, constraints, AABB),
   `SoftBodyDesc` creation descriptor, two factory helpers
   (`makeClothSoftBody`, `makeSoftSphereSoftBody`), and the internal

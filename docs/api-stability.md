@@ -17,7 +17,7 @@ Manivecta follows [Semantic Versioning 2.0.0](https://semver.org/):
 
 ### Current version
 
-The canonical version constants live in `include/Manivecta/version.h`:
+The canonical version constants live in `include/manivecta/version.h`:
 
 ```cpp
 inline constexpr uint32_t kVersionMajor = 1;
@@ -25,7 +25,7 @@ inline constexpr uint32_t kVersionMinor = 0;
 inline constexpr uint32_t kVersionPatch = 0;
 ```
 
-Preprocessor equivalents are in `include/Manivecta/api_version.h`:
+Preprocessor equivalents are in `include/manivecta/api_version.h`:
 
 ```cpp
 #define MANIVECTA_VERSION_MAJOR 1
@@ -54,7 +54,7 @@ build when headers are too old.
 Starting with version **1.0.0**, the following are ABI-stable within a major
 version series:
 
-- **C API function signatures** in `MANIVECTA_c.h` — existing functions keep
+- **C API function signatures** in `manivecta_c.h` — existing functions keep
   their exact parameter types and return types.
 - **`MANIVECTA_Api` vtable layout** in `stable_api.h` — fields are append-only;
   existing entries never move or change type.
@@ -76,7 +76,7 @@ Consumers can embed layout assertions in their own code:
 
 ```cpp
 #include <manivecta/api_version.h>
-#include <manivecta/MANIVECTA_c.h>
+#include <manivecta/manivecta_c.h>
 
 MANIVECTA_ABI_CHECK_SIZE(manivecta_Vec3, 12);
 MANIVECTA_ABI_CHECK_ALIGN(manivecta_Vec3, 4);
@@ -202,7 +202,7 @@ version.
 ### Migrating from pre-1.0 (0.x) to 1.0
 
 1. **Replace raw version checks** with `MANIVECTA_REQUIRE_VERSION(1, 0, 0)`.
-2. **Switch to the stable C API** if you use `MANIVECTA_c.h` from a dynamic
+2. **Switch to the stable C API** if you use `manivecta_c.h` from a dynamic
    loader — the vtable gives you runtime version negotiation.
 3. **Remove workarounds** for pre-1.0 struct layout changes; the layout is
    now frozen for the 1.x series.

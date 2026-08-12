@@ -44,7 +44,7 @@ struct PulleyConstraint {
     float maxLengthB = 10.0f;           // max extended length for B
 };
 
-// Additions to Joint struct (in include/Manivecta/joint.h):
+// Additions to Joint struct (in include/manivecta/joint.h):
 //   JointCompliance compliance;
 //   JointPositionDrive positionDrive;
 //   bool enableGear = false; GearConstraint gear;
@@ -55,9 +55,9 @@ struct PulleyConstraint {
 
 ## Data structures
 
-- `JointCompliance` — added to `include/Manivecta/joint.h`.
-- `JointPositionDrive` — added to `include/Manivecta/joint.h`.
-- `GearConstraint`, `PulleyConstraint` — new structs in `include/Manivecta/joint.h`.
+- `JointCompliance` — added to `include/manivecta/joint.h`.
+- `JointPositionDrive` — added to `include/manivecta/joint.h`.
+- `GearConstraint`, `PulleyConstraint` — new structs in `include/manivecta/joint.h`.
 - New joint types `JointType::Gear`, `JointType::Pulley` — added to enum.
 
 ## Algorithm
@@ -89,7 +89,7 @@ struct PulleyConstraint {
 
 ## Files
 
-- `include/Manivecta/joint.h` — add compliance, position drive, gear/pulley fields
+- `include/manivecta/joint.h` — add compliance, position drive, gear/pulley fields
 - `src/joint_solver.cpp` — implement new constraint solving paths
 - `tests/joint_compliance.cpp` — test file for soft constraints
 

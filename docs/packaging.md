@@ -23,7 +23,7 @@ simulation without depending on the source tree's include paths.
 ## Conan
 
 `conanfile.py` is a Conan 2 source-build recipe. It derives the package version
-from `include/Manivecta/version.h`; it does not download opaque prebuilt binaries.
+from `include/manivecta/version.h`; it does not download opaque prebuilt binaries.
 
 ```powershell
 conan create . --build=missing -o Manivecta/*:with_cuda=False
@@ -39,7 +39,7 @@ The repository root doubles as a vcpkg port: `vcpkg.json` is the manifest and
 `portfile.cmake` builds and installs the library, the public headers, and the
 CMake package config consumed through `find_package(Manivecta)`. The port derives
 its version from the `vcpkg.json` `version` field, which must be kept in sync
-with `kVersionMajor/Minor/Patch` in `include/Manivecta/version.h` (vcpkg cannot read
+with `kVersionMajor/Minor/Patch` in `include/manivecta/version.h` (vcpkg cannot read
 the header at manifest-parse time).
 
 Manivecta is currently distributed as an overlay/registry port from this repository;

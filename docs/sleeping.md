@@ -281,6 +281,6 @@ manivecta::drawWorld(draw, world);
 
 ## See also
 
-- `include/Manivecta/sleep.h` — full type and API documentation.
+- `include/manivecta/sleep.h` — full type and API documentation.
 - `tests/unit/test_sleep.cpp` — comprehensive test suite.
 - `docs/debugging.md` — debug visualization overview.
