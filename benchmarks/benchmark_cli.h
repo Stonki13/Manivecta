@@ -21,7 +21,7 @@
 #include <sstream>
 #include <string>
 
-namespace veloxbench {
+namespace manivectabench {
 
 struct Options {
     bool json = false;
@@ -106,4 +106,4 @@ inline int finish(const Options& opts, const BenchmarkReport& report) {
     return 0;
 }
 
-} // namespace veloxbench
+} // namespace manivectabench

@@ -11,7 +11,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 // scripts, and version management infrastructure.
 
 // Version extraction macro (used in CMake to read version from version.h):
-// VELOX_VERSION_MAJOR, VELOX_VERSION_MINOR, VELOX_VERSION_PATCH
+// MANIVECTA_VERSION_MAJOR, MANIVECTA_VERSION_MINOR, MANIVECTA_VERSION_PATCH
 // These are set by cmake/version.cmake at configure time.
 
 ```
@@ -24,22 +24,22 @@ Automate the creation of prebuilt binaries and package them for distribution via
 
 **Prebuilt binary generation:**
 
-1. **Build matrix:** For each release tag, build Velox on:
+1. **Build matrix:** For each release tag, build Manivecta on:
    - Windows x86_64 (MSVC 2022, Release + Debug)
    - Linux x86_64 (GCC 12, Clang 17, Release + Debug)
    - macOS ARM (Clang from Xcode 15, Release)
    - Each with and without CUDA support (if an NVIDIA GPU is available in the runner)
 2. **Artifact packaging:** For each platform/build combination, produce:
-   - `velox-{version}-{platform}-{buildtype}.zip` containing:
-     - `include/velox/*.h` — public headers
-     - `lib/libvelox.a` or `lib/velox.lib` — static library
-     - `bin/velox.dll` or `libvelox.so` — shared library (if built)
-     - `cmake/velox-config.cmake` — CMake package config for `find_package(velox)`
+   - `Manivecta-{version}-{platform}-{buildtype}.zip` containing:
+     - `include/Manivecta/*.h` — public headers
+     - `lib/libvelox.a` or `lib/Manivecta.lib` — static library
+     - `bin/Manivecta.dll` or `libvelox.so` — shared library (if built)
+     - `cmake/Manivecta-config.cmake` — CMake package config for `find_package(Manivecta)`
 3. **Upload to GitHub Releases:** Attach the zip files as release assets. Tag each build with the version number (e.g., `v0.9.0-windows-x64-release`).
 
 **vcpkg integration:**
 
-1. Create a vcpkg portfile (`ports/velox/portfile.cmake`) that:
+1. Create a vcpkg portfile (`ports/Manivecta/portfile.cmake`) that:
    - Downloads the prebuilt binary from GitHub Releases.
    - Extracts it to the vcpkg install directory.
    - Installs headers, libraries, and CMake config files.
@@ -48,7 +48,7 @@ Automate the creation of prebuilt binaries and package them for distribution via
 **Conan integration:**
 
 1. Create a Conan recipe (`conanfile.py`) that:
-   - Defines the package name (`velox`), version, and description.
+   - Defines the package name (`Manivecta`), version, and description.
    - Downloads prebuilt binaries from GitHub Releases based on the target platform.
    - Generates a Conan package with headers, libraries, and CMake targets.
 2. Publish to Conan Center Index.
@@ -61,26 +61,26 @@ Automate the creation of prebuilt binaries and package them for distribution via
 
 ## Files
 
-- `cmake/version.cmake` — read version from `include/velox/version.h` and set CMake variables
-- `cmake/velox-config.cmake.in` — CMake package config template
+- `cmake/version.cmake` — read version from `include/Manivecta/version.h` and set CMake variables
+- `cmake/Manivecta-config.cmake.in` — CMake package config template
 - `scripts/build_release.py` — automation script that builds all platforms and uploads artifacts
-- `ports/velox/portfile.cmake` — vcpkg portfile (for upstream submission)
+- `ports/Manivecta/portfile.cmake` — vcpkg portfile (for upstream submission)
 - `conanfile.py` — Conan recipe (for upstream submission)
 - `.github/workflows/release.yml` — release automation workflow
 
 ## Tests
 
 1. **Release build:** Run `scripts/build_release.py` for a test version (e.g., `v0.9.1-test`). Verify that zip files are produced for all platforms and contain the expected files.
-2. **vcpkg install:** Install Velox via vcpkg from the test release; verify that `find_package(velox)` works in a consumer project.
-3. **Conan install:** Install Velox via Conan from the test release; verify that the package is available and links correctly.
-4. **Version consistency:** The version in `include/velox/version.h` matches the GitHub release tag and the version reported by `velox::versionString()`.
+2. **vcpkg install:** Install Manivecta via vcpkg from the test release; verify that `find_package(Manivecta)` works in a consumer project.
+3. **Conan install:** Install Manivecta via Conan from the test release; verify that the package is available and links correctly.
+4. **Version consistency:** The version in `include/Manivecta/version.h` matches the GitHub release tag and the version reported by `manivecta::versionString()`.
 
 ## Acceptance
 
 - [ ] Prebuilt binaries are produced for Windows, Linux, and macOS on every release tag
-- [ ] vcpkg portfile installs Velox correctly via `vcpkg install velox`
-- [ ] Conan recipe publishes a working package via `conan install velox/0.9.1@`
-- [ ] CMake `find_package(velox)` works with the prebuilt binaries
+- [ ] vcpkg portfile installs Manivecta correctly via `vcpkg install Manivecta`
+- [ ] Conan recipe publishes a working package via `conan install Manivecta/0.9.1@`
+- [ ] CMake `find_package(Manivecta)` works with the prebuilt binaries
 - [ ] Release manifest includes artifact hashes for auditability
 
 ## Size: M

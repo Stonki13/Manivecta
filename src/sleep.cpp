@@ -1,11 +1,11 @@
-#include "velox/sleep.h"
-#include "velox/backend.h"
-#include "velox/joint.h"
+#include "manivecta/sleep.h"
+#include "manivecta/backend.h"
+#include "manivecta/joint.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 
-namespace velox {
+namespace manivecta {
 
 // ---------------------------------------------------------------------------
 // Forced state transitions
@@ -154,7 +154,7 @@ void SleepManager::update(std::vector<Body>& bodies,
 
     for (uint32_t i = 0; i < n; ++i) {
         Body& b = bodies[i];
-        if (!b.isDynamic() || velox::isFullyAsleep(b.asleep) || !b.enableSleep) continue;
+        if (!b.isDynamic() || manivecta::isFullyAsleep(b.asleep) || !b.enableSleep) continue;
 
         float linSq = lengthSq(b.velocity);
         float angSq = lengthSq(b.angularVelocity);
@@ -176,7 +176,7 @@ void SleepManager::update(std::vector<Body>& bodies,
         } else {
             b.sleepTimer = 0.0f;
             // Wake drowsy bodies that are no longer calm.
-            if (velox::isDrowsy(b.asleep)) {
+            if (manivecta::isDrowsy(b.asleep)) {
                 b.asleep = sleepStateToByte(SleepState::Awake);
                 ++stats_.totalWakeTransitions;
                 if (handleResolver && callbacks_.onWake)
@@ -194,7 +194,7 @@ void SleepManager::update(std::vector<Body>& bodies,
 
     for (uint32_t i = 0; i < n; ++i) {
         Body& b = bodies[i];
-        if (!b.isDynamic() || velox::isFullyAsleep(b.asleep)) continue;
+        if (!b.isDynamic() || manivecta::isFullyAsleep(b.asleep)) continue;
         uint32_t root = find(i);
         if (!b.enableSleep) {
             // A non-sleepable dynamic body forces its entire island awake:
@@ -225,7 +225,7 @@ void SleepManager::update(std::vector<Body>& bodies,
 
     for (uint32_t i = 0; i < n; ++i) {
         Body& b = bodies[i];
-        if (!b.isDynamic() || velox::isFullyAsleep(b.asleep) || !b.enableSleep) continue;
+        if (!b.isDynamic() || manivecta::isFullyAsleep(b.asleep) || !b.enableSleep) continue;
 
         uint32_t root = find(i);
         float minTimer = islandTimer[root];
@@ -242,7 +242,7 @@ void SleepManager::update(std::vector<Body>& bodies,
                 if (handleResolver && callbacks_.onSleep)
                     callbacks_.onSleep(handleResolver(i));
             }
-        } else if (gradual && minTimer >= tDrowsy && !velox::isDrowsy(b.asleep)) {
+        } else if (gradual && minTimer >= tDrowsy && !manivecta::isDrowsy(b.asleep)) {
             // Enter drowsy state.
             b.asleep = sleepStateToByte(SleepState::Drowsy);
             drowsyPhase_[i] = 0;
@@ -322,4 +322,4 @@ void SleepManager::update(std::vector<Body>& bodies,
         Clock::now() - t0).count();
 }
 
-} // namespace velox
+} // namespace manivecta

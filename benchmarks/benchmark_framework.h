@@ -1,5 +1,5 @@
 #pragma once
-// Velox benchmark framework (header-only).
+// Manivecta benchmark framework (header-only).
 //
 // A small, dependency-free harness shared by every benchmark_*.cpp program in
 // this directory. It provides:
@@ -16,7 +16,7 @@
 //                             the schema scripts/run_benchmarks.py expects) or
 //                             as a human-readable table / CSV.
 //
-// The framework deliberately does not depend on Velox; each benchmark supplies
+// The framework deliberately does not depend on Manivecta; each benchmark supplies
 // its own scene setup and a callable that performs one measured iteration and
 // returns a duration in milliseconds. This keeps the statistics portable and
 // lets the same harness time whole steps, individual phases, or scene queries.
@@ -32,19 +32,19 @@
 #include <vector>
 
 #if defined(_WIN32)
-#define VELOX_BENCH_WINDOWS 1
+#define MANIVECTA_BENCH_WINDOWS 1
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 // Keep windows.h from defining min/max macros, which would break std::max and
-// numeric_limits<>::max() used inside the Velox headers.
+// numeric_limits<>::max() used inside the manivecta headers.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #include <psapi.h>
 #else
-#define VELOX_BENCH_POSIX 1
+#define MANIVECTA_BENCH_POSIX 1
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -58,11 +58,11 @@
 
 // Set by CMake from `git rev-parse --short HEAD` at configure time; "unknown"
 // in a source tree without git metadata (e.g. an extracted release tarball).
-#ifndef VELOX_GIT_COMMIT
-#define VELOX_GIT_COMMIT "unknown"
+#ifndef MANIVECTA_GIT_COMMIT
+#define MANIVECTA_GIT_COMMIT "unknown"
 #endif
 
-namespace veloxbench {
+namespace manivectabench {
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -145,7 +145,7 @@ struct MemoryUsage {
 
     static MemoryUsage sample() {
         MemoryUsage m;
-#if defined(VELOX_BENCH_WINDOWS)
+#if defined(MANIVECTA_BENCH_WINDOWS)
         PROCESS_MEMORY_COUNTERS_EX counters{};
         if (GetProcessMemoryInfo(GetCurrentProcess(),
                                  reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters),
@@ -228,7 +228,7 @@ inline std::string queryCpuName() {
 }
 
 inline std::string queryHostname() {
-#if defined(VELOX_BENCH_WINDOWS)
+#if defined(MANIVECTA_BENCH_WINDOWS)
     char name[256] = {};
     DWORD size = sizeof(name);
     if (GetComputerNameA(name, &size)) return std::string(name);
@@ -249,7 +249,7 @@ inline std::string queryHostname() {
 inline RunMetadata& runMetadata() {
     static RunMetadata metadata = [] {
         RunMetadata m;
-        m.gitCommit = VELOX_GIT_COMMIT;
+        m.gitCommit = MANIVECTA_GIT_COMMIT;
         m.cpuName = detail::queryCpuName();
         m.hostname = detail::queryHostname();
         return m;
@@ -507,4 +507,4 @@ inline std::vector<Regression> detectRegressions(
     return regressions;
 }
 
-} // namespace veloxbench
+} // namespace manivectabench

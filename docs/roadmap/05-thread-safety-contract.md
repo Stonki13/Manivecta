@@ -2,12 +2,12 @@
 
 ## Goal
 
-Document and enforce the threading rules for Velox so that users can safely run queries from worker threads while the main thread is stepping, without data races or undefined behavior. The contract must be simple enough to remember, enforced by assertions in debug builds, and performant enough that release builds pay zero overhead.
+Document and enforce the threading rules for Manivecta so that users can safely run queries from worker threads while the main thread is stepping, without data races or undefined behavior. The contract must be simple enough to remember, enforced by assertions in debug builds, and performant enough that release builds pay zero overhead.
 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Threading policy for World access. Determines which methods are safe from
 // which threads at what times.
@@ -29,13 +29,13 @@ ThreadSafetyPolicy threadSafetyPolicy() const;
 void setThreadSafetyPolicy(ThreadSafetyPolicy policy);
 ThreadSafetyReport threadSafetyReport() const;  // debug builds only
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `ThreadSafetyPolicy` enum — new, lives in `include/velox/world.h`.
-- `ThreadSafetyReport` struct — new, lives in `include/velox/world.h`, behind `#ifdef VELOX_DEBUG` guard.
+- `ThreadSafetyPolicy` enum — new, lives in `include/Manivecta/world.h`.
+- `ThreadSafetyReport` struct — new, lives in `include/Manivecta/world.h`, behind `#ifdef MANIVECTA_DEBUG` guard.
 - `World::threadSafetyPolicy_` member — private field on World.
 - `World::stepGeneration_` atomic counter — tracks the current step's generation; queries check this to verify they're not mid-step when mutating.
 - `World::mutationLock_` — `std::mutex` (Concurrent policy only); no-op in Strict/Relaxed.
@@ -58,7 +58,7 @@ ThreadSafetyReport threadSafetyReport() const;  // debug builds only
 
 **Debug-only instrumentation:**
 
-1. Each policy violation increments a counter in `ThreadSafetyReport` and logs to `VELOX_ASSERT` with the calling thread ID and method name.
+1. Each policy violation increments a counter in `ThreadSafetyReport` and logs to `MANIVECTA_ASSERT` with the calling thread ID and method name.
 2. `threadSafetyReport()` returns accumulated counts since last reset; useful for CI validation that no policy violations occur during stress tests.
 
 ## Files
@@ -67,7 +67,7 @@ ThreadSafetyReport threadSafetyReport() const;  // debug builds only
 - None (all changes are additions to existing headers)
 
 **Modified files:**
-- `include/velox/world.h` — add `ThreadSafetyPolicy`, `ThreadSafetyReport`, accessors, internal members
+- `include/Manivecta/world.h` — add `ThreadSafetyPolicy`, `ThreadSafetyReport`, accessors, internal members
 - `src/world.cpp` — implement threading checks in mutation methods; wrap step() with generation counter
 - `cmake/threads.cmake` — document threading requirements (new cmake snippet, not modifying CMakeLists.txt directly)
 

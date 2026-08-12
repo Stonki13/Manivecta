@@ -1,8 +1,8 @@
 #include "doctest.h"
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("RagdollBuilder Build with simple two-bone ragdoll") {
     World world(BackendType::Cpu);

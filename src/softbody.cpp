@@ -1,10 +1,10 @@
-#include "velox/softbody.h"
-#include "velox/body.h"
+#include "manivecta/softbody.h"
+#include "manivecta/body.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
-namespace velox {
+namespace manivecta {
 
 // ---------------------------------------------------------------------------
 // Factory: cloth grid
@@ -14,9 +14,9 @@ SoftBodyDesc makeClothSoftBody(int cols, int rows, float spacing,
                                float invMass, float compliance,
                                bool pinCorners) {
     if (cols < 2 || rows < 2)
-        throw std::invalid_argument("velox: cloth grid requires cols >= 2 and rows >= 2");
+        throw std::invalid_argument("Manivecta: cloth grid requires cols >= 2 and rows >= 2");
     if (spacing <= 0.0f)
-        throw std::invalid_argument("velox: cloth spacing must be positive");
+        throw std::invalid_argument("Manivecta: cloth spacing must be positive");
     SoftBodyDesc desc;
 
     int n = cols * rows;
@@ -64,9 +64,9 @@ SoftBodyDesc makeClothSoftBody(int cols, int rows, float spacing,
 SoftBodyDesc makeSoftSphereSoftBody(float radius, int surfaceCount,
                                     float invMass, float compliance) {
     if (surfaceCount < 12)
-        throw std::invalid_argument("velox: soft sphere requires surfaceCount >= 12");
+        throw std::invalid_argument("Manivecta: soft sphere requires surfaceCount >= 12");
     if (radius <= 0.0f)
-        throw std::invalid_argument("velox: soft sphere radius must be positive");
+        throw std::invalid_argument("Manivecta: soft sphere radius must be positive");
     SoftBodyDesc desc;
 
     int n = surfaceCount + 1; // +1 for core
@@ -231,4 +231,4 @@ void stepSoftBody(SoftBody& sb, const Vec3& gravity, float dt,
 }
 
 } // namespace softbody_detail
-} // namespace velox
+} // namespace manivecta

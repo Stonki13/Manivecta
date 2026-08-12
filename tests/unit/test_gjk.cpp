@@ -2,7 +2,7 @@
 #include "gjk.h"
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 static Convex makeSphere(Vec3 pos, float r) {
     Convex c{};

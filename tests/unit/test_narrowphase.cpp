@@ -2,7 +2,7 @@
 #include "narrowphase.h"
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("isConvexVolume classifies shapes correctly") {
     CHECK(isConvexVolume(ShapeType::Sphere));

@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -8,7 +8,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 bool finite(Vec3 value) {
     return std::isfinite(value.x) && std::isfinite(value.y) &&
@@ -18,7 +18,7 @@ bool finite(Vec3 value) {
 bool throwsInvalidArgument(const std::function<void()>& function) {
     try {
         function();
-    } catch (const VeloxInvalidArgument&) {
+    } catch (const ManivectaInvalidArgument&) {
         return true;
     }
     return false;

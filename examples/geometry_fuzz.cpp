@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 #include "../src/gjk.h"
 #include <cmath>
 #include <cstdio>
@@ -8,7 +8,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 struct Rng {
     uint32_t state;

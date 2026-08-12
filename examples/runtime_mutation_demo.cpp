@@ -1,4 +1,4 @@
-#include "velox/velox.h"
+#include <manivecta/manivecta.h>
 #include <cmath>
 #include <cstdio>
 #include <vector>
@@ -11,7 +11,7 @@ bool check(bool value, const char* message) {
 }
 
 int main() {
-    using namespace velox;
+    using namespace manivecta;
     World world(BackendType::Cpu);
     world.addStaticPlane({0, 1, 0}, 0.0f);
     const BodyId body = world.addSphere({0, 3, 0}, 0.5f, 1.0f);

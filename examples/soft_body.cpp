@@ -13,7 +13,7 @@
 //
 // Fixed 60 FPS timestep; the bounding height (squash) and an ASCII view are
 // printed every half second.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -22,7 +22,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 bool finite(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);

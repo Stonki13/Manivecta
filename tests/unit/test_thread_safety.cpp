@@ -1,12 +1,12 @@
 #include "doctest.h"
-#include <velox/thread_safety.h>
-#include <velox/velox.h>
+#include <manivecta/thread_safety.h>
+#include <manivecta/manivecta.h>
 
 #include <atomic>
 #include <thread>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

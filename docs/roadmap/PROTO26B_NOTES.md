@@ -3,7 +3,7 @@
 ## Status
 
 Implemented on `proto/sandbox2`. Sandbox v2 remains an optional standalone
-example behind `VELOX_BUILD_SANDBOX=OFF`; it adds no Velox public symbols and
+example behind `MANIVECTA_BUILD_SANDBOX=OFF`; it adds no Manivecta public symbols and
 does not affect library consumers or the default build graph.
 
 ## Renderer Architecture
@@ -59,14 +59,14 @@ does not affect library consumers or the default build graph.
   `cmake -S . -B build-sandbox2-cpu -DVELOX_BUILD_SANDBOX=ON -DVELOX_ENABLE_CUDA=OFF`
   and `cmake --build build-sandbox2-cpu --config Release --parallel 4` passed.
 - `ctest --test-dir build-sandbox2-cpu -C Release --output-on-failure` passed
-  `velox.stress`, `velox.fuzz`, `velox.soak`, `velox.geometry_fuzz`,
-  `velox.character`, and `velox.sandbox`.
+  `Manivecta.stress`, `Manivecta.fuzz`, `Manivecta.soak`, `Manivecta.geometry_fuzz`,
+  `Manivecta.character`, and `Manivecta.sandbox`.
 - `fuzz_demo 80` passed with `80 scenes, 0 failures`.
-- The headless `velox_sandbox --selftest` advances all presets and all seven
+- The headless `MANIVECTA_sandbox --selftest` advances all presets and all seven
   spawn categories for 120 frames, verifies finite dynamic positions,
   contacts, and debug-line generation, and never creates a Vulkan instance.
 - CUDA 13.2 sandbox-enabled Release build completed; the default-Auto
-  `velox_sandbox --selftest` passed.
+  `MANIVECTA_sandbox --selftest` passed.
 - Fresh sandbox-off CUDA Release configuration and full build completed with
   no `build-sandbox2-off/_deps` directory created.
 - Visual native-window checks confirmed the sky, colored lit solid meshes,

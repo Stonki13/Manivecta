@@ -6,10 +6,10 @@
 
 #include "doctest.h"
 
-#include <velox/api_version.h>
-#include <velox/stable_api.h>
-#include <velox/velox_c.h>
-#include <velox/version.h>
+#include <manivecta/api_version.h>
+#include <manivecta/stable_api.h>
+#include <manivecta/manivecta_c.h>
+#include <manivecta/version.h>
 
 #include <cstddef>
 #include <cstring>
@@ -19,14 +19,14 @@
 // Compile-time version assertions (fail the build if headers are wrong)
 // =========================================================================
 
-VELOX_REQUIRE_VERSION(1, 0, 0);
+MANIVECTA_REQUIRE_VERSION(2, 0, 0);
 
 // The encoded version must match the individual components.
-static_assert(VELOX_VERSION == VELOX_VERSION_ENCODE(1, 0, 0),
-              "VELOX_VERSION encoding mismatch");
+static_assert(MANIVECTA_VERSION == MANIVECTA_VERSION_ENCODE(2, 0, 0),
+              "MANIVECTA_VERSION encoding mismatch");
 
 // ABI-compatible-since must not be in the future.
-static_assert(VELOX_ABI_COMPATIBLE_SINCE <= VELOX_VERSION,
+static_assert(MANIVECTA_ABI_COMPATIBLE_SINCE <= MANIVECTA_VERSION,
               "ABI compatible-since is ahead of current version");
 
 // =========================================================================
@@ -34,144 +34,144 @@ static_assert(VELOX_ABI_COMPATIBLE_SINCE <= VELOX_VERSION,
 // =========================================================================
 
 // Vec3: 3 floats, no padding.
-VELOX_ABI_CHECK_SIZE(velox_Vec3, 12);
-VELOX_ABI_CHECK_ALIGN(velox_Vec3, 4);
-VELOX_ABI_CHECK_OFFSET(velox_Vec3, x, 0);
-VELOX_ABI_CHECK_OFFSET(velox_Vec3, y, 4);
-VELOX_ABI_CHECK_OFFSET(velox_Vec3, z, 8);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Vec3, 12);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Vec3, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, x, 0);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, y, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Vec3, z, 8);
 
 // Quat: 4 floats, no padding.
-VELOX_ABI_CHECK_SIZE(velox_Quat, 16);
-VELOX_ABI_CHECK_ALIGN(velox_Quat, 4);
-VELOX_ABI_CHECK_OFFSET(velox_Quat, x, 0);
-VELOX_ABI_CHECK_OFFSET(velox_Quat, y, 4);
-VELOX_ABI_CHECK_OFFSET(velox_Quat, z, 8);
-VELOX_ABI_CHECK_OFFSET(velox_Quat, w, 12);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Quat, 16);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Quat, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, x, 0);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, y, 4);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, z, 8);
+MANIVECTA_ABI_CHECK_OFFSET(manivecta_Quat, w, 12);
 
 // BodyId / JointId are uint64_t.
-static_assert(sizeof(velox_BodyId) == 8, "velox_BodyId must be 8 bytes");
-static_assert(sizeof(velox_JointId) == 8, "velox_JointId must be 8 bytes");
+static_assert(sizeof(manivecta_BodyId) == 8, "manivecta_BodyId must be 8 bytes");
+static_assert(sizeof(manivecta_JointId) == 8, "manivecta_JointId must be 8 bytes");
 
 // Enum underlying sizes.
-static_assert(sizeof(velox_BackendType) == sizeof(int), "BackendType size");
-static_assert(sizeof(velox_ShapeType) == sizeof(int), "ShapeType size");
+static_assert(sizeof(manivecta_BackendType) == sizeof(int), "BackendType size");
+static_assert(sizeof(manivecta_ShapeType) == sizeof(int), "ShapeType size");
 
 // =========================================================================
 // Version compatibility tests
 // =========================================================================
 
 TEST_CASE("Version macros are consistent") {
-    CHECK(VELOX_VERSION_MAJOR == 1);
-    CHECK(VELOX_VERSION_MINOR == 0);
-    CHECK(VELOX_VERSION_PATCH == 0);
-    CHECK(VELOX_VERSION == 10000u);
-    CHECK(std::strcmp(VELOX_VERSION_STRING, "1.0.0") == 0);
+    CHECK(MANIVECTA_VERSION_MAJOR == 2);
+    CHECK(MANIVECTA_VERSION_MINOR == 0);
+    CHECK(MANIVECTA_VERSION_PATCH == 0);
+    CHECK(MANIVECTA_VERSION == 20000u);
+    CHECK(std::strcmp(MANIVECTA_VERSION_STRING, "2.0.0") == 0);
 }
 
-TEST_CASE("VELOX_VERSION_ENCODE produces correct values") {
-    CHECK(VELOX_VERSION_ENCODE(0, 0, 0) == 0u);
-    CHECK(VELOX_VERSION_ENCODE(1, 0, 0) == 10000u);
-    CHECK(VELOX_VERSION_ENCODE(1, 2, 3) == 10203u);
-    CHECK(VELOX_VERSION_ENCODE(2, 0, 0) == 20000u);
-    CHECK(VELOX_VERSION_ENCODE(0, 9, 15) == 915u);
+TEST_CASE("MANIVECTA_VERSION_ENCODE produces correct values") {
+    CHECK(MANIVECTA_VERSION_ENCODE(0, 0, 0) == 0u);
+    CHECK(MANIVECTA_VERSION_ENCODE(1, 0, 0) == 10000u);
+    CHECK(MANIVECTA_VERSION_ENCODE(1, 2, 3) == 10203u);
+    CHECK(MANIVECTA_VERSION_ENCODE(2, 0, 0) == 20000u);
+    CHECK(MANIVECTA_VERSION_ENCODE(0, 9, 15) == 915u);
 }
 
 TEST_CASE("C++ api namespace helpers match macros") {
-    CHECK(velox::api::versionMajor() == VELOX_VERSION_MAJOR);
-    CHECK(velox::api::versionMinor() == VELOX_VERSION_MINOR);
-    CHECK(velox::api::versionPatch() == VELOX_VERSION_PATCH);
-    CHECK(velox::api::versionEncoded() == VELOX_VERSION);
-    CHECK(std::strcmp(velox::api::versionStr(), VELOX_VERSION_STRING) == 0);
+    CHECK(manivecta::api::versionMajor() == MANIVECTA_VERSION_MAJOR);
+    CHECK(manivecta::api::versionMinor() == MANIVECTA_VERSION_MINOR);
+    CHECK(manivecta::api::versionPatch() == MANIVECTA_VERSION_PATCH);
+    CHECK(manivecta::api::versionEncoded() == MANIVECTA_VERSION);
+    CHECK(std::strcmp(manivecta::api::versionStr(), MANIVECTA_VERSION_STRING) == 0);
 }
 
 TEST_CASE("C++ version constants from version.h match api_version.h") {
-    CHECK(velox::kVersionMajor == VELOX_VERSION_MAJOR);
-    CHECK(velox::kVersionMinor == VELOX_VERSION_MINOR);
-    CHECK(velox::kVersionPatch == VELOX_VERSION_PATCH);
-    CHECK(std::strcmp(velox::kVersionString, VELOX_VERSION_STRING) == 0);
+    CHECK(manivecta::kVersionMajor == MANIVECTA_VERSION_MAJOR);
+    CHECK(manivecta::kVersionMinor == MANIVECTA_VERSION_MINOR);
+    CHECK(manivecta::kVersionPatch == MANIVECTA_VERSION_PATCH);
+    CHECK(std::strcmp(manivecta::kVersionString, MANIVECTA_VERSION_STRING) == 0);
 }
 
 TEST_CASE("isAbiCompatible accepts versions in range") {
-    using velox::api::isAbiCompatible;
+    using manivecta::api::isAbiCompatible;
 
     // Current version is always compatible.
-    CHECK(isAbiCompatible(VELOX_VERSION));
+    CHECK(isAbiCompatible(MANIVECTA_VERSION));
 
     // The minimum compatible version is compatible.
-    CHECK(isAbiCompatible(VELOX_ABI_COMPATIBLE_SINCE));
+    CHECK(isAbiCompatible(MANIVECTA_ABI_COMPATIBLE_SINCE));
 
     // A version below the minimum is not compatible.
-    CHECK_FALSE(isAbiCompatible(VELOX_ABI_COMPATIBLE_SINCE - 1));
+    CHECK_FALSE(isAbiCompatible(MANIVECTA_ABI_COMPATIBLE_SINCE - 1));
 
     // A future version beyond current is not compatible.
-    CHECK_FALSE(isAbiCompatible(VELOX_VERSION + 1));
+    CHECK_FALSE(isAbiCompatible(MANIVECTA_VERSION + 1));
 }
 
 // =========================================================================
 // ABI layout tests (runtime checks that mirror the static_asserts)
 // =========================================================================
 
-TEST_CASE("velox_Vec3 layout") {
-    CHECK(sizeof(velox_Vec3) == 12);
-    CHECK(alignof(velox_Vec3) == 4);
-    CHECK(offsetof(velox_Vec3, x) == 0);
-    CHECK(offsetof(velox_Vec3, y) == 4);
-    CHECK(offsetof(velox_Vec3, z) == 8);
+TEST_CASE("manivecta_Vec3 layout") {
+    CHECK(sizeof(manivecta_Vec3) == 12);
+    CHECK(alignof(manivecta_Vec3) == 4);
+    CHECK(offsetof(manivecta_Vec3, x) == 0);
+    CHECK(offsetof(manivecta_Vec3, y) == 4);
+    CHECK(offsetof(manivecta_Vec3, z) == 8);
 }
 
-TEST_CASE("velox_Quat layout") {
-    CHECK(sizeof(velox_Quat) == 16);
-    CHECK(alignof(velox_Quat) == 4);
-    CHECK(offsetof(velox_Quat, x) == 0);
-    CHECK(offsetof(velox_Quat, y) == 4);
-    CHECK(offsetof(velox_Quat, z) == 8);
-    CHECK(offsetof(velox_Quat, w) == 12);
+TEST_CASE("manivecta_Quat layout") {
+    CHECK(sizeof(manivecta_Quat) == 16);
+    CHECK(alignof(manivecta_Quat) == 4);
+    CHECK(offsetof(manivecta_Quat, x) == 0);
+    CHECK(offsetof(manivecta_Quat, y) == 4);
+    CHECK(offsetof(manivecta_Quat, z) == 8);
+    CHECK(offsetof(manivecta_Quat, w) == 12);
 }
 
-TEST_CASE("velox_RayHit layout stability") {
+TEST_CASE("manivecta_RayHit layout stability") {
     // The exact size depends on platform padding rules, but the field
     // offsets that consumers rely on must be stable.
-    CHECK(offsetof(velox_RayHit, hit) == 0);
+    CHECK(offsetof(manivecta_RayHit, hit) == 0);
     // body is a uint64_t; its offset must be stable.
-    CHECK(offsetof(velox_RayHit, body) == offsetof(velox_RayHit, hit) + 8);
+    CHECK(offsetof(manivecta_RayHit, body) == offsetof(manivecta_RayHit, hit) + 8);
     // distance follows body.
-    CHECK(offsetof(velox_RayHit, distance) == offsetof(velox_RayHit, body) + 8);
+    CHECK(offsetof(manivecta_RayHit, distance) == offsetof(manivecta_RayHit, body) + 8);
 }
 
 TEST_CASE("Enum values are stable") {
-    CHECK(static_cast<int>(VELOX_BACKEND_AUTO) == 0);
-    CHECK(static_cast<int>(VELOX_BACKEND_CPU) == 1);
-    CHECK(static_cast<int>(VELOX_BACKEND_CUDA) == 2);
+    CHECK(static_cast<int>(MANIVECTA_BACKEND_AUTO) == 0);
+    CHECK(static_cast<int>(MANIVECTA_BACKEND_CPU) == 1);
+    CHECK(static_cast<int>(MANIVECTA_BACKEND_CUDA) == 2);
 
-    CHECK(static_cast<int>(VELOX_SHAPE_SPHERE) == 0);
-    CHECK(static_cast<int>(VELOX_SHAPE_BOX) == 1);
-    CHECK(static_cast<int>(VELOX_SHAPE_CAPSULE) == 2);
-    CHECK(static_cast<int>(VELOX_SHAPE_CYLINDER) == 3);
-    CHECK(static_cast<int>(VELOX_SHAPE_CONE) == 4);
-    CHECK(static_cast<int>(VELOX_SHAPE_HULL) == 5);
-    CHECK(static_cast<int>(VELOX_SHAPE_MESH) == 6);
-    CHECK(static_cast<int>(VELOX_SHAPE_PLANE) == 7);
-    CHECK(static_cast<int>(VELOX_SHAPE_COMPOUND) == 8);
-    CHECK(static_cast<int>(VELOX_SHAPE_ROUNDED_BOX) == 9);
-    CHECK(static_cast<int>(VELOX_SHAPE_ELLIPSOID) == 10);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_SPHERE) == 0);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_BOX) == 1);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_CAPSULE) == 2);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_CYLINDER) == 3);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_CONE) == 4);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_HULL) == 5);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_MESH) == 6);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_PLANE) == 7);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_COMPOUND) == 8);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_ROUNDED_BOX) == 9);
+    CHECK(static_cast<int>(MANIVECTA_SHAPE_ELLIPSOID) == 10);
 }
 
 // =========================================================================
 // Stable C API vtable tests
 // =========================================================================
 
-TEST_CASE("velox_Api_Init populates version fields") {
-    velox_Api api;
-    int rc = velox_Api_Init(&api);
+TEST_CASE("manivecta_Api_Init populates version fields") {
+    manivecta_Api api;
+    int rc = manivecta_Api_Init(&api);
     CHECK(rc == 0);
-    CHECK(api.version_major == 1);
+    CHECK(api.version_major == 2);
     CHECK(api.version_minor == 0);
     CHECK(api.version_patch == 0);
 }
 
-TEST_CASE("velox_Api_Init populates all function pointers") {
-    velox_Api api;
-    velox_Api_Init(&api);
+TEST_CASE("manivecta_Api_Init populates all function pointers") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // World lifecycle
     CHECK(api.World_Create != nullptr);
@@ -226,54 +226,54 @@ TEST_CASE("velox_Api_Init populates all function pointers") {
     CHECK(api.ReplayRecording_Verify != nullptr);
 }
 
-TEST_CASE("velox_Api_Init rejects NULL") {
-    CHECK(velox_Api_Init(nullptr) != 0);
+TEST_CASE("manivecta_Api_Init rejects NULL") {
+    CHECK(manivecta_Api_Init(nullptr) != 0);
 }
 
-TEST_CASE("velox_Api_IsCompatible") {
-    velox_Api api;
-    velox_Api_Init(&api);
+TEST_CASE("manivecta_Api_IsCompatible") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // Same major, same minor: compatible.
-    CHECK(velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(1, 0, 0)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
 
     // Same major, lower minor: compatible.
-    CHECK(velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(1, 0, 99)));
+    CHECK(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 0, 99)));
 
     // Different major: incompatible.
-    CHECK_FALSE(velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(2, 0, 0)));
-    CHECK_FALSE(velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(0, 9, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(3, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(0, 9, 0)));
 
     // Higher minor than runtime: incompatible.
-    CHECK_FALSE(velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(1, 1, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(2, 1, 0)));
 
     // NULL api: incompatible.
-    CHECK_FALSE(velox_Api_IsCompatible(nullptr, VELOX_VERSION_ENCODE(1, 0, 0)));
+    CHECK_FALSE(manivecta_Api_IsCompatible(nullptr, MANIVECTA_VERSION_ENCODE(2, 0, 0)));
 }
 
-TEST_CASE("velox_Api_Version returns encoded version") {
-    velox_Api api;
-    velox_Api_Init(&api);
-    CHECK(velox_Api_Version(&api) == VELOX_VERSION);
-    CHECK(velox_Api_Version(nullptr) == 0);
+TEST_CASE("manivecta_Api_Version returns encoded version") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
+    CHECK(manivecta_Api_Version(&api) == MANIVECTA_VERSION);
+    CHECK(manivecta_Api_Version(nullptr) == 0);
 }
 
-TEST_CASE("velox_Api_VersionString returns correct string") {
-    velox_Api api;
-    velox_Api_Init(&api);
-    CHECK(std::strcmp(velox_Api_VersionString(&api), "1.0.0") == 0);
-    CHECK(std::strcmp(velox_Api_VersionString(nullptr), "1.0.0") == 0);
+TEST_CASE("manivecta_Api_VersionString returns correct string") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
+    CHECK(std::strcmp(manivecta_Api_VersionString(&api), "2.0.0") == 0);
+    CHECK(std::strcmp(manivecta_Api_VersionString(nullptr), "2.0.0") == 0);
 }
 
-TEST_CASE("velox_Api vtable function pointers match direct C API") {
-    velox_Api api;
-    velox_Api_Init(&api);
+TEST_CASE("manivecta_Api vtable function pointers match direct C API") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
     // Static builds expose the direct implementation addresses. On Windows,
     // a shared-library import uses executable-local thunks, so pointer
     // identity is not part of the DLL ABI; the following end-to-end test
     // verifies those imported vtable entries are callable.
-#if defined(VELOX_USING_SHARED) && defined(_WIN32)
+#if defined(MANIVECTA_USING_SHARED) && defined(_WIN32)
     CHECK(api.World_Create != nullptr);
     CHECK(api.World_Destroy != nullptr);
     CHECK(api.World_Step != nullptr);
@@ -281,30 +281,30 @@ TEST_CASE("velox_Api vtable function pointers match direct C API") {
     CHECK(api.World_Raycast != nullptr);
 #else
     CHECK(reinterpret_cast<void*>(api.World_Create) ==
-          reinterpret_cast<void*>(velox_World_Create));
+          reinterpret_cast<void*>(manivecta_World_Create));
     CHECK(reinterpret_cast<void*>(api.World_Destroy) ==
-          reinterpret_cast<void*>(velox_World_Destroy));
+          reinterpret_cast<void*>(manivecta_World_Destroy));
     CHECK(reinterpret_cast<void*>(api.World_Step) ==
-          reinterpret_cast<void*>(velox_World_Step));
+          reinterpret_cast<void*>(manivecta_World_Step));
     CHECK(reinterpret_cast<void*>(api.Body_GetPosition) ==
-          reinterpret_cast<void*>(velox_Body_GetPosition));
+          reinterpret_cast<void*>(manivecta_Body_GetPosition));
     CHECK(reinterpret_cast<void*>(api.World_Raycast) ==
-          reinterpret_cast<void*>(velox_World_Raycast));
+          reinterpret_cast<void*>(manivecta_World_Raycast));
 #endif
 }
 
-TEST_CASE("velox_Api vtable is functional end-to-end") {
-    velox_Api api;
-    velox_Api_Init(&api);
+TEST_CASE("manivecta_Api vtable is functional end-to-end") {
+    manivecta_Api api;
+    manivecta_Api_Init(&api);
 
-    velox_World* w = api.World_Create(VELOX_BACKEND_CPU);
+    manivecta_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
     REQUIRE(w != nullptr);
 
-    velox_Vec3 gravity = {0.0f, -9.81f, 0.0f};
+    manivecta_Vec3 gravity = {0.0f, -9.81f, 0.0f};
     api.World_SetGravity(w, gravity);
 
-    velox_Vec3 pos = {0.0f, 5.0f, 0.0f};
-    velox_BodyId ball = api.World_AddSphere(w, pos, 0.5f, 1.0f);
+    manivecta_Vec3 pos = {0.0f, 5.0f, 0.0f};
+    manivecta_BodyId ball = api.World_AddSphere(w, pos, 0.5f, 1.0f);
     CHECK(ball != UINT64_MAX);
 
     // Step a few frames; the ball should fall.
@@ -312,7 +312,7 @@ TEST_CASE("velox_Api vtable is functional end-to-end") {
         api.World_Step(w, 1.0f / 60.0f);
     }
 
-    velox_Vec3 newPos = api.Body_GetPosition(w, ball);
+    manivecta_Vec3 newPos = api.Body_GetPosition(w, ball);
     CHECK(newPos.y < 5.0f); // gravity pulled it down
 
     api.World_Destroy(w);
@@ -323,17 +323,17 @@ TEST_CASE("velox_Api vtable is functional end-to-end") {
 // =========================================================================
 
 TEST_CASE("Legacy shims forward correctly") {
-    // velox_World_Create_Legacy with int backend
-    velox_World* w = velox_World_Create_Legacy(1); // 1 == VELOX_BACKEND_CPU
+    // manivecta_World_Create_Legacy with int backend
+    manivecta_World* w = manivecta_World_Create_Legacy(1); // 1 == MANIVECTA_BACKEND_CPU
     REQUIRE(w != nullptr);
 
-    // velox_World_SetGravity_Legacy with three floats
-    velox_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
+    // manivecta_World_SetGravity_Legacy with three floats
+    manivecta_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
 
-    // velox_World_Step_Legacy with double dt
-    velox_World_Step_Legacy(w, 1.0 / 60.0);
+    // manivecta_World_Step_Legacy with double dt
+    manivecta_World_Step_Legacy(w, 1.0 / 60.0);
 
-    velox_World_Destroy(w);
+    manivecta_World_Destroy(w);
 }
 
 // =========================================================================
@@ -342,32 +342,32 @@ TEST_CASE("Legacy shims forward correctly") {
 
 TEST_CASE("Feature detection macros are defined") {
     // These must be 0 or 1.
-    CHECK((VELOX_HAS_CUDA == 0 || VELOX_HAS_CUDA == 1));
-    CHECK((VELOX_HAS_REPLAY == 0 || VELOX_HAS_REPLAY == 1));
-    CHECK((VELOX_HAS_CHARACTER == 0 || VELOX_HAS_CHARACTER == 1));
-    CHECK((VELOX_HAS_VEHICLE == 0 || VELOX_HAS_VEHICLE == 1));
-    CHECK((VELOX_HAS_RAGDOLL == 0 || VELOX_HAS_RAGDOLL == 1));
-    CHECK((VELOX_HAS_SERIALIZATION_V2 == 0 || VELOX_HAS_SERIALIZATION_V2 == 1));
-    CHECK((VELOX_HAS_STABLE_C_API == 0 || VELOX_HAS_STABLE_C_API == 1));
-    CHECK((VELOX_HAS_CCD == 0 || VELOX_HAS_CCD == 1));
-    CHECK((VELOX_HAS_DEBUG_DRAW == 0 || VELOX_HAS_DEBUG_DRAW == 1));
+    CHECK((MANIVECTA_HAS_CUDA == 0 || MANIVECTA_HAS_CUDA == 1));
+    CHECK((MANIVECTA_HAS_REPLAY == 0 || MANIVECTA_HAS_REPLAY == 1));
+    CHECK((MANIVECTA_HAS_CHARACTER == 0 || MANIVECTA_HAS_CHARACTER == 1));
+    CHECK((MANIVECTA_HAS_VEHICLE == 0 || MANIVECTA_HAS_VEHICLE == 1));
+    CHECK((MANIVECTA_HAS_RAGDOLL == 0 || MANIVECTA_HAS_RAGDOLL == 1));
+    CHECK((MANIVECTA_HAS_SERIALIZATION_V2 == 0 || MANIVECTA_HAS_SERIALIZATION_V2 == 1));
+    CHECK((MANIVECTA_HAS_STABLE_C_API == 0 || MANIVECTA_HAS_STABLE_C_API == 1));
+    CHECK((MANIVECTA_HAS_CCD == 0 || MANIVECTA_HAS_CCD == 1));
+    CHECK((MANIVECTA_HAS_DEBUG_DRAW == 0 || MANIVECTA_HAS_DEBUG_DRAW == 1));
 }
 
-TEST_CASE("VELOX_FEATURE macro expands correctly") {
-    // VELOX_FEATURE(REPLAY) should equal VELOX_HAS_REPLAY.
-    CHECK(VELOX_FEATURE(REPLAY) == VELOX_HAS_REPLAY);
-    CHECK(VELOX_FEATURE(CUDA) == VELOX_HAS_CUDA);
-    CHECK(VELOX_FEATURE(STABLE_C_API) == VELOX_HAS_STABLE_C_API);
+TEST_CASE("MANIVECTA_FEATURE macro expands correctly") {
+    // MANIVECTA_FEATURE(REPLAY) should equal MANIVECTA_HAS_REPLAY.
+    CHECK(MANIVECTA_FEATURE(REPLAY) == MANIVECTA_HAS_REPLAY);
+    CHECK(MANIVECTA_FEATURE(CUDA) == MANIVECTA_HAS_CUDA);
+    CHECK(MANIVECTA_FEATURE(STABLE_C_API) == MANIVECTA_HAS_STABLE_C_API);
 }
 
 // =========================================================================
 // Deprecation infrastructure tests
 // =========================================================================
 
-TEST_CASE("VELOX_DEPRECATED macro is defined and usable") {
+TEST_CASE("MANIVECTA_DEPRECATED macro is defined and usable") {
     // We cannot easily test that a warning is emitted portably, but we can
     // verify the macro expands to valid syntax by using it on a local struct.
-    struct VELOX_DEPRECATED("test deprecation") DeprecatedTestType {
+    struct MANIVECTA_DEPRECATED("test deprecation") DeprecatedTestType {
         int value;
     };
 
@@ -377,8 +377,8 @@ TEST_CASE("VELOX_DEPRECATED macro is defined and usable") {
     CHECK(t.value == 42);
 }
 
-TEST_CASE("VELOX_DEPRECATED_SINCE macro expands correctly") {
-    struct VELOX_DEPRECATED_SINCE(1, 1, "use NewType instead") OldType {
+TEST_CASE("MANIVECTA_DEPRECATED_SINCE macro expands correctly") {
+    struct MANIVECTA_DEPRECATED_SINCE(1, 1, "use NewType instead") OldType {
         int x;
     };
     OldType o;
@@ -386,8 +386,8 @@ TEST_CASE("VELOX_DEPRECATED_SINCE macro expands correctly") {
     CHECK(o.x == 7);
 }
 
-TEST_CASE("VELOX_REMOVAL_IN macro expands correctly") {
-    struct VELOX_REMOVAL_IN(2, 0, "migrate to v2") LegacyType {
+TEST_CASE("MANIVECTA_REMOVAL_IN macro expands correctly") {
+    struct MANIVECTA_REMOVAL_IN(2, 0, "migrate to v2") LegacyType {
         float f;
     };
     LegacyType l;
@@ -400,11 +400,11 @@ TEST_CASE("VELOX_REMOVAL_IN macro expands correctly") {
 // =========================================================================
 
 TEST_CASE("Public C types are trivially copyable") {
-    CHECK(std::is_trivially_copyable<velox_Vec3>::value);
-    CHECK(std::is_trivially_copyable<velox_Quat>::value);
-    CHECK(std::is_trivially_copyable<velox_RayHit>::value);
+    CHECK(std::is_trivially_copyable<manivecta_Vec3>::value);
+    CHECK(std::is_trivially_copyable<manivecta_Quat>::value);
+    CHECK(std::is_trivially_copyable<manivecta_RayHit>::value);
 }
 
-TEST_CASE("velox_Api is trivially copyable (POD-like vtable)") {
-    CHECK(std::is_trivially_copyable<velox_Api>::value);
+TEST_CASE("manivecta_Api is trivially copyable (POD-like vtable)") {
+    CHECK(std::is_trivially_copyable<manivecta_Api>::value);
 }

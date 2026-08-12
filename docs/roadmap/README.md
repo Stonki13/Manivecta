@@ -1,6 +1,6 @@
-# Velox Roadmap — Master Index
+# Manivecta Roadmap — Master Index
 
-Production-readiness layout for Velox, a C++17 rigid-body physics engine with GPU acceleration. Each item below has a detail file describing the public API, data structures, algorithm, affected files, tests, acceptance criteria, size estimate, and risks.
+Production-readiness layout for Manivecta, a C++17 rigid-body physics engine with GPU acceleration. Each item below has a detail file describing the public API, data structures, algorithm, affected files, tests, acceptance criteria, size estimate, and risks.
 
 ## Tier 1 — Blockers (must ship before 1.0)
 

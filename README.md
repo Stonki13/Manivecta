@@ -1,8 +1,8 @@
-# Velox
+# Manivecta
 
 **C++17 3D rigid-body physics with CCD, persistent contact manifolds, strict CPU replay, and optional NVIDIA CUDA acceleration.**
 
-Velox 1.0 is a released, MIT-licensed physics library for games and realtime
+Manivecta 1.0 is a released, MIT-licensed physics library for games and realtime
 simulation. It provides a portable CPU backend, an optional CUDA backend, C and
 C++ APIs, deterministic CPU replay mode, a raycast vehicle, a query-only capsule
 character controller, and a renderer-independent debug-line interface.
@@ -27,7 +27,7 @@ character controller, and a renderer-independent debug-line interface.
 Classic CCD picks one of two designs and inherits its flaws: event-driven
 time-of-impact stepping (exact, but stalls on piles and makes grazing contact
 sticky) or speculative contacts alone (smooth, but an iterative solver can
-still let extreme cases slip). Velox layers them:
+still let extreme cases slip). Manivecta layers them:
 
 1. **Speculative detection** — contacts are created while pairs are still
    apart, whenever relative motion could close the gap this step.
@@ -53,7 +53,7 @@ code, and the CUDA backend executes against device buffers. Sequential impulses
 are inherently serial, so the CUDA solver uses **graph coloring**:
 contacts are partitioned so no two contacts in a color share a dynamic body,
 and each color is solved as one fully parallel kernel. CMake detects a CUDA
-toolkit when available; `World(BackendType::Auto)` selects CUDA only when Velox
+toolkit when available; `World(BackendType::Auto)` selects CUDA only when Manivecta
 was built with CUDA and a usable NVIDIA device is present. The different solver
 ordering means CUDA is validated for physical tolerance, not CPU lockstep replay.
 
@@ -136,7 +136,7 @@ operand symmetry, common-translation invariance, and witness consistency.
   sleep control, fixed rotation, and collision filter masks
 - **Body lifecycle events**: Created/Destroyed/Moved events for gameplay logic
 - **Explosion API**: radial impulse with linear falloff for gameplay effects
-- **C API wrapper**: `include/velox/velox_c.h` provides FFI-compatible bindings
+- **C API wrapper**: `include/Manivecta/MANIVECTA_c.h` provides FFI-compatible bindings
   for integration with any language/engine without C++ dependency
 - **Materials**: average/geometric/minimum/multiply/maximum combine modes,
   body-local anisotropic friction, restitution, and load-bounded rolling and
@@ -195,12 +195,12 @@ treat non-convex meshes.
 ## Build
 
 ```bash
-cmake -S . -B build -DVELOX_ENABLE_CUDA=OFF
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-This builds the portable CPU backend. Set `-DVELOX_ENABLE_CUDA=ON` on an NVIDIA
+This builds the portable CPU backend. Set `-DMANIVECTA_ENABLE_CUDA=ON` on an NVIDIA
 system with a CUDA toolkit to build CUDA acceleration. On Visual Studio, run
 `build\\examples\\Release\\bullet_demo.exe` for the CCD example; on a
 single-config generator, run `./build/examples/bullet_demo`.
@@ -227,7 +227,7 @@ single-config generator, run `./build/examples/bullet_demo`.
   collision tuning, locked bodies, and the current multi-TOI query boundary.
 - [CUDA recovery](docs/cuda-recovery.md) documents automatic CPU fallback,
   explicit throw policy, and controlled CUDA backend restoration.
-- [Packaging and releases](docs/packaging.md) covers `find_package(Velox)`,
+- [Packaging and releases](docs/packaging.md) covers `find_package(Manivecta)`,
   Conan source packages, and tagged release artifacts.
 - [Serialization](docs/serialization.md) documents scene archives, replay
   recordings, and compatibility handling.
@@ -240,14 +240,14 @@ single-config generator, run `./build/examples/bullet_demo`.
 - [Known limitations](docs/known-limitations.md) lists honest gaps versus
   Jolt Physics, known pre-existing test issues, and how to attach a
   reproducible scene or replay trace to a bug report.
-- [C API reference](include/velox/velox_c.h) provides FFI-compatible bindings
+- [C API reference](include/Manivecta/MANIVECTA_c.h) provides FFI-compatible bindings
   for integration with C, Rust, Python, and other languages.
 - `doxygen docs/Doxyfile` generates API reference HTML in `docs/api-reference`.
 
 ## Quick taste
 
 ```cpp
-velox::World world;
+manivecta::World world;
 world.gravity = {0, -9.81f, 0};
 
 auto ground = world.addStaticPlane({0, 1, 0}, 0.0f);

@@ -1,13 +1,13 @@
 // Serialization (roadmap 18) verification: bitwise round trip, resume
 // determinism, container pack/unpack, version rejection, and replay
 // verification incl. tamper detection.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cstdio>
 #include <cstring>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

@@ -1,8 +1,8 @@
 #pragma once
 #include "aabb_tree.h"
-#include "velox/body.h"
+#include "manivecta/body.h"
 
-namespace velox {
+namespace manivecta {
 
 // World's incremental broad-phase state (pimpl'd out of the public header).
 // The tree holds one fat proxy per non-plane body; planes are unbounded and
@@ -20,4 +20,4 @@ struct BroadPhaseData {
     float lastDt = 1.0f / 60.0f;
 };
 
-} // namespace velox
+} // namespace manivecta

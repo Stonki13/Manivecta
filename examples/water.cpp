@@ -1,7 +1,7 @@
 // water.cpp — buoyancy, drag, and a surface current.
 //
 // Physics demonstrated:
-//   * Velox has no built-in fluid, so water is modeled with per-body forces
+//   * Manivecta has no built-in fluid, so water is modeled with per-body forces
 //     applied before each step. For every body we estimate the submerged
 //     fraction from how far its centre sits below the water plane (y = 0).
 //   * Buoyancy pushes up with Archimedes' force: waterDensity * submergedVolume
@@ -14,7 +14,7 @@
 //
 // Fixed 60 FPS timestep; a side view (water line + tank floor + bodies) is
 // printed every second.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -23,7 +23,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 constexpr float kWaterDensity = 1.0f;
 constexpr float kGravity = 9.81f;

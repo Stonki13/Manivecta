@@ -7,14 +7,14 @@
 // requirement); either way the smoke test only asserts correctness
 // (finite, bounded state), not a hard performance number, since CPU timing
 // varies far more across machines than "did the simulation stay sane."
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 int main() {
     World world(BackendType::Auto);

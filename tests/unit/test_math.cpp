@@ -1,8 +1,8 @@
 #include "doctest.h"
-#include <velox/math.h>
+#include <manivecta/math.h>
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("Vec3 arithmetic") {
     Vec3 a{1, 2, 3}, b{4, 5, 6};

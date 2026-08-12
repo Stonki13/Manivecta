@@ -2,9 +2,9 @@
 
 ## Status
 
-Implemented on `proto/serialize`: `include/velox/serialization.h` +
+Implemented on `proto/serialize`: `include/Manivecta/serialization.h` +
 `src/serialization.cpp`, verified by `examples/serialize_demo.cpp` (ctest
-`velox.serialize`).
+`Manivecta.serialize`).
 
 ## Design
 
@@ -33,7 +33,7 @@ merely look the same: it CONTINUES bitwise identically on the CPU backend
   (1-based) or 0 on success.
 - `SerializationAccess` (friend of `World`/`WorldSnapshot`) is the single
   point that touches internals; the public API is free functions in
-  `velox/serialization.h`.
+  `Manivecta/serialization.h`.
 
 ## Spec deviations
 

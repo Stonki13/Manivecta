@@ -5,10 +5,10 @@
 // solves sequentially (same per-contact math, different order — the same
 // deliberate trade the CUDA backend makes), so small trajectory divergence
 // in a contact pile is expected and bitwise agreement is not. Skips
-// (exit 0, message) when the library was built without VELOX_ENABLE_VULKAN
+// (exit 0, message) when the library was built without MANIVECTA_ENABLE_VULKAN
 // or no Vulkan driver/device is present, matching cuda_recovery_demo's
 // convention.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -16,7 +16,7 @@
 #include <stdexcept>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 
@@ -98,9 +98,9 @@ bool checkParity(const char* label, std::vector<BodyId> (*build)(World&),
 
 void enableGpuNarrowPhase() {
 #ifdef _WIN32
-    _putenv_s("VELOX_VULKAN_GPU_NARROW", "1");
+    _putenv_s("MANIVECTA_VULKAN_GPU_NARROW", "1");
 #else
-    setenv("VELOX_VULKAN_GPU_NARROW", "1", 1);
+    setenv("MANIVECTA_VULKAN_GPU_NARROW", "1", 1);
 #endif
 }
 

@@ -2,12 +2,12 @@
 
 ## Goal
 
-Handle CUDA allocation failures and device loss gracefully by falling back to the CPU backend. When a CUDA operation fails (out-of-memory, driver reset, device disconnect), Velox should not crash but instead switch to CPU execution for the remainder of the simulation, logging the failure and allowing the user to recover.
+Handle CUDA allocation failures and device loss gracefully by falling back to the CPU backend. When a CUDA operation fails (out-of-memory, driver reset, device disconnect), Manivecta should not crash but instead switch to CPU execution for the remainder of the simulation, logging the failure and allowing the user to recover.
 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class DeviceLossPolicy : uint8_t {
     FallbackToCPU = 0,      // switch to CPU backend on device loss
@@ -27,12 +27,12 @@ public:
     bool resetCUDABackend();
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `DeviceLossPolicy` enum — new, lives in `include/velox/world.h`.
+- `DeviceLossPolicy` enum — new, lives in `include/Manivecta/world.h`.
 - `World::deviceLossPolicy_` member — added to World.
 - `World::fallbackToCPU_` flag — tracks whether CPU fallback is active.
 
@@ -66,7 +66,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add DeviceLossPolicy enum, accessors, fallback flag
+- `include/Manivecta/world.h` — add DeviceLossPolicy enum, accessors, fallback flag
 - `src/backend_cuda.cu` — add error checking wrappers, fallback logic
 - `src/backend.cpp` — implement `isOnCPUBackend()`, `resetCUDABackend()`
 

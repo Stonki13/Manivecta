@@ -2,12 +2,12 @@
 
 ## Goal
 
-Provide authoring helpers that simplify building ragdolls from Velox's existing joint types (ball, hinge, cone-twist), and lay the groundwork for reduced-coordinate articulation (item 13 in design/articulation.h) as a future optimization. The immediate deliverable is a builder API; the full reduced-coordinate solver is deferred.
+Provide authoring helpers that simplify building ragdolls from Manivecta's existing joint types (ball, hinge, cone-twist), and lay the groundwork for reduced-coordinate articulation (item 13 in design/articulation.h) as a future optimization. The immediate deliverable is a builder API; the full reduced-coordinate solver is deferred.
 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 struct RagdollBone {
     BodyId body;
@@ -40,23 +40,23 @@ public:
     static void WakeAll(World& world, BodyId ragdollRoot);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `RagdollBone`, `RagdollJoint` — new file `include/velox/ragdoll.h`.
-- `RagdollBuilder` — new file `include/velox/ragdoll.h`, impl in `src/ragdoll.cpp`.
+- `RagdollBone`, `RagdollJoint` — new file `include/Manivecta/ragdoll.h`.
+- `RagdollBuilder` — new file `include/Manivecta/ragdoll.h`, impl in `src/ragdoll.cpp`.
 
 ## Algorithm
 
-1. **Authoring:** User defines bones (bodies) and joints (connections). Builder validates the graph is a tree, then creates bodies with appropriate masses and inertias, and adds joints between parent/child pairs using Velox's existing joint types (cone-twist for shoulder/hip, hinge for elbow/knee).
+1. **Authoring:** User defines bones (bodies) and joints (connections). Builder validates the graph is a tree, then creates bodies with appropriate masses and inertias, and adds joints between parent/child pairs using Manivecta's existing joint types (cone-twist for shoulder/hip, hinge for elbow/knee).
 2. **Motor application:** Motors are applied via existing `Joint::enableMotor` / `motorSpeed` / `maxMotorTorque` fields. No new solver path needed.
 3. **Reduced-coordinate future work:** When item 13's articulation system is implemented, the ragdoll builder can optionally construct an Articulation object instead of individual joints, gaining better stability for complex chains.
 
 ## Files
 
-- `include/velox/ragdoll.h` — new header
+- `include/Manivecta/ragdoll.h` — new header
 - `src/ragdoll.cpp` — new source file
 
 ## Tests

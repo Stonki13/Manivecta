@@ -1,9 +1,9 @@
-#include "velox/vehicle.h"
+#include "manivecta/vehicle.h"
 
 #include <algorithm>
 #include <cmath>
 
-namespace velox {
+namespace manivecta {
 namespace {
 
 constexpr float kPi = 3.14159265358979323846f;
@@ -252,11 +252,12 @@ void Vehicle::Step(float dt) {
         const float compressionRate = dot(hubVelocity, down);
 
         // Select damping coefficient based on direction:
-        // compressionRate > 0 → wheel moving up (bump) → lighter compression damping
-        // compressionRate < 0 → wheel moving down (rebound) → heavier rebound damping
+        // compressionRate < 0 → wheel moving toward chassis (compression/bump) → lighter compression damping
+        // compressionRate > 0 → wheel moving away from chassis (extension/rebound) → heavier rebound damping
+        // (Note: down vector points downward, so positive compressionRate means upward hub motion = extension)
         const float dampingCoeff = compressionRate > 0.0f
-            ? wheel.compressionDamping
-            : wheel.suspensionDamping;
+            ? wheel.suspensionDamping  // rebound (extension): heavier damping
+            : wheel.compressionDamping;  // compression (bump): lighter damping
 
         float suspensionForce = wheel.suspensionStiffness * compression +
                                 dampingCoeff * compressionRate;
@@ -432,4 +433,4 @@ void Vehicle::Step(float dt) {
     }
 }
 
-} // namespace velox
+} // namespace manivecta

@@ -1,10 +1,10 @@
 #include "doctest.h"
 #include "mass_properties.h"
-#include "velox/error.h"
+#include "manivecta/error.h"
 #include <cmath>
 
-using namespace velox;
-using namespace velox::mass_properties;
+using namespace manivecta;
+using namespace manivecta::mass_properties;
 
 TEST_CASE("convex hull of a tetrahedron") {
     std::vector<Vec3> pts = {
@@ -96,10 +96,10 @@ TEST_CASE("shiftedToCenter reverses addAtOffset for center shift") {
 
 TEST_CASE("collinear points throw") {
     std::vector<Vec3> pts = {{0, 0, 0}, {1, 0, 0}, {2, 0, 0}};
-    CHECK_THROWS_AS(convexTriangles(pts), VeloxInvalidArgument);
+    CHECK_THROWS_AS(convexTriangles(pts), ManivectaInvalidArgument);
 }
 
 TEST_CASE("coplanar points throw") {
     std::vector<Vec3> pts = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}};
-    CHECK_THROWS_AS(convexTriangles(pts), VeloxInvalidArgument);
+    CHECK_THROWS_AS(convexTriangles(pts), ManivectaInvalidArgument);
 }

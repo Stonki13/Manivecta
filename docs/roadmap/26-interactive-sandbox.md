@@ -2,14 +2,14 @@
 
 ## Goal
 
-Provide a windowed demo application that renders Velox simulations with interactive controls: add bodies, apply forces, adjust parameters in real-time, and inspect contacts/constraints via the debug-line API. This serves as a development tool for tuning simulation parameters and a showcase for potential users.
+Provide a windowed demo application that renders Manivecta simulations with interactive controls: add bodies, apply forces, adjust parameters in real-time, and inspect contacts/constraints via the debug-line API. This serves as a development tool for tuning simulation parameters and a showcase for potential users.
 
 ## Public API
 
 ```cpp
 // The sandbox is a standalone executable (examples/sandbox/), not part of the
-// library API. It links against Velox and a minimal windowing/rendering layer.
-// No new public symbols are added to the velox namespace.
+// library API. It links against Manivecta and a minimal windowing/rendering layer.
+// No new public symbols are added to the Manivecta namespace.
 
 // Configuration for the sandbox application:
 struct SandboxConfig {
@@ -80,6 +80,6 @@ struct SandboxConfig {
 
 ## Risks
 
-- The sandbox adds a rendering dependency (OpenGL/Vulkan/DirectX) that may not be available on all CI machines. Must make the sandbox optional in the build (`VELOX_BUILD_SANDBOX` flag).
+- The sandbox adds a rendering dependency (OpenGL/Vulkan/DirectX) that may not be available on all CI machines. Must make the sandbox optional in the build (`MANIVECTA_BUILD_SANDBOX` flag).
 - Debug-line rendering can become a bottleneck with thousands of contacts. Must implement instanced line rendering or frustum culling for large scenes.
 - The sandbox is a development tool, not a production feature. Document that it may change without notice and is not part of the public API contract.

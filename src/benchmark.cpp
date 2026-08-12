@@ -1,8 +1,8 @@
-#include "velox/benchmark.h"
+#include "manivecta/benchmark.h"
 #include <algorithm>
 #include <numeric>
 
-namespace velox {
+namespace manivecta {
 
 BenchmarkResult runBenchmark(const BenchmarkConfig& config) {
     World world(BackendType::Auto);
@@ -50,4 +50,4 @@ std::vector<BenchmarkResult> runBenchmarkSuite(
     return results;
 }
 
-} // namespace velox
+} // namespace manivecta

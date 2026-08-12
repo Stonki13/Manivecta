@@ -1,20 +1,20 @@
-// Profiler demo — shows how to instrument a Velox simulation, read the
+// Profiler demo — shows how to instrument a Manivecta simulation, read the
 // per-frame time breakdown, track memory, mark GPU/CPU sync points, and export
 // a Chrome Trace Event Format file for interactive visualization.
 //
-// Run it, then open the produced "velox_profiler_trace.json" in
+// Run it, then open the produced "MANIVECTA_profiler_trace.json" in
 // chrome://tracing or https://ui.perfetto.dev to see the zone hierarchy.
 
-#include "velox/velox.h"
-#include "velox/profiler.h"
+#include <manivecta/manivecta.h>
+#include "manivecta/profiler.h"
 
 #include <cstdio>
 #include <fstream>
 #include <vector>
 
-using namespace velox;
-using velox::profile::Category;
-using velox::profile::Profiler;
+using namespace manivecta;
+using manivecta::profile::Category;
+using manivecta::profile::Profiler;
 
 namespace {
 
@@ -24,10 +24,10 @@ struct TrackedBuffer {
     std::vector<float> storage;
     TrackedBuffer(size_t floats) {
         storage.resize(floats);
-        VELOX_PROFILE_ALLOC(floats * sizeof(float));
+        MANIVECTA_PROFILE_ALLOC(floats * sizeof(float));
     }
     ~TrackedBuffer() {
-        VELOX_PROFILE_FREE(storage.size() * sizeof(float));
+        MANIVECTA_PROFILE_FREE(storage.size() * sizeof(float));
     }
 };
 
@@ -75,17 +75,17 @@ int main() {
         // Here we wrap the whole update in a Custom "Simulate" zone and add a
         // fake "Render" zone to show how application code layers on top.
         {
-            VELOX_PROFILE_SCOPE("Simulate");
+            MANIVECTA_PROFILE_SCOPE("Simulate");
             world.step(1.0f / 60.0f);
         }
         {
-            VELOX_PROFILE_CATEGORY_SCOPE("Render", Category::Render);
+            MANIVECTA_PROFILE_CATEGORY_SCOPE("Render", Category::Render);
             // A stand-in for presenting the frame; marks a CPU/GPU sync point
             // the way a real renderer would at swap-chain present.
             volatile float spin = 0.0f;
             for (int i = 0; i < 2000; ++i) spin += 0.001f;
             (void)spin;
-            VELOX_PROFILE_GPU_SYNC("Present");
+            MANIVECTA_PROFILE_GPU_SYNC("Present");
         }
     }
 
@@ -99,7 +99,7 @@ int main() {
     profiler.printReport();
 
     // Export the Chrome Trace Event Format file.
-    const char* tracePath = "velox_profiler_trace.json";
+    const char* tracePath = "MANIVECTA_profiler_trace.json";
     const bool exported = profiler.exportChromeTrace(tracePath);
 
     // Verify the trace file landed on disk and is non-empty.

@@ -1,4 +1,4 @@
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -6,13 +6,13 @@
 
 namespace {
 
-bool finiteBody(const velox::Body& body) {
+bool finiteBody(const manivecta::Body& body) {
     return std::isfinite(body.position.x) && std::isfinite(body.position.y) &&
            std::isfinite(body.position.z) && std::isfinite(body.velocity.x) &&
            std::isfinite(body.velocity.y) && std::isfinite(body.velocity.z);
 }
 
-void addScene(velox::World& world, velox::BodyId& tracked) {
+void addScene(manivecta::World& world, manivecta::BodyId& tracked) {
     world.gravity = {0.0f, -9.81f, 0.0f};
     world.substeps = 4;
     world.addStaticPlane({0.0f, 1.0f, 0.0f}, 0.0f);
@@ -24,19 +24,19 @@ void addScene(velox::World& world, velox::BodyId& tracked) {
 } // namespace
 
 int main() {
-#if !VELOX_HAS_CUDA
+#if !MANIVECTA_HAS_CUDA
     std::fputs("cuda_smoke was built without CUDA support\n", stderr);
     return 1;
 #else
-    velox::World cpu(velox::BackendType::Cpu);
-    velox::World cuda(velox::BackendType::Cuda);
+    manivecta::World cpu(manivecta::BackendType::Cpu);
+    manivecta::World cuda(manivecta::BackendType::Cuda);
     if (std::strcmp(cuda.backendName(), "cuda") != 0) {
         std::fputs("cuda_smoke: CUDA backend did not initialize\n", stderr);
         return 1;
     }
 
-    velox::BodyId cpuTracked;
-    velox::BodyId cudaTracked;
+    manivecta::BodyId cpuTracked;
+    manivecta::BodyId cudaTracked;
     addScene(cpu, cpuTracked);
     addScene(cuda, cudaTracked);
 
@@ -45,10 +45,10 @@ int main() {
         cuda.step(1.0f / 60.0f);
     }
 
-    const velox::Body cpuBody = cpu.bodyState(cpuTracked);
-    const velox::Body cudaBody = cuda.bodyState(cudaTracked);
-    const float positionError = velox::length(cpuBody.position - cudaBody.position);
-    const float velocityError = velox::length(cpuBody.velocity - cudaBody.velocity);
+    const manivecta::Body cpuBody = cpu.bodyState(cpuTracked);
+    const manivecta::Body cudaBody = cuda.bodyState(cudaTracked);
+    const float positionError = manivecta::length(cpuBody.position - cudaBody.position);
+    const float velocityError = manivecta::length(cpuBody.velocity - cudaBody.velocity);
     const bool ok = finiteBody(cudaBody) && cuda.lastStepStats().deviceSubsteps &&
                     positionError < 2.0e-2f && velocityError < 5.0e-2f;
     std::printf("cuda_smoke: %s (position error %.6f, velocity error %.6f)\n",

@@ -1,9 +1,9 @@
 // character_controller.h — Design sketch for capsule sweep-and-slide character controller.
 // Self-contained: includes only what's needed for compilation in isolation.
-// TODO: integrate with velox::World, velox::BodyId, velox::Vec3, velox::Quat.
+// TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::Vec3, manivecta::Quat.
 //
 // NOTE: This design sketch has been superseded by the production implementation
-// in include/velox/character.h and src/character.cpp. This file is retained
+// in include/manivecta/character.h and src/character.cpp. This file is retained
 // only as a historical reference.
 
 #pragma once
@@ -12,15 +12,15 @@
 #include <vector>
 #include <array>
 
-// Forward declarations — replace with #include "velox/world.h" etc. when integrating.
-namespace velox {
+// Forward declarations — replace with #include "manivecta/world.h" etc. when integrating.
+namespace manivecta {
     struct Vec3;
     struct Quat;
     class World;
     using BodyId = uint64_t;
 }
 
-namespace velox {
+namespace manivecta {
 
 // Character controller configuration. Tunable per-character.
 struct CharacterControllerConfig {
@@ -48,7 +48,7 @@ struct CharacterControllerState {
 };
 
 // Character controller: capsule-shaped kinematic body with sweep-and-slide.
-// Owns no velox::Body — instead, the user provides position/velocity and the
+// Owns no manivecta::Body — instead, the user provides position/velocity and the
 // controller computes the resolved motion via queries against the World.
 class CharacterController {
 public:
@@ -67,7 +67,7 @@ public:
     // Request a jump. The controller applies an upward impulse on the next Step()
     // call if the character is grounded. Must be called before Step().
     //
-    // TODO: integrate with velox::addLinearImpulse or direct velocity modification.
+    // TODO: integrate with manivecta::addLinearImpulse or direct velocity modification.
     void Jump();
 
     // Set the desired movement direction (normalized). Call before Step().
@@ -101,8 +101,8 @@ private:
     float slopeAngle_ = 0.0f;
     bool jumpRequested_ = false;
 
-    // TODO: replace with velox::QueryFilter for category/mask filtering.
+    // TODO: replace with manivecta::QueryFilter for category/mask filtering.
     // Currently uses default filter (all bodies).
 };
 
-} // namespace velox
+} // namespace manivecta

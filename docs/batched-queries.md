@@ -7,7 +7,7 @@ than losing the rest of the batch.
 
 `submitAsyncQuery()` is safe from any thread, including a worker used while
 the owner is stepping the simulation. Submission copies no World state and
-does not wait for the world lock. Velox resolves queued requests at the start
+does not wait for the world lock. Manivecta resolves queued requests at the start
 of the next successful owner-thread `step()`, before simulation state changes.
 `getAsyncResult()` blocks until then and consumes the handle.
 

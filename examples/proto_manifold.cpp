@@ -2,12 +2,12 @@
 // Tests face extraction, polygon clipping, and feature ID persistence.
 
 #include "../src/narrowphase.h"
-#include "../include/velox/world.h"
+#include "../include/manivecta/world.h"
 #include <cstdio>
 #include <cmath>
 #include <cstring>
 
-using namespace velox;
+using namespace manivecta;
 
 static int failures = 0;
 #define check(cond) do { \

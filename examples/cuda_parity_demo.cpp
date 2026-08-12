@@ -8,7 +8,7 @@
 // within a loose behavioral tolerance -- this is a cross-backend numerical
 // comparison, not a bitwise determinism check (see tests/difftest for that
 // convention against Jolt).
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <algorithm>
 #include <cmath>
@@ -17,7 +17,7 @@
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 
@@ -87,7 +87,7 @@ bool checkParity(const char* label, std::vector<BodyId> (*build)(World&), int st
     }
 
     bool ok = statesAgree(cpu, cuda, ids, positionTolerance, velocityTolerance);
-    if (std::getenv("VELOX_PARITY_DEBUG")) {
+    if (std::getenv("MANIVECTA_PARITY_DEBUG")) {
         float maxPos = 0.0f, maxVel = 0.0f;
         for (BodyId id : ids) {
             const Body& ba = cpu.body(id);

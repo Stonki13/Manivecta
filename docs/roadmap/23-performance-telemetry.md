@@ -7,7 +7,7 @@ Add memory usage and PCIe transfer counters to `StepStats`, implement a benchmar
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 struct StepStats {
     float dt = 0.0f;
@@ -64,13 +64,13 @@ struct BenchmarkResult {
 // Run a benchmark scene and return aggregate statistics.
 BenchmarkResult runBenchmark(const World& world, const BenchmarkConfig& config);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- New fields on `StepStats` — added to `include/velox/world.h`.
-- `BenchmarkConfig`, `BenchmarkResult` — new file `include/velox/benchmark.h`.
+- New fields on `StepStats` — added to `include/Manivecta/world.h`.
+- `BenchmarkConfig`, `BenchmarkResult` — new file `include/Manivecta/benchmark.h`.
 - `runBenchmark()` — new function in `src/benchmark.cpp`.
 
 ## Algorithm
@@ -93,8 +93,8 @@ BenchmarkResult runBenchmark(const World& world, const BenchmarkConfig& config);
 
 ## Files
 
-- `include/velox/world.h` — add telemetry fields to StepStats
-- `include/velox/benchmark.h` — new header with BenchmarkConfig, BenchmarkResult
+- `include/Manivecta/world.h` — add telemetry fields to StepStats
+- `include/Manivecta/benchmark.h` — new header with BenchmarkConfig, BenchmarkResult
 - `src/benchmark.cpp` — benchmark execution and statistics
 - `benchmarks/scenes.json` — canonical benchmark scene definitions (new file)
 - `benchmarks/results_baseline.json` — baseline results for regression comparison

@@ -229,7 +229,7 @@ struct Renderer::Impl {
             throw std::runtime_error("GLFW reports no Vulkan surface extensions");
 
         VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO};
-        app.pApplicationName = "velox_sandbox";
+        app.pApplicationName = "MANIVECTA_sandbox";
         app.apiVersion = VK_API_VERSION_1_2;
         VkInstanceCreateInfo info{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
         info.pApplicationInfo = &app;

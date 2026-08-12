@@ -1,10 +1,10 @@
 #include "doctest.h"
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 #include <chrono>
 #include <cmath>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Helper: step the world N times at 60 Hz

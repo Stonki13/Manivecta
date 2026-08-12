@@ -1,13 +1,13 @@
 # API Stability Policy
 
 This document defines the versioning, deprecation, and ABI stability
-guarantees for the Velox physics engine public API.
+guarantees for the Manivecta physics engine public API.
 
 ---
 
 ## 1. Versioning Policy
 
-Velox follows [Semantic Versioning 2.0.0](https://semver.org/):
+Manivecta follows [Semantic Versioning 2.0.0](https://semver.org/):
 
 | Component | Bumped when… |
 |-----------|-------------|
@@ -17,7 +17,7 @@ Velox follows [Semantic Versioning 2.0.0](https://semver.org/):
 
 ### Current version
 
-The canonical version constants live in `include/velox/version.h`:
+The canonical version constants live in `include/Manivecta/version.h`:
 
 ```cpp
 inline constexpr uint32_t kVersionMajor = 1;
@@ -25,12 +25,12 @@ inline constexpr uint32_t kVersionMinor = 0;
 inline constexpr uint32_t kVersionPatch = 0;
 ```
 
-Preprocessor equivalents are in `include/velox/api_version.h`:
+Preprocessor equivalents are in `include/Manivecta/api_version.h`:
 
 ```cpp
-#define VELOX_VERSION_MAJOR 1
-#define VELOX_VERSION_MINOR 0
-#define VELOX_VERSION_PATCH 0
+#define MANIVECTA_VERSION_MAJOR 1
+#define MANIVECTA_VERSION_MINOR 0
+#define MANIVECTA_VERSION_PATCH 0
 ```
 
 ### Version encoding
@@ -38,11 +38,11 @@ Preprocessor equivalents are in `include/velox/api_version.h`:
 A single comparable integer is produced by:
 
 ```cpp
-#define VELOX_VERSION_ENCODE(major, minor, patch) \
+#define MANIVECTA_VERSION_ENCODE(major, minor, patch) \
     (((major) * 10000u) + ((minor) * 100u) + (patch))
 ```
 
-Use `VELOX_REQUIRE_VERSION(major, minor, patch)` at file scope to fail the
+Use `MANIVECTA_REQUIRE_VERSION(major, minor, patch)` at file scope to fail the
 build when headers are too old.
 
 ---
@@ -54,12 +54,12 @@ build when headers are too old.
 Starting with version **1.0.0**, the following are ABI-stable within a major
 version series:
 
-- **C API function signatures** in `velox_c.h` — existing functions keep
+- **C API function signatures** in `MANIVECTA_c.h` — existing functions keep
   their exact parameter types and return types.
-- **`velox_Api` vtable layout** in `stable_api.h` — fields are append-only;
+- **`MANIVECTA_Api` vtable layout** in `stable_api.h` — fields are append-only;
   existing entries never move or change type.
 - **Public struct sizes and member offsets** for types annotated with
-  `VELOX_ABI_CHECK_*` assertions in `api_version.h`.
+  `MANIVECTA_ABI_CHECK_*` assertions in `api_version.h`.
 - **Enum underlying values** — enumerators keep their numeric values; new
   enumerators are appended.
 
@@ -75,12 +75,12 @@ version series:
 Consumers can embed layout assertions in their own code:
 
 ```cpp
-#include <velox/api_version.h>
-#include <velox/velox_c.h>
+#include <manivecta/api_version.h>
+#include <manivecta/MANIVECTA_c.h>
 
-VELOX_ABI_CHECK_SIZE(velox_Vec3, 12);
-VELOX_ABI_CHECK_ALIGN(velox_Vec3, 4);
-VELOX_ABI_CHECK_OFFSET(velox_RayHit, distance, 12);
+MANIVECTA_ABI_CHECK_SIZE(manivecta_Vec3, 12);
+MANIVECTA_ABI_CHECK_ALIGN(manivecta_Vec3, 4);
+MANIVECTA_ABI_CHECK_OFFSET(MANIVECTA_RayHit, distance, 12);
 ```
 
 If any assertion fires at compile time, the ABI has broken and the library
@@ -92,7 +92,7 @@ must be rebuilt or the consumer updated.
 
 | Phase | Duration | What happens |
 |-------|----------|-------------|
-| **Announcement** | Current minor release | Symbol is annotated with `VELOX_DEPRECATED_SINCE` or `VELOX_REMOVAL_IN`. Compiles with a warning. |
+| **Announcement** | Current minor release | Symbol is annotated with `MANIVECTA_DEPRECATED_SINCE` or `MANIVECTA_REMOVAL_IN`. Compiles with a warning. |
 | **Grace period** | ≥ 2 minor releases | Deprecated symbol remains fully functional. Warnings guide migration. |
 | **Removal** | Next major release | Symbol is deleted. Code using it fails to compile. |
 
@@ -100,11 +100,11 @@ must be rebuilt or the consumer updated.
 
 ```cpp
 // Mark deprecated since a specific version:
-VELOX_DEPRECATED_SINCE(1, 1, "use World::stepFixed() instead")
+MANIVECTA_DEPRECATED_SINCE(1, 1, "use World::stepFixed() instead")
 void step(float dt);
 
 // Mark for removal in a future major:
-VELOX_REMOVAL_IN(2, 0, "migrate to serialization v2")
+MANIVECTA_REMOVAL_IN(2, 0, "migrate to serialization v2")
 void serializeLegacy(Buffer& buf);
 ```
 
@@ -124,13 +124,13 @@ Compile-time feature macros let consumers conditionally compile optional
 modules:
 
 ```cpp
-#include <velox/api_version.h>
+#include <manivecta/api_version.h>
 
-#if VELOX_FEATURE(CUDA)
+#if MANIVECTA_FEATURE(CUDA)
     // CUDA-accelerated path
 #endif
 
-#if VELOX_FEATURE(REPLAY)
+#if MANIVECTA_FEATURE(REPLAY)
     // Deterministic replay recording
 #endif
 ```
@@ -139,15 +139,15 @@ Available feature macros:
 
 | Macro | Meaning |
 |-------|---------|
-| `VELOX_HAS_CUDA` | CUDA backend compiled in |
-| `VELOX_HAS_REPLAY` | Deterministic replay system |
-| `VELOX_HAS_CHARACTER` | Character controller |
-| `VELOX_HAS_VEHICLE` | Vehicle module |
-| `VELOX_HAS_RAGDOLL` | Ragdoll module |
-| `VELOX_HAS_SERIALIZATION_V2` | V2 serialization format |
-| `VELOX_HAS_STABLE_C_API` | Versioned stable C API |
-| `VELOX_HAS_CCD` | Continuous collision detection |
-| `VELOX_HAS_DEBUG_DRAW` | Debug draw interface |
+| `MANIVECTA_HAS_CUDA` | CUDA backend compiled in |
+| `MANIVECTA_HAS_REPLAY` | Deterministic replay system |
+| `MANIVECTA_HAS_CHARACTER` | Character controller |
+| `MANIVECTA_HAS_VEHICLE` | Vehicle module |
+| `MANIVECTA_HAS_RAGDOLL` | Ragdoll module |
+| `MANIVECTA_HAS_SERIALIZATION_V2` | V2 serialization format |
+| `MANIVECTA_HAS_STABLE_C_API` | Versioned stable C API |
+| `MANIVECTA_HAS_CCD` | Continuous collision detection |
+| `MANIVECTA_HAS_DEBUG_DRAW` | Debug draw interface |
 
 ---
 
@@ -163,16 +163,16 @@ for:
 ### Usage
 
 ```c
-#include <velox/stable_api.h>
+#include <manivecta/stable_api.h>
 
-velox_Api api;
-velox_Api_Init(&api);
+MANIVECTA_Api api;
+MANIVECTA_Api_Init(&api);
 
-if (!velox_Api_IsCompatible(&api, VELOX_VERSION_ENCODE(1, 0, 0))) {
+if (!MANIVECTA_Api_IsCompatible(&api, MANIVECTA_VERSION_ENCODE(1, 0, 0))) {
     // handle incompatibility
 }
 
-velox_World* w = api.World_Create(VELOX_BACKEND_CPU);
+manivecta_World* w = api.World_Create(MANIVECTA_BACKEND_CPU);
 api.World_Step(w, 1.0f / 60.0f);
 api.World_Destroy(w);
 ```
@@ -183,13 +183,13 @@ Legacy call signatures are preserved as inline `_Legacy` wrappers:
 
 ```c
 // Old: int backend selector
-velox_World* w = velox_World_Create_Legacy(1);
+manivecta_World* w = manivecta_World_Create_Legacy(1);
 
 // Old: double timestep
-velox_World_Step_Legacy(w, 1.0 / 60.0);
+manivecta_World_Step_Legacy(w, 1.0 / 60.0);
 
 // Old: three-float gravity
-velox_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
+manivecta_World_SetGravity_Legacy(w, 0.0f, -9.81f, 0.0f);
 ```
 
 These shims carry deprecation warnings and will be removed in the next major
@@ -201,12 +201,12 @@ version.
 
 ### Migrating from pre-1.0 (0.x) to 1.0
 
-1. **Replace raw version checks** with `VELOX_REQUIRE_VERSION(1, 0, 0)`.
-2. **Switch to the stable C API** if you use `velox_c.h` from a dynamic
+1. **Replace raw version checks** with `MANIVECTA_REQUIRE_VERSION(1, 0, 0)`.
+2. **Switch to the stable C API** if you use `MANIVECTA_c.h` from a dynamic
    loader — the vtable gives you runtime version negotiation.
 3. **Remove workarounds** for pre-1.0 struct layout changes; the layout is
    now frozen for the 1.x series.
-4. **Update deprecation suppressions** — any `VELOX_DEPRECATED` warnings
+4. **Update deprecation suppressions** — any `MANIVECTA_DEPRECATED` warnings
    from 0.x headers that you silenced should be re-evaluated.
 
 ### Migrating from 1.0 to 1.x (minor updates)
@@ -214,17 +214,17 @@ version.
 - Minor releases are source- and binary-compatible. Recompile to pick up
   new features; existing binaries continue to work.
 - New vtable entries are appended; old binaries that use a smaller
-  `velox_Api` struct are unaffected (trailing bytes are zeroed by
-  `velox_Api_Init`).
+  `MANIVECTA_Api` struct are unaffected (trailing bytes are zeroed by
+  `MANIVECTA_Api_Init`).
 
 ### Migrating to 2.0 (future major)
 
 1. **Address all deprecation warnings** before upgrading. Every symbol
-   removed in 2.0 will have been annotated with `VELOX_REMOVAL_IN(2, 0, …)`
+   removed in 2.0 will have been annotated with `MANIVECTA_REMOVAL_IN(2, 0, …)`
    for at least two prior minor releases.
-2. **Re-run ABI checks** — `VELOX_ABI_CHECK_*` assertions will flag any
+2. **Re-run ABI checks** — `MANIVECTA_ABI_CHECK_*` assertions will flag any
    struct layout changes.
-3. **Update feature detection** — some `VELOX_HAS_*` macros may change
+3. **Update feature detection** — some `MANIVECTA_HAS_*` macros may change
    default values if modules are reorganized.
 4. **Rebuild all binaries** — ABI is not guaranteed across major versions.
 

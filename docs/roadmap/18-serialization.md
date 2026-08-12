@@ -7,7 +7,7 @@ Provide versioned scene save/load, deterministic replay recording, and network s
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 inline constexpr uint32_t kSerializationVersion = 1;
 
@@ -48,20 +48,20 @@ SerializedScene decompressScene(const std::vector<uint8_t>& data);
 void recordReplayFrame(ReplayRecording& recording, const World& world, uint64_t frame);
 bool verifyReplay(const ReplayRecording& recording, const World& world);
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `SerializedScene`, `ReplayFrame`, `ReplayRecording` — new file `include/velox/serialization.h`.
-- `CompressionMode` enum — new file `include/velox/serialization.h`.
+- `SerializedScene`, `ReplayFrame`, `ReplayRecording` — new file `include/Manivecta/serialization.h`.
+- `CompressionMode` enum — new file `include/Manivecta/serialization.h`.
 - New World methods: `serializeWorld()`, `deserializeWorld()`, `compressScene()`, `decompressScene()`, `recordReplayFrame()`, `verifyReplay()`.
 
 ## Algorithm
 
 **Serialization format:**
 
-1. **Header (32 bytes):** magic number (`VELOX`), version uint32, gravity (12 bytes), substeps (4 bytes), dt (4 bytes), body data length (8 bytes), joint data length (8 bytes).
+1. **Header (32 bytes):** magic number (`Manivecta`), version uint32, gravity (12 bytes), substeps (4 bytes), dt (4 bytes), body data length (8 bytes), joint data length (8 bytes).
 2. **Body data:** contiguous array of `SerializedBody` structs (POD, no pointers). Each struct contains: BodyId, position (12B), orientation (16B), velocity (12B), angularVelocity (12B), invMass (4B), invInertia (12B), inertiaOrientation (16B), motionType (1B), shapeType (1B), radius (4B), halfExtents (12B), capsuleHalfHeight (4B), meshIndex (4B), hullFirst/Count (8B), compoundFirst/Count (8B).
 3. **Joint data:** contiguous array of `SerializedJoint` structs. Each struct contains: JointId, type (1B), bodyA/B (16B each), localAnchorA/B (24B total), localAxisA/B (24B total), restLength (4B), collideConnected (1B).
 4. **Metadata:** null-terminated UTF-8 string after joint data.
@@ -81,7 +81,7 @@ bool verifyReplay(const ReplayRecording& recording, const World& world);
 
 ## Files
 
-- `include/velox/serialization.h` — new header
+- `include/Manivecta/serialization.h` — new header
 - `src/serialization.cpp` — implementation (serialize, deserialize, compress, decompress)
 - `tests/serialization.cpp` — test file
 - Third-party: LZ4 and ZSTD libraries (document as optional dependencies)

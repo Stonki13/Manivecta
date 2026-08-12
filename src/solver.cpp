@@ -1,8 +1,8 @@
 #include "narrowphase.h"
-#include "velox/arena.h"
-#include "velox/profiler.h"
-#include "velox/simd.h"
-#include "velox/sleep.h"
+#include "manivecta/arena.h"
+#include "manivecta/profiler.h"
+#include "manivecta/simd.h"
+#include "manivecta/sleep.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -14,7 +14,7 @@
 #include <mutex>
 #include <thread>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -210,7 +210,7 @@ thread_local WorkerPool* WorkerPool::activePool_ = nullptr;
 
 } // namespace
 
-// CPU reference backend. The narrow phase is the shared VELOX_HD code in
+// CPU reference backend. The narrow phase is the shared MANIVECTA_HD code in
 // narrowphase.h — identical to what the CUDA kernels run.
 class CpuBackend final : public Backend {
 public:
@@ -223,7 +223,7 @@ public:
 
     void integrate(std::vector<Body>& bodies, const Vec3& gravity, float dt) override {
         dispatchChunks(bodies.size(), 512, [&](size_t begin, size_t end) {
-#if VELOX_SIMD_AVAILABLE
+#if MANIVECTA_SIMD_AVAILABLE
             // SIMD-accelerated integration: vector math uses 4-wide ops and
             // the inverse-inertia multiply reuses a precomputed rotation matrix
             // instead of two quaternion rotations per body.
@@ -297,8 +297,8 @@ public:
                          std::vector<Contact>& contacts, float dt,
                           bool warmStart,
                           const SolverOptions& options) override {
-        VELOX_PROFILE_CATEGORY_SCOPE("ConstraintSolve",
-                                     velox::profile::Category::ConstraintSolve);
+        MANIVECTA_PROFILE_CATEGORY_SCOPE("ConstraintSolve",
+                                     manivecta::profile::Category::ConstraintSolve);
         lastVelocityIterations_ = 0;
         lastIslandCount_ = 0;
         if (contacts.empty()) return;
@@ -409,8 +409,8 @@ public:
     void findContacts(const std::vector<Body>& bodies, const MeshSoup& meshes,
                       float dt, const std::vector<uint64_t>* hostPairs,
                       std::vector<Contact>& out) override {
-        VELOX_PROFILE_CATEGORY_SCOPE("Narrowphase",
-                                     velox::profile::Category::Narrowphase);
+        MANIVECTA_PROFILE_CATEGORY_SCOPE("Narrowphase",
+                                     manivecta::profile::Category::Narrowphase);
         out.clear();
         const MeshSoupView soup = view(meshes);
         const size_t n = bodies.size();
@@ -506,8 +506,8 @@ private:
     // All scratch arrays are bump-allocated from the per-frame arena.
     void buildIslands(const std::vector<Body>& bodies,
                       const std::vector<Contact>& contacts) {
-        VELOX_PROFILE_CATEGORY_SCOPE("IslandBuild",
-                                     velox::profile::Category::Island);
+        MANIVECTA_PROFILE_CATEGORY_SCOPE("IslandBuild",
+                                     manivecta::profile::Category::Island);
         const size_t bodyCount = bodies.size();
         const size_t contactCount = contacts.size();
 
@@ -684,12 +684,12 @@ private:
 
 Backend* createCpuBackend() { return new CpuBackend(); }
 
-#if !VELOX_HAS_CUDA
+#if !MANIVECTA_HAS_CUDA
 Backend* createCudaBackend() { return nullptr; }
 #endif
 
-#if !VELOX_HAS_VULKAN
+#if !MANIVECTA_HAS_VULKAN
 Backend* createVulkanBackend() { return nullptr; }
 #endif
 
-} // namespace velox
+} // namespace manivecta

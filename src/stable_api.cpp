@@ -1,80 +1,80 @@
 /**
  * @file stable_api.cpp
- * @brief Implementation of the versioned stable C API (velox_Api_Init, etc.).
+ * @brief Implementation of the versioned stable C API (manivecta_Api_Init, etc.).
  */
 
-#include <velox/stable_api.h>
+#include <manivecta/stable_api.h>
 #include <cstring>
 
 extern "C" {
 
-int velox_Api_Init(velox_Api* api) {
+int manivecta_Api_Init(manivecta_Api* api) {
     if (!api) return -1;
 
     // Zero the entire struct so any trailing fields unknown to this header
     // version are NULL / 0 rather than garbage.
-    std::memset(api, 0, sizeof(velox_Api));
+    std::memset(api, 0, sizeof(manivecta_Api));
 
-    api->version_major = VELOX_VERSION_MAJOR;
-    api->version_minor = VELOX_VERSION_MINOR;
-    api->version_patch = VELOX_VERSION_PATCH;
+    api->version_major = MANIVECTA_VERSION_MAJOR;
+    api->version_minor = MANIVECTA_VERSION_MINOR;
+    api->version_patch = MANIVECTA_VERSION_PATCH;
 
     /* World lifecycle */
-    api->World_Create      = velox_World_Create;
-    api->World_Destroy     = velox_World_Destroy;
-    api->World_Step        = velox_World_Step;
-    api->World_SetGravity  = velox_World_SetGravity;
-    api->World_SetSubsteps = velox_World_SetSubsteps;
+    api->World_Create      = manivecta_World_Create;
+    api->World_Destroy     = manivecta_World_Destroy;
+    api->World_Step        = manivecta_World_Step;
+    api->World_SetGravity  = manivecta_World_SetGravity;
+    api->World_SetSubsteps = manivecta_World_SetSubsteps;
 
     /* Body creation */
-    api->World_AddSphere      = velox_World_AddSphere;
-    api->World_AddBox         = velox_World_AddBox;
-    api->World_AddCapsule     = velox_World_AddCapsule;
-    api->World_AddCylinder    = velox_World_AddCylinder;
-    api->World_AddCone        = velox_World_AddCone;
-    api->World_AddStaticPlane = velox_World_AddStaticPlane;
-    api->World_RemoveBody     = velox_World_RemoveBody;
+    api->World_AddSphere      = manivecta_World_AddSphere;
+    api->World_AddBox         = manivecta_World_AddBox;
+    api->World_AddCapsule     = manivecta_World_AddCapsule;
+    api->World_AddCylinder    = manivecta_World_AddCylinder;
+    api->World_AddCone        = manivecta_World_AddCone;
+    api->World_AddStaticPlane = manivecta_World_AddStaticPlane;
+    api->World_RemoveBody     = manivecta_World_RemoveBody;
 
     /* Body accessors */
-    api->Body_GetPosition       = velox_Body_GetPosition;
-    api->Body_GetOrientation    = velox_Body_GetOrientation;
-    api->Body_GetVelocity       = velox_Body_GetVelocity;
-    api->Body_GetAngularVelocity = velox_Body_GetAngularVelocity;
-    api->Body_SetPosition       = velox_Body_SetPosition;
-    api->Body_SetOrientation    = velox_Body_SetOrientation;
-    api->Body_SetVelocity       = velox_Body_SetVelocity;
-    api->Body_SetAngularVelocity = velox_Body_SetAngularVelocity;
-    api->Body_ApplyForce        = velox_Body_ApplyForce;
-    api->Body_ApplyTorque       = velox_Body_ApplyTorque;
-    api->Body_ApplyImpulse      = velox_Body_ApplyImpulse;
-    api->Body_GetMass           = velox_Body_GetMass;
-    api->Body_SetMass           = velox_Body_SetMass;
-    api->Body_GetShapeType      = velox_Body_GetShapeType;
+    api->Body_GetPosition       = manivecta_Body_GetPosition;
+    api->Body_GetOrientation    = manivecta_Body_GetOrientation;
+    api->Body_GetVelocity       = manivecta_Body_GetVelocity;
+    api->Body_GetAngularVelocity = manivecta_Body_GetAngularVelocity;
+    api->Body_SetPosition       = manivecta_Body_SetPosition;
+    api->Body_SetOrientation    = manivecta_Body_SetOrientation;
+    api->Body_SetVelocity       = manivecta_Body_SetVelocity;
+    api->Body_SetAngularVelocity = manivecta_Body_SetAngularVelocity;
+    api->Body_ApplyForce        = manivecta_Body_ApplyForce;
+    api->Body_ApplyTorque       = manivecta_Body_ApplyTorque;
+    api->Body_ApplyImpulse      = manivecta_Body_ApplyImpulse;
+    api->Body_GetMass           = manivecta_Body_GetMass;
+    api->Body_SetMass           = manivecta_Body_SetMass;
+    api->Body_GetShapeType      = manivecta_Body_GetShapeType;
 
     /* Queries */
-    api->World_Raycast = velox_World_Raycast;
+    api->World_Raycast = manivecta_World_Raycast;
 
     /* Joints */
-    api->World_AddBallJoint     = velox_World_AddBallJoint;
-    api->World_AddHingeJoint    = velox_World_AddHingeJoint;
-    api->World_AddDistanceJoint = velox_World_AddDistanceJoint;
-    api->World_AddMotorJoint    = velox_World_AddMotorJoint;
-    api->World_RemoveJoint      = velox_World_RemoveJoint;
+    api->World_AddBallJoint     = manivecta_World_AddBallJoint;
+    api->World_AddHingeJoint    = manivecta_World_AddHingeJoint;
+    api->World_AddDistanceJoint = manivecta_World_AddDistanceJoint;
+    api->World_AddMotorJoint    = manivecta_World_AddMotorJoint;
+    api->World_RemoveJoint      = manivecta_World_RemoveJoint;
 
     /* Effects */
-    api->World_Explode = velox_World_Explode;
+    api->World_Explode = manivecta_World_Explode;
 
     /* Replay */
-    api->ReplayRecording_Create     = velox_ReplayRecording_Create;
-    api->ReplayRecording_Destroy    = velox_ReplayRecording_Destroy;
-    api->ReplayRecording_Begin      = velox_ReplayRecording_Begin;
-    api->ReplayRecording_RecordFrame = velox_ReplayRecording_RecordFrame;
-    api->ReplayRecording_Verify     = velox_ReplayRecording_Verify;
+    api->ReplayRecording_Create     = manivecta_ReplayRecording_Create;
+    api->ReplayRecording_Destroy    = manivecta_ReplayRecording_Destroy;
+    api->ReplayRecording_Begin      = manivecta_ReplayRecording_Begin;
+    api->ReplayRecording_RecordFrame = manivecta_ReplayRecording_RecordFrame;
+    api->ReplayRecording_Verify     = manivecta_ReplayRecording_Verify;
 
     return 0;
 }
 
-bool velox_Api_IsCompatible(const velox_Api* api, uint32_t requiredEncoded) {
+bool manivecta_Api_IsCompatible(const manivecta_Api* api, uint32_t requiredEncoded) {
     if (!api) return false;
 
     uint32_t reqMajor = requiredEncoded / 10000u;
@@ -86,13 +86,13 @@ bool velox_Api_IsCompatible(const velox_Api* api, uint32_t requiredEncoded) {
     return true;
 }
 
-uint32_t velox_Api_Version(const velox_Api* api) {
+uint32_t manivecta_Api_Version(const manivecta_Api* api) {
     if (!api) return 0;
-    return VELOX_VERSION_ENCODE(api->version_major, api->version_minor, api->version_patch);
+    return MANIVECTA_VERSION_ENCODE(api->version_major, api->version_minor, api->version_patch);
 }
 
-const char* velox_Api_VersionString(const velox_Api* /*api*/) {
-    return VELOX_VERSION_STRING;
+const char* manivecta_Api_VersionString(const manivecta_Api* /*api*/) {
+    return MANIVECTA_VERSION_STRING;
 }
 
 } // extern "C"

@@ -1,6 +1,6 @@
 # Performance Guide
 
-How Velox spends its time, how that cost scales with scene size, and how to
+How Manivecta spends its time, how that cost scales with scene size, and how to
 measure and tune it. This guide pairs with the benchmark suite in
 [`benchmarks/`](../benchmarks) and the runner in
 [`scripts/run_benchmarks.py`](../scripts/run_benchmarks.py); together they make
@@ -125,11 +125,11 @@ Ordered roughly by impact-per-effort:
 
 ## Running the benchmarks
 
-Build the suite (on by default via `VELOX_BUILD_BENCHMARKS`) and run the
+Build the suite (on by default via `MANIVECTA_BUILD_BENCHMARKS`) and run the
 driver:
 
 ```bash
-cmake -B build -DVELOX_BUILD_BENCHMARKS=ON
+cmake -B build -DMANIVECTA_BUILD_BENCHMARKS=ON
 cmake --build build --config Release
 
 # Human-readable report

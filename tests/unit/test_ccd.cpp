@@ -1,13 +1,13 @@
 #include "doctest.h"
-#include "velox/ccd.h"
-#include "velox/math.h"
+#include "manivecta/ccd.h"
+#include "manivecta/math.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Helper: sphere-sphere distance oracle for conservative advancement tests.

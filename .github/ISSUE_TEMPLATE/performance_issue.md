@@ -6,7 +6,7 @@ labels: performance
 
 ## Environment
 
-- Velox version / commit:
+- Manivecta version / commit:
 - Platform, compiler, CPU, RAM:
 - Backend and GPU driver:
 

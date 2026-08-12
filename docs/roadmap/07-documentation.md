@@ -2,7 +2,7 @@
 
 ## Goal
 
-Produce a complete, buildable Doxygen API reference from the existing public headers, plus a getting-started guide and a concepts document that explain Velox's design philosophy (Predictive Contact Sweeping, TGS solver, conservative advancement) to new users. The documentation must be source-linked so that every public symbol traces back to its header definition.
+Produce a complete, buildable Doxygen API reference from the existing public headers, plus a getting-started guide and a concepts document that explain Manivecta's design philosophy (Predictive Contact Sweeping, TGS solver, conservative advancement) to new users. The documentation must be source-linked so that every public symbol traces back to its header definition.
 
 ## Public API
 
@@ -34,17 +34,17 @@ RayHit rayCast(Vec3 origin, Vec3 dir, float maxDist,
 /// @param mass     Mass in kilograms. Use 0 for static bodies.
 /// @return Stable BodyId handle. Valid until removeBody() is called.
 /// @deprecated Use addSphereV2 for future-proofing (see versioning policy).
-VELOX_DEPRECATED("Use addSphereV2")
+MANIVECTA_DEPRECATED("Use addSphereV2")
 BodyId addSphere(Vec3 position, float radius, float mass);
 
 ```
 
 ## Data structures
 
-- Doxygen configuration — `docs/Doxyfile` (new file), standard Doxyfile with PROJECT_NAME = "Velox", EXTRACT_ALL = YES, SOURCE_BROWSER = YES, INLINE_SOURCES = YES.
+- Doxygen configuration — `docs/Doxyfile` (new file), standard Doxyfile with PROJECT_NAME = "Manivecta", EXTRACT_ALL = YES, SOURCE_BROWSER = YES, INLINE_SOURCES = YES.
 - Getting started guide — `docs/getting-started.md` (new file).
 - Concepts document — `docs/concepts.md` (new file).
-- Doc comments added to existing headers — `include/velox/world.h`, `include/velox/body.h`, `include/velox/joint.h`, `include/velox/backend.h` get Doxygen-style `///` comments on every public symbol.
+- Doc comments added to existing headers — `include/Manivecta/world.h`, `include/Manivecta/body.h`, `include/Manivecta/joint.h`, `include/Manivecta/backend.h` get Doxygen-style `///` comments on every public symbol.
 
 ## Algorithm
 
@@ -57,7 +57,7 @@ BodyId addSphere(Vec3 position, float radius, float mass);
 
 **Doc comment additions to existing headers:**
 
-For each public symbol in `include/velox/world.h`:
+For each public symbol in `include/Manivecta/world.h`:
 - Add `///` brief description before the declaration
 - Add `@param` for each parameter with units and constraints
 - Add `@return` describing the return value semantics
@@ -73,15 +73,15 @@ For each public symbol in `include/velox/world.h`:
 - `docs/api-reference/` — generated output directory (not committed; documented in .gitignore)
 
 **Modified files:**
-- `include/velox/world.h` — add Doxygen comments to all public methods
-- `include/velox/body.h` — add Doxygen comments to Body struct fields and methods
-- `include/velox/joint.h` — add Doxygen comments to Joint struct fields
-- `include/velox/backend.h` — add Doxygen comments to Backend interface
+- `include/Manivecta/world.h` — add Doxygen comments to all public methods
+- `include/Manivecta/body.h` — add Doxygen comments to Body struct fields and methods
+- `include/Manivecta/joint.h` — add Doxygen comments to Joint struct fields
+- `include/Manivecta/backend.h` — add Doxygen comments to Backend interface
 
 ## Tests
 
 1. **Doxygen builds without errors:** Run `doxygen docs/Doxyfile`; exit code 0; no warnings about undocumented symbols in the public API.
-2. **Getting-started compiles:** Copy-paste every code example from `docs/getting-started.md` into a fresh project; all must compile and link against Velox.
+2. **Getting-started compiles:** Copy-paste every code example from `docs/getting-started.md` into a fresh project; all must compile and link against Manivecta.
 3. **Concepts document references are accurate:** Every algorithm name mentioned (Sutherland-Hodgman, GJK, EPA, TGS) matches the actual implementation in src/. Verified by cross-referencing with source code.
 
 ## Acceptance

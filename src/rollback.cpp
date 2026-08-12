@@ -1,9 +1,9 @@
-#include "velox/rollback.h"
-#include "velox/error.h"
+#include "manivecta/rollback.h"
+#include "manivecta/error.h"
 
 #include <cstring>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -75,10 +75,10 @@ CanonicalHash computeCanonicalHash(const World& world) {
 SnapshotDelta encodeDelta(const std::vector<uint8_t>& base,
                           const std::vector<uint8_t>& target) {
     if (base.size() % kRecordSize != 0 || target.size() % kRecordSize != 0)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::InvalidConfiguration,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::InvalidConfiguration,
                     "canonical body-state buffer size is not a multiple of the record size");
     if (base.size() != target.size())
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::InvalidConfiguration,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::InvalidConfiguration,
                     "encodeDelta requires base and target to have the same body count; "
                     "send a full snapshot when bodies are added or removed");
 
@@ -102,10 +102,10 @@ SnapshotDelta encodeDelta(const std::vector<uint8_t>& base,
 std::vector<uint8_t> applyDelta(const std::vector<uint8_t>& base,
                                 const SnapshotDelta& delta) {
     if (base.size() != static_cast<size_t>(delta.bodyCount) * kRecordSize)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedLayoutMismatch,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedLayoutMismatch,
                     "applyDelta: base body count does not match the delta's body count");
     if (delta.changedMask.size() != (static_cast<size_t>(delta.bodyCount) + 7) / 8)
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedTruncated,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedTruncated,
                     "applyDelta: changedMask size does not match bodyCount");
 
     std::vector<uint8_t> result = base;
@@ -113,7 +113,7 @@ std::vector<uint8_t> applyDelta(const std::vector<uint8_t>& base,
     for (uint32_t i = 0; i < delta.bodyCount; ++i) {
         if (!getBit(delta.changedMask, i)) continue;
         if (cursor + kRecordSize > delta.changedRecords.size())
-            VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedTruncated,
+            MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedTruncated,
                         "applyDelta: changedRecords is truncated relative to changedMask "
                         "(corrupted or malicious delta)");
         std::memcpy(result.data() + static_cast<size_t>(i) * kRecordSize,
@@ -121,7 +121,7 @@ std::vector<uint8_t> applyDelta(const std::vector<uint8_t>& base,
         cursor += kRecordSize;
     }
     if (cursor != delta.changedRecords.size())
-        VELOX_THROW(VeloxRuntimeError, ErrorCode::SerializedTrailingBytes,
+        MANIVECTA_THROW(ManivectaRuntimeError, ErrorCode::SerializedTrailingBytes,
                     "applyDelta: changedRecords has more bytes than changedMask accounts for");
     return result;
 }
@@ -137,7 +137,7 @@ uint32_t changedBodyCount(const SnapshotDelta& delta) {
 
 RollbackBuffer::RollbackBuffer(size_t capacity) : capacity_(capacity) {
     if (capacity == 0)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::NonPositiveValue,
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::NonPositiveValue,
                     "RollbackBuffer capacity must be at least 1");
 }
 
@@ -171,14 +171,14 @@ bool RollbackBuffer::restore(uint64_t frame, World& world) const {
 
 uint64_t RollbackBuffer::oldestFrame() const {
     if (entries_.empty())
-        VELOX_THROW(VeloxLogicError, ErrorCode::InvalidConfiguration,
+        MANIVECTA_THROW(ManivectaLogicError, ErrorCode::InvalidConfiguration,
                     "RollbackBuffer::oldestFrame called on an empty buffer");
     return entries_.front().frame;
 }
 
 uint64_t RollbackBuffer::newestFrame() const {
     if (entries_.empty())
-        VELOX_THROW(VeloxLogicError, ErrorCode::InvalidConfiguration,
+        MANIVECTA_THROW(ManivectaLogicError, ErrorCode::InvalidConfiguration,
                     "RollbackBuffer::newestFrame called on an empty buffer");
     return entries_.back().frame;
 }
@@ -255,4 +255,4 @@ DivergenceReport findFirstDivergence(const ReplayRecording& expected,
     return report;
 }
 
-} // namespace velox
+} // namespace manivecta

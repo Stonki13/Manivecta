@@ -2,12 +2,12 @@
 
 ## Goal
 
-Extend Velox's joint system with soft constraints (compliance), position drives on all joint types, and new gear/pulley constraint types. Every existing joint type (ball, distance, spring, hinge, cone-twist, fixed, prismatic, 6DoF) gains optional position-drive capability; new joint types enable mechanical linkages between rotating/translating bodies.
+Extend Manivecta's joint system with soft constraints (compliance), position drives on all joint types, and new gear/pulley constraint types. Every existing joint type (ball, distance, spring, hinge, cone-twist, fixed, prismatic, 6DoF) gains optional position-drive capability; new joint types enable mechanical linkages between rotating/translating bodies.
 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Soft constraint compliance: allows a joint to "stretch" slightly under load,
 // simulating elastic materials (rubber mounts, loose connections).
@@ -44,20 +44,20 @@ struct PulleyConstraint {
     float maxLengthB = 10.0f;           // max extended length for B
 };
 
-// Additions to Joint struct (in include/velox/joint.h):
+// Additions to Joint struct (in include/Manivecta/joint.h):
 //   JointCompliance compliance;
 //   JointPositionDrive positionDrive;
 //   bool enableGear = false; GearConstraint gear;
 //   bool enablePulley = false; PulleyConstraint pulley;
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `JointCompliance` — added to `include/velox/joint.h`.
-- `JointPositionDrive` — added to `include/velox/joint.h`.
-- `GearConstraint`, `PulleyConstraint` — new structs in `include/velox/joint.h`.
+- `JointCompliance` — added to `include/Manivecta/joint.h`.
+- `JointPositionDrive` — added to `include/Manivecta/joint.h`.
+- `GearConstraint`, `PulleyConstraint` — new structs in `include/Manivecta/joint.h`.
 - New joint types `JointType::Gear`, `JointType::Pulley` — added to enum.
 
 ## Algorithm
@@ -89,7 +89,7 @@ struct PulleyConstraint {
 
 ## Files
 
-- `include/velox/joint.h` — add compliance, position drive, gear/pulley fields
+- `include/Manivecta/joint.h` — add compliance, position drive, gear/pulley fields
 - `src/joint_solver.cpp` — implement new constraint solving paths
 - `tests/joint_compliance.cpp` — test file for soft constraints
 

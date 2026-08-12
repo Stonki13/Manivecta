@@ -2,7 +2,7 @@
 
 ## Delivered
 
-- Added `include/velox/ragdoll.h` and `src/ragdoll.cpp` with
+- Added `include/Manivecta/ragdoll.h` and `src/ragdoll.cpp` with
   `RagdollBone`, `RagdollJoint`, and `RagdollBuilder`.
 - `Build` accepts caller-owned bodies, validates that the directed link graph
   is one connected tree, normalizes dynamic bone masses while preserving each
@@ -14,14 +14,14 @@
 - `WakeAll` and `Joints` manage the valid body and joint handles associated
   with a built root. Stale handles are filtered when queried after ordinary
   World removal.
-- Added `ragdoll_demo` and CTest `velox.ragdoll`.
+- Added `ragdoll_demo` and CTest `Manivecta.ragdoll`.
 
 ## Design Decisions
 
 `RagdollBone` already contains a `BodyId`, so the builder deliberately does
 not create hidden bodies or take ownership of user geometry. Its mass is
 applied to dynamic bodies; `localCenterOfMass` is validated source metadata
-because Velox collider bodies are already center-of-mass based.
+because Manivecta collider bodies are already center-of-mass based.
 
 The reduced-coordinate articulation draft remains deferred, exactly as the
 roadmap specifies. This feature is an authoring layer over the production

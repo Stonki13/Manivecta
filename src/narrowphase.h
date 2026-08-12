@@ -1,46 +1,46 @@
 #pragma once
-#include "velox/backend.h"
+#include "manivecta/backend.h"
 #include "gjk.h"
 #include "manifold.h"
 
-// Shared narrow phase, header-only and VELOX_HD: the CPU backend and the CUDA
+// Shared narrow phase, header-only and MANIVECTA_HD: the CPU backend and the CUDA
 // kernels execute this exact code. Contacts are written into a caller-provided
 // fixed-size buffer (no allocation, device-friendly).
 
-namespace velox {
+namespace manivecta {
 
 constexpr int kMaxContactsPerPair = 12;
 
-VELOX_HD inline Vec3 npPointVelocity(const Body& b, const Vec3& p) {
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+MANIVECTA_HD inline Vec3 npPointVelocity(const Body& b, const Vec3& p) {
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
     return b.velocity + simd::simdCross(b.angularVelocity, p - b.position);
 #else
     return b.velocity + cross(b.angularVelocity, p - b.position);
 #endif
 }
 
-VELOX_HD inline Vec3 contactAnchorWorld(const Body& b, const Vec3& localAnchor) {
+MANIVECTA_HD inline Vec3 contactAnchorWorld(const Body& b, const Vec3& localAnchor) {
     return b.position + (b.shape == ShapeType::Sphere
         ? localAnchor : rotate(b.orientation, localAnchor));
 }
 
-VELOX_HD inline Vec3 contactAnchorLocal(const Body& b, const Vec3& worldAnchor) {
+MANIVECTA_HD inline Vec3 contactAnchorLocal(const Body& b, const Vec3& worldAnchor) {
     Vec3 offset = worldAnchor - b.position;
     return b.shape == ShapeType::Sphere ? offset : rotateInv(b.orientation, offset);
 }
 
-VELOX_HD inline float contactLiveGap(const Body& a, const Body& b, const Contact& c) {
+MANIVECTA_HD inline float contactLiveGap(const Body& a, const Body& b, const Contact& c) {
     Vec3 pa = contactAnchorWorld(a, c.localAnchorA);
     Vec3 pb = contactAnchorWorld(b, c.localAnchorB);
     return c.bias0 + dot(c.normal, pa - pb);
 }
 
-VELOX_HD inline void contactTangents(const Vec3& normal, Vec3& tangent1, Vec3& tangent2) {
+MANIVECTA_HD inline void contactTangents(const Vec3& normal, Vec3& tangent1, Vec3& tangent2) {
     Vec3 an{fabsf(normal.x), fabsf(normal.y), fabsf(normal.z)};
     Vec3 reference = an.x < an.y
         ? (an.x < an.z ? Vec3{1, 0, 0} : Vec3{0, 0, 1})
         : (an.y < an.z ? Vec3{0, 1, 0} : Vec3{0, 0, 1});
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
     tangent1 = simd::simdNormalize(simd::simdCross(normal, reference));
     tangent2 = simd::simdCross(normal, tangent1);
 #else
@@ -49,7 +49,7 @@ VELOX_HD inline void contactTangents(const Vec3& normal, Vec3& tangent1, Vec3& t
 #endif
 }
 
-VELOX_HD inline float combineMaterial(float a, float b,
+MANIVECTA_HD inline float combineMaterial(float a, float b,
                                       MaterialCombineMode modeA,
                                       MaterialCombineMode modeB) {
     MaterialCombineMode mode = (uint8_t)modeA >= (uint8_t)modeB ? modeA : modeB;
@@ -65,7 +65,7 @@ VELOX_HD inline float combineMaterial(float a, float b,
     return 0.0f;
 }
 
-VELOX_HD inline float directionalFrictionScale(const Body& body,
+MANIVECTA_HD inline float directionalFrictionScale(const Body& body,
                                                 const Vec3& worldDirection) {
     Vec3 local = rotateInv(body.orientation, worldDirection);
     Vec3 scaled{local.x * body.frictionScale.x,
@@ -77,7 +77,7 @@ VELOX_HD inline float directionalFrictionScale(const Body& body,
 // Re-applies the accumulated normal impulse carried over from the previous
 // frame (warm starting). Persistent contacts then converge in far fewer
 // iterations, which is what keeps tall stacks solid.
-VELOX_HD inline void warmStartContact(Body& a, Body& b, Contact& c) {
+MANIVECTA_HD inline void warmStartContact(Body& a, Body& b, Contact& c) {
     if (c.normalImpulse <= 0.0f && c.tangentImpulse1 == 0.0f &&
         c.tangentImpulse2 == 0.0f && c.rollingImpulse1 == 0.0f &&
         c.rollingImpulse2 == 0.0f && c.spinningImpulse == 0.0f) return;
@@ -93,7 +93,7 @@ VELOX_HD inline void warmStartContact(Body& a, Body& b, Contact& c) {
                           tangent2 * c.rollingImpulse2 +
                           c.normal * c.spinningImpulse;
     // Per-body witness arms, matching solveContact (see the comment there).
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
     simd::InertiaTensor<Body> wsTensorA, wsTensorB;
     wsTensorA.init(a);
     wsTensorB.init(b);
@@ -127,7 +127,7 @@ VELOX_HD inline void warmStartContact(Body& a, Body& b, Contact& c) {
 // accumulated clamping). Shared by the CPU solver (sequential order) and the
 // CUDA solver (graph-colored parallel order). Static bodies are never
 // written, so contacts sharing only a static body may run concurrently.
-VELOX_HD inline float solveContact(Body& a, Body& b, Contact& c, float dt,
+MANIVECTA_HD inline float solveContact(Body& a, Body& b, Contact& c, float dt,
                                    const SolverOptions& options = SolverOptions{}) {
     const float oldNormalImpulse = c.normalImpulse;
     const float oldTangentImpulse1 = c.tangentImpulse1;
@@ -152,7 +152,7 @@ VELOX_HD inline float solveContact(Body& a, Body& b, Contact& c, float dt,
     // The SIMD path replaces two quaternion rotations per invInertiaMul
     // call with two matrix-vector multiplies (the rotation matrix is
     // built once here and reused for every torque-arm cross product).
-#if !defined(__CUDACC__) && VELOX_SIMD_AVAILABLE
+#if !defined(__CUDACC__) && MANIVECTA_SIMD_AVAILABLE
     simd::InertiaTensor<Body> tensorA_, tensorB_;
     tensorA_.init(a);
     tensorB_.init(b);
@@ -366,7 +366,7 @@ VELOX_HD inline float solveContact(Body& a, Body& b, Contact& c, float dt,
 }
 
 // World-space AABB of a body inflated by its speculative reach over dt.
-VELOX_HD inline void bodyAabb(const Body& b, float dt, Vec3& lo, Vec3& hi) {
+MANIVECTA_HD inline void bodyAabb(const Body& b, float dt, Vec3& lo, Vec3& hi) {
     float ext;
     switch (b.shape) {
     case ShapeType::Box:     ext = length(b.halfExtents); break;
@@ -397,7 +397,7 @@ VELOX_HD inline void bodyAabb(const Body& b, float dt, Vec3& lo, Vec3& hi) {
     hi = b.position + Vec3{reach, reach, reach};
 }
 
-VELOX_HD inline bool aabbOverlap(const Vec3& lo1, const Vec3& hi1,
+MANIVECTA_HD inline bool aabbOverlap(const Vec3& lo1, const Vec3& hi1,
                                  const Vec3& lo2, const Vec3& hi2) {
     return hi1.x >= lo2.x && lo1.x <= hi2.x &&
            hi1.y >= lo2.y && lo1.y <= hi2.y &&
@@ -411,7 +411,7 @@ constexpr uint32_t kFaceFeature = 0x40000000u;
 constexpr uint32_t kImplicitFeature = 0x80000000u;
 constexpr uint32_t kTriangleFeature = 0xc0000000u;
 
-VELOX_HD inline uint64_t contactFeatureKey(uint32_t featureA, uint32_t featureB) {
+MANIVECTA_HD inline uint64_t contactFeatureKey(uint32_t featureA, uint32_t featureB) {
     uint64_t a = featureA == kNoFeature ? 0 : (uint64_t)featureA + 1;
     uint64_t b = featureB == kNoFeature ? 0 : (uint64_t)featureB + 1;
     return (a << 32) | b;
@@ -422,7 +422,7 @@ VELOX_HD inline uint64_t contactFeatureKey(uint32_t featureA, uint32_t featureB)
 // velocity: the velocity solve runs after detection and can stop either body
 // dead (e.g. the box below lands), turning a zero-relative-velocity pair into
 // a colliding one within the same step.
-VELOX_HD inline void emit(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
+MANIVECTA_HD inline void emit(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
                           const Vec3& normal, const Vec3& point, float gap,
                           float dt, Contact* out, int cap, int& n,
                           uint64_t featureKey = 0) {
@@ -462,7 +462,7 @@ VELOX_HD inline void emit(const Body& a, const Body& b, BodyIndex ia, BodyIndex 
                 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 }
 
-VELOX_HD inline void planeConvex(const Body& conv, const Body& plane,
+MANIVECTA_HD inline void planeConvex(const Body& conv, const Body& plane,
                                  BodyIndex ic, BodyIndex ip, const MeshSoupView& soup,
                                  float dt, Contact* out, int cap, int& n) {
     const Vec3& pn = plane.planeNormal;
@@ -545,14 +545,14 @@ VELOX_HD inline void planeConvex(const Body& conv, const Body& plane,
     }
 }
 
-VELOX_HD inline void boxVertex(const Body& box, int i, Vec3& out) {
+MANIVECTA_HD inline void boxVertex(const Body& box, int i, Vec3& out) {
     Vec3 local{(i & 1) ? box.halfExtents.x : -box.halfExtents.x,
                (i & 2) ? box.halfExtents.y : -box.halfExtents.y,
                (i & 4) ? box.halfExtents.z : -box.halfExtents.z};
     out = box.position + rotate(box.orientation, local);
 }
 
-VELOX_HD inline void convexConvex(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
+MANIVECTA_HD inline void convexConvex(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
                                   const MeshSoupView& soup,
                                   float dt, Contact* out, int cap, int& n) {
     Convex ca = makeConvex(a, soup), cb = makeConvex(b, soup);
@@ -606,7 +606,7 @@ VELOX_HD inline void convexConvex(const Body& a, const Body& b, BodyIndex ia, Bo
     emit(a, b, ia, ib, r.normal, (r.pointA + r.pointB) * 0.5f, r.distance, dt, out, cap, n);
 }
 
-VELOX_HD inline void meshConvex(const Body& conv, const Body& meshBody,
+MANIVECTA_HD inline void meshConvex(const Body& conv, const Body& meshBody,
                                 BodyIndex ic, BodyIndex im, const MeshSoupView& soup,
                                 float dt, Contact* out, int cap, int& n) {
     const Mesh& m = soup.meshes[meshBody.meshIndex];
@@ -644,7 +644,7 @@ VELOX_HD inline void meshConvex(const Body& conv, const Body& meshBody,
 
 } // namespace np_detail
 
-VELOX_HD inline bool isConvexVolume(ShapeType t) {
+MANIVECTA_HD inline bool isConvexVolume(ShapeType t) {
     return t == ShapeType::Sphere || t == ShapeType::Box ||
            t == ShapeType::Capsule || t == ShapeType::Hull ||
            t == ShapeType::Cylinder || t == ShapeType::Cone ||
@@ -653,7 +653,7 @@ VELOX_HD inline bool isConvexVolume(ShapeType t) {
 
 // Narrow phase for one pair; returns the number of contacts written to out
 // (at most kMaxContactsPerPair).
-VELOX_HD inline int collideSimplePair(const Body& a, const Body& b,
+MANIVECTA_HD inline int collideSimplePair(const Body& a, const Body& b,
                                       BodyIndex ia, BodyIndex ib,
                                       const MeshSoupView& soup, float dt,
                                       Contact* out, int cap) {
@@ -675,7 +675,7 @@ VELOX_HD inline int collideSimplePair(const Body& a, const Body& b,
 // Compound dispatch expands locally transformed children but keeps contacts
 // owned by the parent dense indices. Anchors and relative velocity are
 // remapped from child frames to parent frames before the solver sees them.
-VELOX_HD inline int collidePair(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
+MANIVECTA_HD inline int collidePair(const Body& a, const Body& b, BodyIndex ia, BodyIndex ib,
                                 const MeshSoupView& soup, float dt,
                                 Contact* out, int cap) {
     if (a.shape != ShapeType::Compound && b.shape != ShapeType::Compound)
@@ -716,7 +716,7 @@ VELOX_HD inline int collidePair(const Body& a, const Body& b, BodyIndex ia, Body
 // Minimum gap + contact normal between a convex body and a mesh, BVH-pruned
 // but exact within an expanded search box — the distance oracle used by the
 // conservative-advancement safety net.
-VELOX_HD inline void meshSimpleGapProbe(const Body& conv, const Body& meshBody,
+MANIVECTA_HD inline void meshSimpleGapProbe(const Body& conv, const Body& meshBody,
                                         const MeshSoupView& soup, float searchRadius,
                                         float& bestGap, Vec3& bestNormal) {
     const Mesh& m = soup.meshes[meshBody.meshIndex];
@@ -749,7 +749,7 @@ VELOX_HD inline void meshSimpleGapProbe(const Body& conv, const Body& meshBody,
     }
 }
 
-VELOX_HD inline void meshGapProbe(const Body& conv, const Body& meshBody,
+MANIVECTA_HD inline void meshGapProbe(const Body& conv, const Body& meshBody,
                                   const MeshSoupView& soup, float searchRadius,
                                   float& bestGap, Vec3& bestNormal) {
     if (conv.shape != ShapeType::Compound) {
@@ -763,4 +763,4 @@ VELOX_HD inline void meshGapProbe(const Body& conv, const Body& meshBody,
     }
 }
 
-} // namespace velox
+} // namespace manivecta

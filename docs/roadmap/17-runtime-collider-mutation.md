@@ -7,7 +7,7 @@ Allow replacing or scaling a body's shape at runtime without removing and re-add
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 // Shape replacement descriptor: new shape parameters for an existing body.
 struct ShapeMutation {
@@ -46,12 +46,12 @@ public:
     void setCollisionMargin(BodyId id, float margin);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `ShapeMutation`, `ShapeScale` — new structs in `include/velox/world.h`.
+- `ShapeMutation`, `ShapeScale` — new structs in `include/Manivecta/world.h`.
 - New World methods: `mutateShape()`, `scaleShape()`, `setCollisionMargin()`.
 
 ## Algorithm
@@ -73,7 +73,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add ShapeMutation, ShapeScale, new methods
+- `include/Manivecta/world.h` — add ShapeMutation, ShapeScale, new methods
 - `src/world.cpp` — implement mutation logic
 - `tests/runtime_mutation.cpp` — test file
 

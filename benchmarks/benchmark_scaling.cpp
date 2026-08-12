@@ -11,18 +11,18 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <string>
 
-using namespace veloxbench;
+using namespace manivectabench;
 
 namespace {
 
 BenchResult runScaling(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::sphereRain(world, bodyCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "scaling/total_step_" + std::to_string(bodyCount);

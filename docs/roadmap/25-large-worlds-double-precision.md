@@ -7,7 +7,7 @@ Add an optional double-precision mode for worlds with coordinates exceeding ~10 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class PrecisionMode : uint8_t {
     Single = 0,       // default: float32 everywhere (current behavior)
@@ -30,12 +30,12 @@ inline PrecisionMode recommendPrecisionMode(float maxCoordinate) {
     return maxCoordinate > 10000.0f ? PrecisionMode::Double : PrecisionMode::Single;
 }
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `PrecisionMode` enum — new, lives in `include/velox/world.h`.
+- `PrecisionMode` enum — new, lives in `include/Manivecta/world.h`.
 - `World::precisionMode_` member — added to World.
 - Scale-aware tolerance parameters: `gjkTolerance`, `epaTolerance`, `solverBias`, scaled by `worldScale = max(|position|) + shapeRadius`.
 
@@ -43,7 +43,7 @@ inline PrecisionMode recommendPrecisionMode(float maxCoordinate) {
 
 **Double-precision mode:**
 
-1. When `PrecisionMode::Double` is active, all position/orientation/velocity fields use `double` instead of `float`. The `Body` struct has a compile-time branch (`#ifdef VELOX_DOUBLE_PRECISION`) that selects the appropriate type.
+1. When `PrecisionMode::Double` is active, all position/orientation/velocity fields use `double` instead of `float`. The `Body` struct has a compile-time branch (`#ifdef MANIVECTA_DOUBLE_PRECISION`) that selects the appropriate type.
 2. All math functions in `math.h` have double-precision overloads (or are compiled with `-DVELOX_DOUBLE=1` to use `double` variants).
 3. GJK/EPA tolerances scale with the world extent: `tolerance = 1e-6 * worldScale` instead of a fixed `1e-4`. This prevents the solver from treating legitimate double-precision noise as penetration.
 
@@ -62,10 +62,10 @@ inline PrecisionMode recommendPrecisionMode(float maxCoordinate) {
 
 ## Files
 
-- `include/velox/world.h` — add PrecisionMode enum, accessor, tolerance update method
-- `include/velox/math.h` — add double-precision overloads (or compile-time type selection)
+- `include/Manivecta/world.h` — add PrecisionMode enum, accessor, tolerance update method
+- `include/Manivecta/math.h` — add double-precision overloads (or compile-time type selection)
 - `src/gjk.h` — scale tolerances based on world extent
-- `cmake/precision.cmake` — new file with VELOX_DOUBLE_PRECISION build flag
+- `cmake/precision.cmake` — new file with MANIVECTA_DOUBLE_PRECISION build flag
 
 ## Tests
 

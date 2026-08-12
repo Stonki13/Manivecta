@@ -6,7 +6,7 @@ labels: bug
 
 ## Environment
 
-- Velox version / commit:
+- Manivecta version / commit:
 - Platform and compiler:
 - CPU architecture:
 - Backend (`Cpu`, `Cuda`, or `Auto`):

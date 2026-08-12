@@ -2,7 +2,7 @@
 #include "renderer.h"
 #include "window.h"
 
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <algorithm>
 #include <array>
@@ -19,12 +19,12 @@
 
 namespace {
 
-using velox::BodyId;
-using velox::DebugLine;
-using velox::Quat;
-using velox::RayHit;
-using velox::Vec3;
-using velox::World;
+using manivecta::BodyId;
+using manivecta::DebugLine;
+using manivecta::Quat;
+using manivecta::RayHit;
+using manivecta::Vec3;
+using manivecta::World;
 
 constexpr float Pi = 3.14159265358979323846f;
 constexpr float FixedDt = 1.0f / 60.0f;
@@ -159,8 +159,8 @@ public:
     Preset preset() const { return preset_; }
     const std::vector<BodyId>& dynamicBodies() const { return dynamicBodies_; }
     const std::vector<RenderBody>& renderBodies() const { return renderBodies_; }
-    velox::Vehicle* vehicle() { return vehicle_.get(); }
-    const velox::Vehicle* vehicle() const { return vehicle_.get(); }
+    manivecta::Vehicle* vehicle() { return vehicle_.get(); }
+    const manivecta::Vehicle* vehicle() const { return vehicle_.get(); }
 
     void spawnAt(SpawnShape shape, Vec3 position) {
         switch (shape) {
@@ -291,7 +291,7 @@ private:
         std::vector<Vec3> points;
         std::vector<std::array<float, 3>> renderPoints;
         for (const Vec3& direction : base) {
-            const Vec3 d = velox::normalize(direction);
+            const Vec3 d = manivecta::normalize(direction);
             const float radius = 0.28f + random01() * 0.14f;
             const Vec3 p = d * radius;
             points.push_back(p);
@@ -310,15 +310,15 @@ private:
 
     void spawnRingCompound(Vec3 position) {
         // Eight boxes arranged as a ring standing in the XY plane.
-        std::vector<velox::CompoundShape> shapes;
+        std::vector<manivecta::CompoundShape> shapes;
         const int segments = 8;
         const float ringRadius = 0.42f;
         for (int i = 0; i < segments; ++i) {
             const float a = 2.0f * Pi * static_cast<float>(i) / segments;
-            velox::CompoundShape shape;
-            shape.shape = velox::ShapeType::Box;
+            manivecta::CompoundShape shape;
+            shape.shape = manivecta::ShapeType::Box;
             shape.localPosition = {std::cos(a) * ringRadius, std::sin(a) * ringRadius, 0.0f};
-            shape.localOrientation = velox::fromAxisAngle({0, 0, 1}, a);
+            shape.localOrientation = manivecta::fromAxisAngle({0, 0, 1}, a);
             shape.halfExtents = {0.20f, 0.09f, 0.09f};
             shapes.push_back(shape);
         }
@@ -326,14 +326,14 @@ private:
     }
 
     void spawnLCompound(Vec3 position) {
-        std::vector<velox::CompoundShape> shapes;
-        velox::CompoundShape a;
-        a.shape = velox::ShapeType::Box;
+        std::vector<manivecta::CompoundShape> shapes;
+        manivecta::CompoundShape a;
+        a.shape = manivecta::ShapeType::Box;
         a.localPosition = {0.0f, 0.0f, 0.0f};
         a.halfExtents = {0.42f, 0.12f, 0.12f};
         shapes.push_back(a);
-        velox::CompoundShape b;
-        b.shape = velox::ShapeType::Box;
+        manivecta::CompoundShape b;
+        b.shape = manivecta::ShapeType::Box;
         b.localPosition = {-0.30f, 0.28f, 0.0f};
         b.halfExtents = {0.12f, 0.28f, 0.12f};
         shapes.push_back(b);
@@ -341,7 +341,7 @@ private:
     }
 
     BodyId addCompoundWithRender(Vec3 position,
-                                 const std::vector<velox::CompoundShape>& shapes,
+                                 const std::vector<manivecta::CompoundShape>& shapes,
                                  float mass) {
         const BodyId id = world_->addCompound(position, shapes, mass);
         world_->body(id).friction = 0.7f;
@@ -350,30 +350,30 @@ private:
         // locals must shift by (authored origin - computed COM) to line up.
         const Vec3 shift = position - world_->body(id).position;
         RenderBody body{id, false, {}};
-        for (const velox::CompoundShape& shape : shapes) {
+        for (const manivecta::CompoundShape& shape : shapes) {
             RenderPiece piece;
             piece.localPosition = shape.localPosition + shift;
             piece.localOrientation = shape.localOrientation;
             switch (shape.shape) {
-            case velox::ShapeType::Box:
+            case manivecta::ShapeType::Box:
                 piece.kind = RenderPiece::Kind::Box;
                 piece.scale = shape.halfExtents;
                 break;
-            case velox::ShapeType::Sphere:
+            case manivecta::ShapeType::Sphere:
                 piece.kind = RenderPiece::Kind::Sphere;
                 piece.scale = {shape.radius, shape.radius, shape.radius};
                 break;
-            case velox::ShapeType::Capsule:
+            case manivecta::ShapeType::Capsule:
                 piece.kind = RenderPiece::Kind::Capsule;
                 piece.scale = {shape.capsuleHalfHeight, shape.capsuleHalfHeight,
                                shape.capsuleHalfHeight};
                 piece.capsuleRatio = shape.radius / shape.capsuleHalfHeight;
                 break;
-            case velox::ShapeType::Cylinder:
+            case manivecta::ShapeType::Cylinder:
                 piece.kind = RenderPiece::Kind::Cylinder;
                 piece.scale = {shape.radius, shape.capsuleHalfHeight, shape.radius};
                 break;
-            case velox::ShapeType::Cone:
+            case manivecta::ShapeType::Cone:
                 piece.kind = RenderPiece::Kind::Cone;
                 piece.scale = {shape.radius, shape.capsuleHalfHeight, shape.radius};
                 break;
@@ -448,7 +448,7 @@ private:
         ground();
         const BodyId ramp = box({0.0f, 0.45f, 0.0f}, {6.0f, 0.25f, 3.0f}, 0.0f);
         world_->setTransform(ramp, {0.0f, 0.45f, 0.0f},
-                             velox::fromAxisAngle({0.0f, 0.0f, 1.0f},
+                             manivecta::fromAxisAngle({0.0f, 0.0f, 1.0f},
                                                   -parameters_.ragdollRampDegrees * Pi / 180.0f));
         pieceBox(ramp, {6.0f, 0.25f, 3.0f}, true);
 
@@ -468,7 +468,7 @@ private:
         ground();
         const BodyId ramp = box({0.0f, 0.4f, 14.0f}, {2.5f, 0.25f, 3.0f}, 0.0f);
         world_->setTransform(ramp, {0.0f, 0.4f, 14.0f},
-                             velox::fromAxisAngle({1.0f, 0.0f, 0.0f},
+                             manivecta::fromAxisAngle({1.0f, 0.0f, 0.0f},
                                                   -10.0f * Pi / 180.0f));
         pieceBox(ramp, {2.5f, 0.25f, 3.0f}, true);
         for (int level = 0; level < 4; ++level)
@@ -479,13 +479,13 @@ private:
                                          {0.45f, 0.4f, 0.3f}, 0.4f);
                 pieceBox(brick, {0.45f, 0.4f, 0.3f});
             }
-        velox::VehicleConfig config;
+        manivecta::VehicleConfig config;
         config.chassisMass = 900.0f;
         config.chassisHalfExtents = {0.9f, 0.35f, 1.9f};
-        config.drivetrain = velox::DrivetrainType::RWD;
-        config.differential.type = velox::DifferentialType::LimitedSlip;
+        config.drivetrain = manivecta::DrivetrainType::RWD;
+        config.differential.type = manivecta::DifferentialType::LimitedSlip;
         config.differential.biasRatio = 2.5f;
-        vehicle_ = std::make_unique<velox::Vehicle>(*world_, config,
+        vehicle_ = std::make_unique<manivecta::Vehicle>(*world_, config,
                                                     Vec3{0.0f, 1.2f, -6.0f});
         vehicle_->AddDefaultWheels();
         dynamicBodies_.push_back(vehicle_->chassis());
@@ -498,14 +498,14 @@ private:
     void buildGyro() {
         world_->gravity = {0.0f, 0.0f, 0.0f};
         ground(); // visual reference; nothing falls onto it
-        std::vector<velox::CompoundShape> tHandle;
-        velox::CompoundShape grip;
-        grip.shape = velox::ShapeType::Box;
+        std::vector<manivecta::CompoundShape> tHandle;
+        manivecta::CompoundShape grip;
+        grip.shape = manivecta::ShapeType::Box;
         grip.localPosition = {0.0f, -0.2f, 0.0f};
         grip.halfExtents = {0.12f, 0.6f, 0.12f};
         tHandle.push_back(grip);
-        velox::CompoundShape crossbar;
-        crossbar.shape = velox::ShapeType::Box;
+        manivecta::CompoundShape crossbar;
+        crossbar.shape = manivecta::ShapeType::Box;
         crossbar.localPosition = {0.0f, 0.5f, 0.0f};
         crossbar.halfExtents = {0.75f, 0.1f, 0.16f};
         tHandle.push_back(crossbar);
@@ -522,7 +522,7 @@ private:
     }
 
     std::unique_ptr<World> world_;
-    std::unique_ptr<velox::Vehicle> vehicle_;
+    std::unique_ptr<manivecta::Vehicle> vehicle_;
     std::vector<BodyId> dynamicBodies_;
     std::vector<RenderBody> renderBodies_;
     SceneParameters parameters_;
@@ -562,13 +562,13 @@ std::array<float, 16> orthographic(float left, float right, float bottom, float 
 }
 
 std::array<float, 16> lookAt(Vec3 eye, Vec3 forward) {
-    const Vec3 f = velox::normalize(forward);
-    const Vec3 s = velox::normalize(velox::cross(f, {0.0f, 1.0f, 0.0f}));
-    const Vec3 u = velox::cross(s, f);
+    const Vec3 f = manivecta::normalize(forward);
+    const Vec3 s = manivecta::normalize(manivecta::cross(f, {0.0f, 1.0f, 0.0f}));
+    const Vec3 u = manivecta::cross(s, f);
     return {s.x, u.x, -f.x, 0.0f,
             s.y, u.y, -f.y, 0.0f,
             s.z, u.z, -f.z, 0.0f,
-            -velox::dot(s, eye), -velox::dot(u, eye), velox::dot(f, eye), 1.0f};
+            -manivecta::dot(s, eye), -manivecta::dot(u, eye), manivecta::dot(f, eye), 1.0f};
 }
 
 // General 4x4 inverse (column-major); used for the sky's ray reconstruction.
@@ -619,11 +619,11 @@ struct Camera {
     float pitch = -0.28f;
 
     Vec3 forward() const {
-        return velox::normalize(Vec3{std::cos(pitch) * std::cos(yaw), std::sin(pitch),
+        return manivecta::normalize(Vec3{std::cos(pitch) * std::cos(yaw), std::sin(pitch),
                                      std::cos(pitch) * std::sin(yaw)});
     }
 
-    Vec3 right() const { return velox::normalize(velox::cross(forward(), {0.0f, 1.0f, 0.0f})); }
+    Vec3 right() const { return manivecta::normalize(manivecta::cross(forward(), {0.0f, 1.0f, 0.0f})); }
 };
 
 Vec3 cursorRay(const Camera& camera, const sandbox::Input& input, int width, int height) {
@@ -631,8 +631,8 @@ Vec3 cursorRay(const Camera& camera, const sandbox::Input& input, int width, int
     const float x = static_cast<float>(2.0 * input.cursorX() / static_cast<double>(width) - 1.0);
     const float y = static_cast<float>(1.0 - 2.0 * input.cursorY() / static_cast<double>(height));
     const float tangent = std::tan(60.0f * Pi / 360.0f);
-    return velox::normalize(camera.forward() + camera.right() * (x * tangent * aspect) +
-                            velox::cross(camera.right(), camera.forward()) * (y * tangent));
+    return manivecta::normalize(camera.forward() + camera.right() * (x * tangent * aspect) +
+                            manivecta::cross(camera.right(), camera.forward()) * (y * tangent));
 }
 
 // --- dragging ----------------------------------------------------------------
@@ -652,12 +652,12 @@ void updateDrag(DragState& drag, SandboxScene& scene, const Camera& camera,
         const Vec3 direction = cursorRay(camera, input, width, height);
         const RayHit hit = world.rayCast(camera.position, direction, 200.0f);
         if (hit.hit && world.isValid(hit.body) &&
-            world.motionType(hit.body) == velox::MotionType::Dynamic) {
+            world.motionType(hit.body) == manivecta::MotionType::Dynamic) {
             drag.active = true;
             drag.body = hit.body;
             drag.distance = hit.t;
-            const velox::Body& body = world.body(hit.body);
-            drag.localAnchor = velox::rotateInv(body.orientation, hit.point - body.position);
+            const manivecta::Body& body = world.body(hit.body);
+            drag.localAnchor = manivecta::rotateInv(body.orientation, hit.point - body.position);
         }
     }
     if (drag.active && (!input.dragDown() || !world.isValid(drag.body))) drag.active = false;
@@ -675,10 +675,10 @@ void updateDrag(DragState& drag, SandboxScene& scene, const Camera& camera,
 // impulses into one step (or none into the next) and made dragging jitter.
 void applyDragForce(const DragState& drag, World& world) {
     if (!drag.active || !world.isValid(drag.body)) return;
-    const velox::Body& body = world.body(drag.body);
-    const Vec3 anchorWorld = body.position + velox::rotate(body.orientation, drag.localAnchor);
+    const manivecta::Body& body = world.body(drag.body);
+    const Vec3 anchorWorld = body.position + manivecta::rotate(body.orientation, drag.localAnchor);
     const Vec3 armVector = anchorWorld - body.position;
-    const Vec3 pointVelocity = body.velocity + velox::cross(body.angularVelocity, armVector);
+    const Vec3 pointVelocity = body.velocity + manivecta::cross(body.angularVelocity, armVector);
 
     // Critically damped spring at the grabbed point, applied as a force so
     // the solver can still push back (no teleporting, no stack explosions).
@@ -688,7 +688,7 @@ void applyDragForce(const DragState& drag, World& world) {
     const float damping = 2.0f * std::sqrt(stiffness); // critical
     Vec3 spring = (drag.target - anchorWorld) * stiffness - pointVelocity * damping;
     const float maxAcceleration = 300.0f;
-    const float springLength = velox::length(spring);
+    const float springLength = manivecta::length(spring);
     if (springLength > maxAcceleration) spring *= maxAcceleration / springLength;
     world.wake(drag.body);
     world.addForceAtPoint(drag.body, spring * mass, anchorWorld);
@@ -749,9 +749,9 @@ private:
 
 sandbox::Instance makeInstance(Vec3 position, Quat orientation, Vec3 scale,
                                const float color[3], float colorW) {
-    const Vec3 cx = velox::rotate(orientation, {1.0f, 0.0f, 0.0f}) * scale.x;
-    const Vec3 cy = velox::rotate(orientation, {0.0f, 1.0f, 0.0f}) * scale.y;
-    const Vec3 cz = velox::rotate(orientation, {0.0f, 0.0f, 1.0f}) * scale.z;
+    const Vec3 cx = manivecta::rotate(orientation, {1.0f, 0.0f, 0.0f}) * scale.x;
+    const Vec3 cy = manivecta::rotate(orientation, {0.0f, 1.0f, 0.0f}) * scale.y;
+    const Vec3 cz = manivecta::rotate(orientation, {0.0f, 0.0f, 1.0f}) * scale.z;
     sandbox::Instance instance;
     instance.row0[0] = cx.x; instance.row0[1] = cy.x; instance.row0[2] = cz.x; instance.row0[3] = position.x;
     instance.row1[0] = cx.y; instance.row1[1] = cy.y; instance.row1[2] = cz.y; instance.row1[3] = position.y;
@@ -779,11 +779,11 @@ void buildBatches(const SandboxScene& scene, RenderCache& cache,
     // The car renders as a composite: body + cabin + bumpers on the chassis
     // pose, and per-wheel tire/hub/spokes placed from suspension telemetry
     // (wheels are virtual raycasts, not bodies). Spokes make spin visible.
-    if (const velox::Vehicle* vehicle = scene.vehicle()) {
-        const velox::Body& chassis = world.body(vehicle->chassis());
+    if (const manivecta::Vehicle* vehicle = scene.vehicle()) {
+        const manivecta::Body& chassis = world.body(vehicle->chassis());
         const Quat pose = chassis.orientation;
         auto atLocal = [&](const Vec3& local) {
-            return chassis.position + velox::rotate(pose, local);
+            return chassis.position + manivecta::rotate(pose, local);
         };
         const float paint[3] = {0.82f, 0.16f, 0.14f};      // sporty red
         const float glass[3] = {0.16f, 0.22f, 0.30f};      // dark cabin
@@ -805,24 +805,24 @@ void buildBatches(const SandboxScene& scene, RenderCache& cache,
         batchFor(cache.cube()).instances.push_back(makeInstance(
             atLocal({0.0f, -0.18f, -1.86f}), pose, {0.86f, 0.10f, 0.10f}, trim, 1.0f));
 
-        const Quat alignAxle = velox::fromAxisAngle({0.0f, 0.0f, 1.0f}, Pi * 0.5f);
+        const Quat alignAxle = manivecta::fromAxisAngle({0.0f, 0.0f, 1.0f}, Pi * 0.5f);
         for (size_t i = 0; i < vehicle->wheelCount(); ++i) {
-            const velox::WheelConfig& wheel = vehicle->wheelConfig(i);
-            const velox::WheelState& state = vehicle->wheelState(i);
+            const manivecta::WheelConfig& wheel = vehicle->wheelConfig(i);
+            const manivecta::WheelState& state = vehicle->wheelState(i);
             const Vec3 hub = chassis.position +
-                             velox::rotate(pose, wheel.localPosition);
-            const Vec3 down = velox::normalize(velox::rotate(pose, wheel.direction));
+                             manivecta::rotate(pose, wheel.localPosition);
+            const Vec3 down = manivecta::normalize(manivecta::rotate(pose, wheel.direction));
             const float travel = state.grounded
                 ? wheel.suspensionRestLength - state.compression
                 : wheel.suspensionRestLength;
             const Vec3 center = hub + down * travel;
             Quat wheelPose = pose;
             if (wheel.steerable)
-                wheelPose = velox::mul(wheelPose,
-                    velox::fromAxisAngle({0.0f, 1.0f, 0.0f}, vehicle->steeringAngle()));
-            const Quat rolling = velox::mul(wheelPose,
-                velox::fromAxisAngle({1.0f, 0.0f, 0.0f}, state.rotation));
-            const Quat tirePose = velox::mul(rolling, alignAxle);
+                wheelPose = manivecta::mul(wheelPose,
+                    manivecta::fromAxisAngle({0.0f, 1.0f, 0.0f}, vehicle->steeringAngle()));
+            const Quat rolling = manivecta::mul(wheelPose,
+                manivecta::fromAxisAngle({1.0f, 0.0f, 0.0f}, state.rotation));
+            const Quat tirePose = manivecta::mul(rolling, alignAxle);
             // Tire, bright hub, and two crossing spokes (visible rotation).
             batchFor(cache.cylinder()).instances.push_back(makeInstance(
                 center, tirePose, {wheel.radius, 0.14f, wheel.radius}, darkRubber, 1.0f));
@@ -837,7 +837,7 @@ void buildBatches(const SandboxScene& scene, RenderCache& cache,
     }
     for (const RenderBody& renderBody : scene.renderBodies()) {
         if (!world.isValid(renderBody.id)) continue;
-        const velox::Body& body = world.body(renderBody.id);
+        const manivecta::Body& body = world.body(renderBody.id);
 
         float color[3];
         float colorW = 1.0f;
@@ -857,8 +857,8 @@ void buildBatches(const SandboxScene& scene, RenderCache& cache,
 
         for (const RenderPiece& piece : renderBody.pieces) {
             const Vec3 world_position =
-                body.position + velox::rotate(body.orientation, piece.localPosition);
-            const Quat world_orientation = velox::mul(body.orientation, piece.localOrientation);
+                body.position + manivecta::rotate(body.orientation, piece.localPosition);
+            const Quat world_orientation = manivecta::mul(body.orientation, piece.localOrientation);
             uint32_t meshId = 0;
             switch (piece.kind) {
             case RenderPiece::Kind::Sphere: meshId = cache.sphere(); break;
@@ -896,7 +896,7 @@ bool selfTest(const SceneParameters& parameters) {
             ? scene.world().body(scene.vehicle()->chassis()).position : Vec3{};
         bool sawContact = false;
         for (int step = 0; step < 120; ++step) {
-            if (velox::Vehicle* vehicle = scene.vehicle()) {
+            if (manivecta::Vehicle* vehicle = scene.vehicle()) {
                 vehicle->SetThrottle(1.0f);
                 vehicle->Step(FixedDt);
             }
@@ -926,7 +926,7 @@ bool selfTest(const SceneParameters& parameters) {
             bool spinning = true;
             for (BodyId id : scene.dynamicBodies())
                 spinning = spinning &&
-                    velox::lengthSq(scene.world().body(id).angularVelocity) > 1.0f;
+                    manivecta::lengthSq(scene.world().body(id).angularVelocity) > 1.0f;
             if (!spinning || lines.empty()) {
                 std::fprintf(stderr, "sandbox self-test: gyro preset lost its spin\n");
                 return false;
@@ -975,7 +975,7 @@ bool selfTest(const SceneParameters& parameters) {
 std::vector<std::string> overlay(const SandboxScene& scene, int substeps, bool paused,
                                  float fps, SpawnShape spawnShape, bool showLines,
                                  bool dragging) {
-    const velox::StepStats& stats = scene.world().lastStepStats();
+    const manivecta::StepStats& stats = scene.world().lastStepStats();
     char line[160];
     std::vector<std::string> result;
     std::snprintf(line, sizeof(line), "PRESET: %s   SHAPE: %s%s", presetName(scene.preset()),
@@ -993,7 +993,7 @@ std::vector<std::string> overlay(const SandboxScene& scene, int substeps, bool p
     result.emplace_back("F1 STACK  F2 RAIN  F3 RAGDOLL  F4 VEHICLE  F5 GYRO");
     if (scene.preset() == Preset::Gyro)
         result.emplace_back("ZERO-G: LEFT STABLE SPIN  MIDDLE DZHANIBEKOV FLIPS  RIGHT STABLE");
-    if (const velox::Vehicle* vehicle = scene.vehicle()) {
+    if (const manivecta::Vehicle* vehicle = scene.vehicle()) {
         std::snprintf(line, sizeof(line),
                       "ARROWS DRIVE   SPEED: %.0F KM/H  GEAR: %d  RPM: %.0F",
                       vehicle->forwardSpeed() * 3.6f, vehicle->currentGear(),
@@ -1006,7 +1006,7 @@ std::vector<std::string> overlay(const SandboxScene& scene, int substeps, bool p
 // --- interactive loop ------------------------------------------------------------
 
 int runInteractive(const SceneParameters& parameters) {
-    sandbox::Window window(1280, 720, "Velox Interactive Sandbox");
+    sandbox::Window window(1280, 720, "Manivecta Interactive Sandbox");
     sandbox::Renderer renderer(window);
     RenderCache cache(renderer);
     sandbox::Input input;
@@ -1079,12 +1079,12 @@ int runInteractive(const SceneParameters& parameters) {
         if (input.down(sandbox::Action::TurnRight)) camera.yaw += frameSeconds * 1.7f;
         Vec3 move{};
         const Vec3 forward = camera.forward();
-        const Vec3 flatForward = velox::normalize(Vec3{forward.x, 0.0f, forward.z});
+        const Vec3 flatForward = manivecta::normalize(Vec3{forward.x, 0.0f, forward.z});
         if (input.down(sandbox::Action::Forward)) move += flatForward;
         if (input.down(sandbox::Action::Backward)) move -= flatForward;
         if (input.down(sandbox::Action::Right)) move += camera.right();
         if (input.down(sandbox::Action::Left)) move -= camera.right();
-        if (velox::lengthSq(move) > 0.0f) camera.position += velox::normalize(move) * (7.0f * frameSeconds);
+        if (manivecta::lengthSq(move) > 0.0f) camera.position += manivecta::normalize(move) * (7.0f * frameSeconds);
 
         if (drawable && (input.pressed(sandbox::Action::Spawn) ||
             (input.down(sandbox::Action::Spawn) && spawnCooldown >= 0.1f))) {
@@ -1097,7 +1097,7 @@ int runInteractive(const SceneParameters& parameters) {
         if (drawable) updateDrag(drag, scene, camera, input, window.width(), window.height());
 
         // Vehicle controls: smoothed steering, throttle/brake on the arrows.
-        if (velox::Vehicle* vehicle = scene.vehicle()) {
+        if (manivecta::Vehicle* vehicle = scene.vehicle()) {
             const float steerTarget =
                 (input.down(sandbox::Action::DriveLeft) ? 3.5f : 0.0f) +
                 (input.down(sandbox::Action::DriveRight) ? -3.5f : 0.0f);
@@ -1111,7 +1111,7 @@ int runInteractive(const SceneParameters& parameters) {
         if (!paused) {
             while (accumulator >= FixedDt) {
                 applyDragForce(drag, scene.world());
-                if (velox::Vehicle* vehicle = scene.vehicle()) vehicle->Step(FixedDt);
+                if (manivecta::Vehicle* vehicle = scene.vehicle()) vehicle->Step(FixedDt);
                 scene.world().step(FixedDt);
                 accumulator -= FixedDt;
             }
@@ -1135,7 +1135,7 @@ int runInteractive(const SceneParameters& parameters) {
         globals.cameraPos[1] = camera.position.y;
         globals.cameraPos[2] = camera.position.z;
         globals.cameraPos[3] = 1.0f;
-        const Vec3 sun = velox::normalize(Vec3{0.35f, 0.75f, 0.30f});
+        const Vec3 sun = manivecta::normalize(Vec3{0.35f, 0.75f, 0.30f});
         globals.sunDir[0] = sun.x;
         globals.sunDir[1] = sun.y;
         globals.sunDir[2] = sun.z;
@@ -1170,8 +1170,8 @@ int runInteractive(const SceneParameters& parameters) {
             // Contact point markers: small bright crosses at each contact.
             const auto& events = scene.world().contactEvents();
             for (const auto& event : events) {
-                if (event.type != velox::ContactEventType::Begin &&
-                    event.type != velox::ContactEventType::Persist)
+                if (event.type != manivecta::ContactEventType::Begin &&
+                    event.type != manivecta::ContactEventType::Persist)
                     continue;
                 const Vec3 p = event.point;
                 const float s = 0.06f;
@@ -1213,7 +1213,7 @@ int main(int argc, char** argv) {
     try {
         return runInteractive(parameters);
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "velox_sandbox: %s\n", error.what());
+        std::fprintf(stderr, "MANIVECTA_sandbox: %s\n", error.what());
         return 1;
     }
 }

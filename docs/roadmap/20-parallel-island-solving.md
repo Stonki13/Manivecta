@@ -7,7 +7,7 @@ Solve independent contact islands on the CPU worker pool in parallel. Currently,
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class IslandSolvingMode : uint8_t {
     Sequential = 0,       // current behavior: one thread solves all islands
@@ -20,12 +20,12 @@ public:
     void setIslandSolvingMode(IslandSolvingMode mode);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `IslandSolvingMode` enum — new, lives in `include/velox/world.h`.
+- `IslandSolvingMode` enum — new, lives in `include/Manivecta/world.h`.
 - `World::islandSolvingMode_` member — added to World.
 
 ## Algorithm
@@ -42,7 +42,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add IslandSolvingMode enum and accessor methods
+- `include/Manivecta/world.h` — add IslandSolvingMode enum and accessor methods
 - `src/solver.cpp` — modify the solve loop to dispatch islands to the worker pool
 - `tests/parallel_islands.cpp` — test file
 
@@ -65,4 +65,4 @@ public:
 
 - The CPU worker pool is currently designed for deterministic narrow-phase pair batches. Adding solver tasks requires ensuring that task submission and completion don't interfere with the broad-phase refit that runs concurrently.
 - Island identification uses union-find over contacts + joints. If a joint connects two bodies that are in different contact islands, they must be merged into one island. Must validate this invariant before dispatching.
-- Debugging parallel solver bugs is harder than sequential. Must provide a `VELOX_DEBUG_SERIAL_SOLVER` compile flag that forces sequential solving for debugging.
+- Debugging parallel solver bugs is harder than sequential. Must provide a `MANIVECTA_DEBUG_SERIAL_SOLVER` compile flag that forces sequential solving for debugging.

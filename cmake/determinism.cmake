@@ -1,6 +1,6 @@
-function(velox_configure_floating_point target strict)
+function(MANIVECTA_configure_floating_point target strict)
     if(strict)
-        target_compile_definitions(${target} PUBLIC VELOX_STRICT_FLOATING_POINT=1)
+        target_compile_definitions(${target} PUBLIC MANIVECTA_STRICT_FLOATING_POINT=1)
         if(MSVC)
             target_compile_options(${target} PRIVATE
                 $<$<COMPILE_LANGUAGE:CXX>:/W4 /fp:precise>
@@ -12,13 +12,13 @@ function(velox_configure_floating_point target strict)
                                               -fno-fast-math -ffp-contract=off>
                 $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>)
         else()
-            message(WARNING "velox: strict floating-point flags are not configured for ${CMAKE_CXX_COMPILER_ID}")
+            message(WARNING "manivecta: strict floating-point flags are not configured for ${CMAKE_CXX_COMPILER_ID}")
         endif()
-        message(STATUS "velox: strict floating-point mode enabled (CPU reference determinism)")
+        message(STATUS "manivecta: strict floating-point mode enabled (CPU reference determinism)")
         return()
     endif()
 
-    target_compile_definitions(${target} PUBLIC VELOX_STRICT_FLOATING_POINT=0)
+    target_compile_definitions(${target} PUBLIC MANIVECTA_STRICT_FLOATING_POINT=0)
     if(MSVC)
         target_compile_options(${target} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:/W4 /fp:fast>
@@ -31,6 +31,6 @@ function(velox_configure_floating_point target strict)
         target_compile_options(${target} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -fno-math-errno -ffp-contract=fast>)
     else()
-        message(STATUS "velox: no compiler-specific floating-point flags for ${CMAKE_CXX_COMPILER_ID}")
+        message(STATUS "manivecta: no compiler-specific floating-point flags for ${CMAKE_CXX_COMPILER_ID}")
     endif()
 endfunction()

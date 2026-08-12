@@ -1,5 +1,5 @@
-#include "velox/world.h"
-#include "velox/profiler.h"
+#include "manivecta/world.h"
+#include "manivecta/profiler.h"
 #include "broadphase.h"
 #include "geometry_diagnostics.h"
 #include "mass_properties.h"
@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -44,7 +44,7 @@ void validateCcdTuning(const BodyCcdTuning& tuning) {
         !finiteFloat(tuning.collisionMargin) || tuning.collisionMargin < 0.0f ||
         !finiteFloat(tuning.speculativeDistance) || tuning.speculativeDistance < 0.0f ||
         !finiteFloat(tuning.minVelocityForCCD) || tuning.minVelocityForCCD < 0.0f)
-        throw std::invalid_argument("velox: body CCD tuning is invalid");
+        throw std::invalid_argument("Manivecta: body CCD tuning is invalid");
 }
 
 void validateCcdDefaults(const WorldCcdDefaults& defaults) {
@@ -63,7 +63,7 @@ void validateMultiToiSettings(const WorldMultiToiSettings& settings) {
         !finiteFloat(config.toiVelocityFloor) || config.toiVelocityFloor < 0.0f ||
         !finiteFloat(config.toiPenetrationBias) || config.toiPenetrationBias < 0.0f ||
         settings.maxTotalEventsPerStep == 0)
-        throw std::invalid_argument("velox: multi-TOI settings are invalid");
+        throw std::invalid_argument("Manivecta: multi-TOI settings are invalid");
 }
 
 void validateSolverOptions(const SolverOptions& options) {
@@ -75,7 +75,7 @@ void validateSolverOptions(const SolverOptions& options) {
         !finiteFloat(options.impulseThreshold) || options.impulseThreshold <= 0.0f ||
         !finiteFloat(options.stackStiffness) || options.stackStiffness < 0.0f ||
         !finiteFloat(options.stackDamping) || options.stackDamping < 0.0f)
-        throw std::invalid_argument("velox: solver options are invalid");
+        throw std::invalid_argument("Manivecta: solver options are invalid");
 }
 
 bool validJointType(JointType type) {
@@ -145,7 +145,7 @@ void requireFiniteVec(const Vec3& value, const char* message) {
 
 void requireMass(float mass) {
     if (!finiteFloat(mass) || mass < 0.0f)
-        throw std::invalid_argument("velox: mass must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: mass must be finite and non-negative");
 }
 
 void requirePositive(float value, const char* message) {
@@ -235,21 +235,21 @@ void validateRuntimeBody(const Body& body) {
         !finiteFloat(body.linearDamping) || body.linearDamping < 0.0f ||
         !finiteFloat(body.angularDamping) || body.angularDamping < 0.0f ||
         !finiteFloat(body.gravityScale))
-        throw std::invalid_argument("velox: body contains invalid or non-finite state");
+        throw std::invalid_argument("Manivecta: body contains invalid or non-finite state");
     validateCcdTuning(body.ccdTuning);
     float q2 = body.orientation.x * body.orientation.x +
                body.orientation.y * body.orientation.y +
                body.orientation.z * body.orientation.z +
                body.orientation.w * body.orientation.w;
     if (!finiteFloat(q2) || q2 < 1e-12f)
-        throw std::invalid_argument("velox: body orientation must be a finite non-zero quaternion");
+        throw std::invalid_argument("Manivecta: body orientation must be a finite non-zero quaternion");
     float iq2 = body.inertiaOrientation.x * body.inertiaOrientation.x +
                 body.inertiaOrientation.y * body.inertiaOrientation.y +
                 body.inertiaOrientation.z * body.inertiaOrientation.z +
                 body.inertiaOrientation.w * body.inertiaOrientation.w;
     if (!finiteFloat(iq2) || iq2 < 1e-12f)
         throw std::invalid_argument(
-            "velox: inertia orientation must be a finite non-zero quaternion");
+            "Manivecta: inertia orientation must be a finite non-zero quaternion");
 }
 
 } // namespace
@@ -312,18 +312,18 @@ World::AccessGuard::AccessGuard(const World& world, AccessKind kind,
         ++world_.threadSafetyReport_.queryCallsFromNonMainThread;
     if (!owner && kind == AccessKind::Step) {
         ++world_.threadSafetyReport_.stepInvocationsOnNonMainThread;
-        throw std::logic_error(std::string("velox: step() must be called by the World owner thread; ") +
+        throw std::logic_error(std::string("Manivecta: step() must be called by the World owner thread; ") +
                                method + " was called from another thread");
     }
     if (!owner && kind == AccessKind::Mutation &&
         world_.threadSafetyPolicy_ != ThreadSafetyPolicy::Concurrent) {
         ++world_.threadSafetyReport_.mutationCallsDuringStep;
-        throw std::logic_error(std::string("velox: mutation from another thread requires ") +
+        throw std::logic_error(std::string("Manivecta: mutation from another thread requires ") +
                                "ThreadSafetyPolicy::Concurrent (" + method + ")");
     }
     if (!owner && kind == AccessKind::Query &&
         world_.threadSafetyPolicy_ == ThreadSafetyPolicy::Strict)
-        throw std::logic_error(std::string("velox: cross-thread query requires ") +
+        throw std::logic_error(std::string("Manivecta: cross-thread query requires ") +
                                "ThreadSafetyPolicy::Relaxed or Concurrent (" + method + ")");
 }
 
@@ -332,16 +332,16 @@ void World::resetBackend(BackendType type) {
     if (type == BackendType::Vulkan) {
         next.reset(createVulkanBackend());
         if (!next)
-            throw std::runtime_error("velox: Vulkan backend unavailable "
-                                     "(not built with VELOX_ENABLE_VULKAN, no "
+            throw std::runtime_error("Manivecta: Vulkan backend unavailable "
+                                     "(not built with MANIVECTA_ENABLE_VULKAN, no "
                                      "Vulkan driver, or no compute-capable device)");
     } else if (type != BackendType::Cpu) {
         next.reset(createCudaBackend());
     }
     if (!next) {
         if (type == BackendType::Cuda)
-            throw std::runtime_error("velox: CUDA backend unavailable "
-                                     "(not built with VELOX_ENABLE_CUDA or no device)");
+            throw std::runtime_error("Manivecta: CUDA backend unavailable "
+                                     "(not built with MANIVECTA_ENABLE_CUDA or no device)");
         next.reset(createCpuBackend());
     }
     next->setParallelIslands(determinismMode_ == DeterminismMode::Relaxed &&
@@ -350,7 +350,7 @@ void World::resetBackend(BackendType type) {
 }
 
 void World::activateCpuFallback(const BackendFailure& failure) {
-    std::fprintf(stderr, "velox: CUDA backend failure (%s); retrying frame on CPU\n",
+    std::fprintf(stderr, "Manivecta: CUDA backend failure (%s); retrying frame on CPU\n",
                  failure.what());
     resetBackend(BackendType::Cpu);
     fallbackToCPU_ = true;
@@ -420,7 +420,7 @@ void World::setThreadSafetyPolicy(ThreadSafetyPolicy policy) {
     if (policy != ThreadSafetyPolicy::Strict &&
         policy != ThreadSafetyPolicy::Relaxed &&
         policy != ThreadSafetyPolicy::Concurrent)
-        throw std::invalid_argument("velox: invalid thread safety policy");
+        throw std::invalid_argument("Manivecta: invalid thread safety policy");
     threadSafetyPolicy_ = policy;
 }
 
@@ -448,7 +448,7 @@ void World::setDeviceLossPolicy(DeviceLossPolicy policy) {
     AccessGuard guard(*this, AccessKind::Mutation, "setDeviceLossPolicy");
     if (policy != DeviceLossPolicy::FallbackToCPU &&
         policy != DeviceLossPolicy::ThrowException)
-        throw std::invalid_argument("velox: invalid device loss policy");
+        throw std::invalid_argument("Manivecta: invalid device loss policy");
     deviceLossPolicy_ = policy;
 }
 
@@ -461,7 +461,7 @@ void World::setGPUResidentMode(GPUResidentMode mode) {
     AccessGuard guard(*this, AccessKind::Mutation, "setGPUResidentMode");
     if (mode != GPUResidentMode::Disabled &&
         mode != GPUResidentMode::Resident)
-        throw std::invalid_argument("velox: invalid GPU resident mode");
+        throw std::invalid_argument("Manivecta: invalid GPU resident mode");
     gpuResidentMode_ = mode;
 }
 
@@ -513,13 +513,13 @@ TaskSystem* World::taskSystem() const {
 void World::setDeterminismMode(DeterminismMode mode) {
     AccessGuard guard(*this, AccessKind::Mutation, "setDeterminismMode");
     if (mode != DeterminismMode::Relaxed && mode != DeterminismMode::Strict)
-        throw std::invalid_argument("velox: invalid determinism mode");
+        throw std::invalid_argument("Manivecta: invalid determinism mode");
     if (mode == determinismMode_) return;
 
     if (mode == DeterminismMode::Strict) {
-#if !VELOX_STRICT_FLOATING_POINT
+#if !MANIVECTA_STRICT_FLOATING_POINT
         throw std::logic_error(
-            "velox: Strict determinism requires VELOX_STRICT_FLOATING_POINT=ON at configure time");
+            "Manivecta: Strict determinism requires MANIVECTA_STRICT_FLOATING_POINT=ON at configure time");
 #else
         // The CUDA graph-colored solver intentionally changes impulse order.
         // Recreate the portable CPU reference backend instead of advertising
@@ -605,11 +605,11 @@ BodyCcdTuning World::ccdTuning(BodyId id) const {
 void World::setIslandSolvingMode(IslandSolvingMode mode) {
     AccessGuard guard(*this, AccessKind::Mutation, "setIslandSolvingMode");
     if (mode != IslandSolvingMode::Sequential && mode != IslandSolvingMode::Parallel)
-        throw std::invalid_argument("velox: invalid island solving mode");
+        throw std::invalid_argument("Manivecta: invalid island solving mode");
     if (determinismMode_ == DeterminismMode::Strict &&
         mode != IslandSolvingMode::Sequential)
         throw std::logic_error(
-            "velox: Strict determinism requires sequential island solving");
+            "Manivecta: Strict determinism requires sequential island solving");
     islandSolvingMode_ = mode;
     backend_->setParallelIslands(mode == IslandSolvingMode::Parallel);
 }
@@ -629,12 +629,12 @@ bool World::isValid(JointId id) const {
 }
 
 BodyIndex World::resolve(BodyId id) const {
-    if (!isValid(id)) throw std::out_of_range("velox: invalid or stale body handle");
+    if (!isValid(id)) throw std::out_of_range("Manivecta: invalid or stale body handle");
     return bodySlots_[id.slot()].dense;
 }
 
 uint32_t World::resolve(JointId id) const {
-    if (!isValid(id)) throw std::out_of_range("velox: invalid or stale joint handle");
+    if (!isValid(id)) throw std::out_of_range("Manivecta: invalid or stale joint handle");
     return jointSlots_[id.slot()].dense;
 }
 
@@ -645,7 +645,7 @@ BodyId World::bodyHandle(BodyIndex dense) const {
 
 BodyId World::addBody(Body bodyValue) {
     if (bodies_.size() >= UINT32_MAX)
-        throw std::length_error("velox: body capacity exceeded");
+        throw std::length_error("Manivecta: body capacity exceeded");
     bodyValue.ccdTuning.quality = ccdDefaults_.defaultQuality;
     bodyValue.ccdTuning.collisionMargin = ccdDefaults_.defaultCollisionMargin;
     bodyValue.ccdTuning.speculativeDistance = ccdDefaults_.defaultSpeculativeDistance;
@@ -670,11 +670,11 @@ BodyId World::addBody(Body bodyValue) {
 
 JointId World::addJoint(Joint jointValue) {
     if (jointValue.a >= bodies_.size() || jointValue.b >= bodies_.size())
-        throw std::out_of_range("velox: joint body index out of range");
+        throw std::out_of_range("Manivecta: joint body index out of range");
     if (jointValue.a == jointValue.b)
-        throw std::invalid_argument("velox: joint endpoints must differ");
+        throw std::invalid_argument("Manivecta: joint endpoints must differ");
     if (joints_.size() >= UINT32_MAX)
-        throw std::length_error("velox: joint capacity exceeded");
+        throw std::length_error("Manivecta: joint capacity exceeded");
     uint32_t slot;
     if (freeJointSlots_.empty()) {
         slot = static_cast<uint32_t>(jointSlots_.size());
@@ -740,8 +740,8 @@ Joint World::jointState(JointId id) const {
 
 BodyId World::addSphere(Vec3 position, float radius, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addSphere");
-    requireFiniteVec(position, "velox: sphere position must be finite");
-    requirePositive(radius, "velox: sphere radius must be finite and positive");
+    requireFiniteVec(position, "Manivecta: sphere position must be finite");
+    requirePositive(radius, "Manivecta: sphere radius must be finite and positive");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -758,10 +758,10 @@ BodyId World::addSphere(Vec3 position, float radius, float mass) {
 
 BodyId World::addBox(Vec3 position, Vec3 halfExtents, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addBox");
-    requireFiniteVec(position, "velox: box position must be finite");
-    requireFiniteVec(halfExtents, "velox: box half extents must be finite");
+    requireFiniteVec(position, "Manivecta: box position must be finite");
+    requireFiniteVec(halfExtents, "Manivecta: box half extents must be finite");
     if (halfExtents.x <= 0.0f || halfExtents.y <= 0.0f || halfExtents.z <= 0.0f)
-        throw std::invalid_argument("velox: box half extents must be positive");
+        throw std::invalid_argument("Manivecta: box half extents must be positive");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -781,9 +781,9 @@ BodyId World::addBox(Vec3 position, Vec3 halfExtents, float mass) {
 
 BodyId World::addCapsule(Vec3 position, float radius, float halfHeight, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addCapsule");
-    requireFiniteVec(position, "velox: capsule position must be finite");
-    requirePositive(radius, "velox: capsule radius must be finite and positive");
-    requireNonNegative(halfHeight, "velox: capsule half height must be finite and non-negative");
+    requireFiniteVec(position, "Manivecta: capsule position must be finite");
+    requirePositive(radius, "Manivecta: capsule radius must be finite and positive");
+    requireNonNegative(halfHeight, "Manivecta: capsule half height must be finite and non-negative");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -816,10 +816,10 @@ BodyId World::addCapsule(Vec3 position, float radius, float halfHeight, float ma
 
 BodyId World::addCylinder(Vec3 position, float radius, float halfHeight, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addCylinder");
-    requireFiniteVec(position, "velox: cylinder position must be finite");
-    requirePositive(radius, "velox: cylinder radius must be finite and positive");
+    requireFiniteVec(position, "Manivecta: cylinder position must be finite");
+    requirePositive(radius, "Manivecta: cylinder radius must be finite and positive");
     requirePositive(halfHeight,
-                    "velox: cylinder half height must be finite and positive");
+                    "Manivecta: cylinder half height must be finite and positive");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -839,9 +839,9 @@ BodyId World::addCylinder(Vec3 position, float radius, float halfHeight, float m
 
 BodyId World::addCone(Vec3 position, float radius, float height, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addCone");
-    requireFiniteVec(position, "velox: cone position must be finite");
-    requirePositive(radius, "velox: cone radius must be finite and positive");
-    requirePositive(height, "velox: cone height must be finite and positive");
+    requireFiniteVec(position, "Manivecta: cone position must be finite");
+    requirePositive(radius, "Manivecta: cone radius must be finite and positive");
+    requirePositive(height, "Manivecta: cone height must be finite and positive");
     requireMass(mass);
     Body b{};
     b.position = position; // center of mass, one quarter-height above the base
@@ -861,11 +861,11 @@ BodyId World::addCone(Vec3 position, float radius, float height, float mass) {
 
 BodyId World::addRoundedBox(Vec3 position, Vec3 halfExtents, float radius, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addRoundedBox");
-    requireFiniteVec(position, "velox: rounded box position must be finite");
-    requireFiniteVec(halfExtents, "velox: rounded box half extents must be finite");
+    requireFiniteVec(position, "Manivecta: rounded box position must be finite");
+    requireFiniteVec(halfExtents, "Manivecta: rounded box half extents must be finite");
     if (halfExtents.x <= 0.0f || halfExtents.y <= 0.0f || halfExtents.z <= 0.0f)
-        throw std::invalid_argument("velox: rounded box half extents must be positive");
-    requirePositive(radius, "velox: rounded box radius must be finite and positive");
+        throw std::invalid_argument("Manivecta: rounded box half extents must be positive");
+    requirePositive(radius, "Manivecta: rounded box radius must be finite and positive");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -886,10 +886,10 @@ BodyId World::addRoundedBox(Vec3 position, Vec3 halfExtents, float radius, float
 
 BodyId World::addEllipsoid(Vec3 position, Vec3 radii, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addEllipsoid");
-    requireFiniteVec(position, "velox: ellipsoid position must be finite");
-    requireFiniteVec(radii, "velox: ellipsoid radii must be finite");
+    requireFiniteVec(position, "Manivecta: ellipsoid position must be finite");
+    requireFiniteVec(radii, "Manivecta: ellipsoid radii must be finite");
     if (radii.x <= 0.0f || radii.y <= 0.0f || radii.z <= 0.0f)
-        throw std::invalid_argument("velox: ellipsoid radii must be positive");
+        throw std::invalid_argument("Manivecta: ellipsoid radii must be positive");
     requireMass(mass);
     Body b{};
     b.position = position;
@@ -908,16 +908,16 @@ BodyId World::addEllipsoid(Vec3 position, Vec3 radii, float mass) {
 
 BodyId World::addConvexHull(Vec3 position, const std::vector<Vec3>& points, float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addConvexHull");
-    requireFiniteVec(position, "velox: convex hull position must be finite");
+    requireFiniteVec(position, "Manivecta: convex hull position must be finite");
     requireMass(mass);
     if (points.size() < 4)
-        throw std::invalid_argument("velox: convex hull requires at least four points");
+        throw std::invalid_argument("Manivecta: convex hull requires at least four points");
     if (points.size() > UINT32_MAX)
-        throw std::invalid_argument("velox: convex hull has too many points");
+        throw std::invalid_argument("Manivecta: convex hull has too many points");
     for (const Vec3& p : points)
-        requireFiniteVec(p, "velox: convex hull points must be finite");
+        requireFiniteVec(p, "Manivecta: convex hull points must be finite");
     rejectDuplicateHullPoints(points,
-                              "velox: convex hull contains duplicate points");
+                              "Manivecta: convex hull contains duplicate points");
 
     // Reject point, line, and plane clouds. GJK can represent them, but they
     // have zero volume and cannot produce valid 3D mass properties or EPA seeds.
@@ -929,7 +929,7 @@ BodyId World::addConvexHull(Vec3 position, const std::vector<Vec3>& points, floa
         if (d2 > scale2) { scale2 = d2; i1 = i; }
     }
     if (scale2 < 1e-12f)
-        throw std::invalid_argument("velox: convex hull points are coincident");
+        throw std::invalid_argument("Manivecta: convex hull points are coincident");
     Vec3 edge = points[i1] - p0;
     float bestArea2 = 0.0f;
     size_t i2 = 0;
@@ -938,14 +938,14 @@ BodyId World::addConvexHull(Vec3 position, const std::vector<Vec3>& points, floa
         if (area2 > bestArea2) { bestArea2 = area2; i2 = i; }
     }
     if (bestArea2 <= scale2 * scale2 * 1e-12f)
-        throw std::invalid_argument("velox: convex hull points are collinear");
+        throw std::invalid_argument("Manivecta: convex hull points are collinear");
     Vec3 planeNormal = cross(edge, points[i2] - p0);
     float maxPlaneDistance = 0.0f;
     for (const Vec3& p : points)
         maxPlaneDistance = vmax(maxPlaneDistance, fabsf(dot(planeNormal, p - p0)));
     float scale = sqrtf(scale2);
     if (maxPlaneDistance <= scale * scale * scale * 1e-6f)
-        throw std::invalid_argument("velox: convex hull points are coplanar");
+        throw std::invalid_argument("Manivecta: convex hull points are coplanar");
     std::vector<Vec3> storedPoints = points;
     mass_properties::ConvexMassProperties properties = mass_properties::convex(points);
     if (mass > 0.0f) {
@@ -959,7 +959,7 @@ BodyId World::addConvexHull(Vec3 position, const std::vector<Vec3>& points, floa
     if (properties.triangles.size() > UINT32_MAX / 3 ||
         meshes_.hullFaceIndices.size() >
             UINT32_MAX - properties.triangles.size() * 3)
-        throw std::length_error("velox: convex hull face capacity exceeded");
+        throw std::length_error("Manivecta: convex hull face capacity exceeded");
     b.hullFaceFirst = static_cast<uint32_t>(meshes_.hullFaceIndices.size());
     b.hullFaceCount = static_cast<uint32_t>(properties.triangles.size());
     b.motionType = mass > 0.0f ? MotionType::Dynamic : MotionType::Static;
@@ -987,13 +987,13 @@ BodyId World::addConvexHull(Vec3 position, const std::vector<Vec3>& points, floa
 BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shapes,
                            float mass) {
     AccessGuard guard(*this, AccessKind::Mutation, "addCompound");
-    requireFiniteVec(position, "velox: compound position must be finite");
+    requireFiniteVec(position, "Manivecta: compound position must be finite");
     requireMass(mass);
     if (shapes.empty())
-        throw std::invalid_argument("velox: compound requires at least one child shape");
+        throw std::invalid_argument("Manivecta: compound requires at least one child shape");
     if (shapes.size() > UINT32_MAX ||
         meshes_.compoundChildren.size() > UINT32_MAX - shapes.size())
-        throw std::length_error("velox: compound child capacity exceeded");
+        throw std::length_error("Manivecta: compound child capacity exceeded");
 
     std::vector<CompoundChild> children;
     std::vector<Vec3> hullPoints;
@@ -1011,15 +1011,15 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
 
     for (const CompoundShape& shape : shapes) {
         requireFiniteVec(shape.localPosition,
-                         "velox: compound child position must be finite");
+                         "Manivecta: compound child position must be finite");
         if (!finiteQuat(shape.localOrientation))
-            throw std::invalid_argument("velox: compound child orientation must be finite");
+            throw std::invalid_argument("Manivecta: compound child orientation must be finite");
         float q2 = shape.localOrientation.x * shape.localOrientation.x +
                    shape.localOrientation.y * shape.localOrientation.y +
                    shape.localOrientation.z * shape.localOrientation.z +
                    shape.localOrientation.w * shape.localOrientation.w;
         if (q2 < 1e-12f)
-            throw std::invalid_argument("velox: compound child orientation must be non-zero");
+            throw std::invalid_argument("Manivecta: compound child orientation must be non-zero");
 
         CompoundChild child;
         child.shape = shape.shape;
@@ -1031,7 +1031,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
         switch (shape.shape) {
         case ShapeType::Sphere:
             requirePositive(shape.radius,
-                            "velox: compound sphere radius must be positive");
+                            "Manivecta: compound sphere radius must be positive");
             child.radius = shape.radius;
             bound = shape.radius;
             if (mass > 0.0f) {
@@ -1045,7 +1045,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
         case ShapeType::Box:
             if (!finiteVec(shape.halfExtents) || shape.halfExtents.x <= 0.0f ||
                 shape.halfExtents.y <= 0.0f || shape.halfExtents.z <= 0.0f)
-                throw std::invalid_argument("velox: compound box half extents must be positive");
+                throw std::invalid_argument("Manivecta: compound box half extents must be positive");
             child.halfExtents = shape.halfExtents;
             bound = length(shape.halfExtents);
             if (mass > 0.0f) {
@@ -1063,9 +1063,9 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             break;
         case ShapeType::Capsule:
             requirePositive(shape.radius,
-                            "velox: compound capsule radius must be positive");
+                            "Manivecta: compound capsule radius must be positive");
             requireNonNegative(shape.capsuleHalfHeight,
-                               "velox: compound capsule half height must be non-negative");
+                               "Manivecta: compound capsule half height must be non-negative");
             child.radius = shape.radius;
             child.capsuleHalfHeight = shape.capsuleHalfHeight;
             bound = shape.radius + shape.capsuleHalfHeight;
@@ -1086,9 +1086,9 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             break;
         case ShapeType::Cylinder:
             requirePositive(shape.radius,
-                            "velox: compound cylinder radius must be positive");
+                            "Manivecta: compound cylinder radius must be positive");
             requirePositive(shape.capsuleHalfHeight,
-                            "velox: compound cylinder half height must be positive");
+                            "Manivecta: compound cylinder half height must be positive");
             child.radius = shape.radius;
             child.capsuleHalfHeight = shape.capsuleHalfHeight;
             bound = sqrtf(shape.radius * shape.radius +
@@ -1105,9 +1105,9 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             break;
         case ShapeType::Cone: {
             requirePositive(shape.radius,
-                            "velox: compound cone radius must be positive");
+                            "Manivecta: compound cone radius must be positive");
             requirePositive(shape.capsuleHalfHeight,
-                            "velox: compound cone half height must be positive");
+                            "Manivecta: compound cone half height must be positive");
             child.radius = shape.radius;
             child.capsuleHalfHeight = shape.capsuleHalfHeight;
             float top = 1.5f * shape.capsuleHalfHeight;
@@ -1127,13 +1127,13 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
         }
         case ShapeType::RoundedBox:
             requireFiniteVec(shape.halfExtents,
-                             "velox: compound rounded box extents must be finite");
+                             "Manivecta: compound rounded box extents must be finite");
             if (shape.halfExtents.x <= 0.0f || shape.halfExtents.y <= 0.0f ||
                 shape.halfExtents.z <= 0.0f)
                 throw std::invalid_argument(
-                    "velox: compound rounded box extents must be positive");
+                    "Manivecta: compound rounded box extents must be positive");
             requirePositive(shape.radius,
-                            "velox: compound rounded box radius must be positive");
+                            "Manivecta: compound rounded box radius must be positive");
             child.halfExtents = shape.halfExtents;
             child.radius = shape.radius;
             bound = length(shape.halfExtents) + shape.radius;
@@ -1149,11 +1149,11 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             break;
         case ShapeType::Ellipsoid:
             requireFiniteVec(shape.halfExtents,
-                             "velox: compound ellipsoid radii must be finite");
+                             "Manivecta: compound ellipsoid radii must be finite");
             if (shape.halfExtents.x <= 0.0f || shape.halfExtents.y <= 0.0f ||
                 shape.halfExtents.z <= 0.0f)
                 throw std::invalid_argument(
-                    "velox: compound ellipsoid radii must be positive");
+                    "Manivecta: compound ellipsoid radii must be positive");
             child.halfExtents = shape.halfExtents;
             bound = vmax(shape.halfExtents.x, vmax(shape.halfExtents.y, shape.halfExtents.z));
             if (mass > 0.0f) {
@@ -1167,15 +1167,15 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             break;
         case ShapeType::Hull: {
             if (shape.hullPoints.size() < 4)
-                throw std::invalid_argument("velox: compound hull requires at least four points");
+                throw std::invalid_argument("Manivecta: compound hull requires at least four points");
             if (shape.hullPoints.size() > UINT32_MAX ||
                 hullPoints.size() > UINT32_MAX - shape.hullPoints.size())
-                throw std::length_error("velox: compound hull point capacity exceeded");
+                throw std::length_error("Manivecta: compound hull point capacity exceeded");
             for (const Vec3& p : shape.hullPoints) {
-                requireFiniteVec(p, "velox: compound hull points must be finite");
+                requireFiniteVec(p, "Manivecta: compound hull points must be finite");
             }
             rejectDuplicateHullPoints(
-                shape.hullPoints, "velox: compound hull contains duplicate points");
+                shape.hullPoints, "Manivecta: compound hull contains duplicate points");
             const Vec3 p0 = shape.hullPoints[0];
             float scale2 = 0.0f;
             size_t i1 = 0;
@@ -1184,7 +1184,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
                 if (d2 > scale2) { scale2 = d2; i1 = i; }
             }
             if (scale2 < 1e-12f)
-                throw std::invalid_argument("velox: compound hull points are coincident");
+                throw std::invalid_argument("Manivecta: compound hull points are coincident");
             Vec3 edge = shape.hullPoints[i1] - p0;
             float bestArea2 = 0.0f;
             size_t i2 = 0;
@@ -1193,7 +1193,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
                 if (area2 > bestArea2) { bestArea2 = area2; i2 = i; }
             }
             if (bestArea2 <= scale2 * scale2 * 1e-12f)
-                throw std::invalid_argument("velox: compound hull points are collinear");
+                throw std::invalid_argument("Manivecta: compound hull points are collinear");
             Vec3 planeNormal = cross(edge, shape.hullPoints[i2] - p0);
             float maxPlaneDistance = 0.0f;
             for (const Vec3& p : shape.hullPoints)
@@ -1201,7 +1201,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
                     maxPlaneDistance, fabsf(dot(planeNormal, p - p0)));
             float scale = sqrtf(scale2);
             if (maxPlaneDistance <= scale * scale * scale * 1e-6f)
-                throw std::invalid_argument("velox: compound hull points are coplanar");
+                throw std::invalid_argument("Manivecta: compound hull points are coplanar");
             child.hullFirst = static_cast<uint32_t>(meshes_.hullPoints.size() +
                                                     hullPoints.size());
             child.hullCount = static_cast<uint32_t>(shape.hullPoints.size());
@@ -1210,7 +1210,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
             if (hullProperties.triangles.size() > UINT32_MAX / 3 ||
                 meshes_.hullFaceIndices.size() + hullFaceIndices.size() >
                     UINT32_MAX - hullProperties.triangles.size() * 3)
-                throw std::length_error("velox: compound hull face capacity exceeded");
+                throw std::length_error("Manivecta: compound hull face capacity exceeded");
             child.hullFaceFirst = static_cast<uint32_t>(meshes_.hullFaceIndices.size() +
                                                         hullFaceIndices.size());
             child.hullFaceCount = static_cast<uint32_t>(hullProperties.triangles.size());
@@ -1239,7 +1239,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
         }
         default:
             throw std::invalid_argument(
-                "velox: compound children must be sphere, box, capsule, or hull");
+                "Manivecta: compound children must be sphere, box, capsule, or hull");
         }
         children.push_back(child);
         childMass.push_back(massData);
@@ -1267,7 +1267,7 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
                                          children[i].localPosition);
         }
         if (totalVolume <= 1e-12)
-            throw std::invalid_argument("velox: compound has no positive volume");
+            throw std::invalid_argument("Manivecta: compound has no positive volume");
         center = {float(first[0] / totalVolume), float(first[1] / totalVolume),
                   float(first[2] / totalVolume)};
         centeredTensor = mass_properties::shiftedToCenter(
@@ -1304,10 +1304,10 @@ BodyId World::addCompound(Vec3 position, const std::vector<CompoundShape>& shape
 
 BodyId World::addStaticPlane(Vec3 normal, float offset) {
     AccessGuard guard(*this, AccessKind::Mutation, "addStaticPlane");
-    requireFiniteVec(normal, "velox: plane normal must be finite");
+    requireFiniteVec(normal, "Manivecta: plane normal must be finite");
     if (lengthSq(normal) < 1e-12f)
-        throw std::invalid_argument("velox: plane normal must be non-zero");
-    if (!finiteFloat(offset)) throw std::invalid_argument("velox: plane offset must be finite");
+        throw std::invalid_argument("Manivecta: plane normal must be non-zero");
+    if (!finiteFloat(offset)) throw std::invalid_argument("Manivecta: plane offset must be finite");
     Body b{};
     b.shape = ShapeType::Plane;
     b.motionType = MotionType::Static;
@@ -1380,20 +1380,20 @@ BodyId World::addStaticMesh(const std::vector<Vec3>& vertices,
                             const std::vector<uint32_t>& indices) {
     AccessGuard guard(*this, AccessKind::Mutation, "addStaticMesh");
     if (vertices.size() < 3 || indices.empty() || indices.size() % 3 != 0)
-        throw std::invalid_argument("velox: mesh requires vertices and complete triangles");
+        throw std::invalid_argument("Manivecta: mesh requires vertices and complete triangles");
     if (vertices.size() > UINT32_MAX || indices.size() > UINT32_MAX)
-        throw std::invalid_argument("velox: mesh exceeds 32-bit storage limits");
+        throw std::invalid_argument("Manivecta: mesh exceeds 32-bit storage limits");
     for (const Vec3& vertex : vertices)
-        requireFiniteVec(vertex, "velox: mesh vertices must be finite");
+        requireFiniteVec(vertex, "Manivecta: mesh vertices must be finite");
     for (uint32_t index : indices)
         if ((size_t)index >= vertices.size())
-            throw std::out_of_range("velox: mesh index is outside the vertex array");
+            throw std::out_of_range("Manivecta: mesh index is outside the vertex array");
     for (size_t i = 0; i < indices.size(); i += 3) {
         Vec3 e1 = vertices[indices[i + 1]] - vertices[indices[i]];
         Vec3 e2 = vertices[indices[i + 2]] - vertices[indices[i]];
         float edgeScale2 = vmax(lengthSq(e1), lengthSq(e2));
         if (edgeScale2 < 1e-16f || lengthSq(cross(e1, e2)) <= edgeScale2 * edgeScale2 * 1e-12f)
-            throw std::invalid_argument("velox: mesh contains a degenerate triangle");
+            throw std::invalid_argument("Manivecta: mesh contains a degenerate triangle");
     }
     Mesh m;
     m.firstVertex = static_cast<uint32_t>(meshes_.vertices.size());
@@ -1443,18 +1443,18 @@ BodyId World::addStaticHeightfield(uint32_t width, uint32_t depth, float cellSiz
                                    const std::vector<float>& heights, Vec3 origin) {
     AccessGuard guard(*this, AccessKind::Mutation, "addStaticHeightfield");
     if (width < 2 || depth < 2)
-        throw std::invalid_argument("velox: heightfield requires at least 2x2 samples");
-    requirePositive(cellSize, "velox: heightfield cell size must be positive");
-    requireFiniteVec(origin, "velox: heightfield origin must be finite");
+        throw std::invalid_argument("Manivecta: heightfield requires at least 2x2 samples");
+    requirePositive(cellSize, "Manivecta: heightfield cell size must be positive");
+    requireFiniteVec(origin, "Manivecta: heightfield origin must be finite");
     uint64_t sampleCount = (uint64_t)width * depth;
     if (sampleCount != heights.size() || sampleCount > UINT32_MAX)
-        throw std::invalid_argument("velox: heightfield sample count does not match dimensions");
+        throw std::invalid_argument("Manivecta: heightfield sample count does not match dimensions");
     for (float height : heights)
         if (!finiteFloat(height))
-            throw std::invalid_argument("velox: heightfield samples must be finite");
+            throw std::invalid_argument("Manivecta: heightfield samples must be finite");
     uint64_t indexCount = (uint64_t)(width - 1) * (depth - 1) * 6;
     if (indexCount > UINT32_MAX)
-        throw std::length_error("velox: heightfield exceeds 32-bit index capacity");
+        throw std::length_error("Manivecta: heightfield exceeds 32-bit index capacity");
 
     std::vector<Vec3> vertices;
     std::vector<uint32_t> indices;
@@ -1478,7 +1478,7 @@ BodyId World::addStaticHeightfield(uint32_t width, uint32_t depth, float cellSiz
 
 void World::setGravity(Vec3 value) {
     AccessGuard guard(*this, AccessKind::Mutation, "setGravity");
-    requireFiniteVec(value, "velox: gravity must be finite");
+    requireFiniteVec(value, "Manivecta: gravity must be finite");
     gravity = value;
 }
 
@@ -1489,13 +1489,33 @@ Vec3 World::gravityValue() const {
 
 void World::setSubsteps(int value) {
     AccessGuard guard(*this, AccessKind::Mutation, "setSubsteps");
-    if (value <= 0) throw std::invalid_argument("velox: substeps must be positive");
+    if (value <= 0) throw std::invalid_argument("Manivecta: substeps must be positive");
     substeps = value;
 }
 
 int World::substepCount() const {
     AccessGuard guard(*this, AccessKind::Query, "substepCount");
     return substeps;
+}
+
+void World::setEnableAdaptiveTimeStepping(bool enabled) {
+    AccessGuard guard(*this, AccessKind::Mutation, "setEnableAdaptiveTimeStepping");
+    enableAdaptiveTimeStepping_ = enabled;
+}
+
+bool World::isAdaptiveTimeSteppingEnabled() const {
+    AccessGuard guard(*this, AccessKind::Query, "isAdaptiveTimeSteppingEnabled");
+    return enableAdaptiveTimeStepping_;
+}
+
+void World::setEnablePredictiveContacts(bool enabled) {
+    AccessGuard guard(*this, AccessKind::Mutation, "setEnablePredictiveContacts");
+    enablePredictiveContacts_ = enabled;
+}
+
+bool World::isPredictiveContactsEnabled() const {
+    AccessGuard guard(*this, AccessKind::Query, "isPredictiveContactsEnabled");
+    return enablePredictiveContacts_;
 }
 
 MotionType World::motionType(BodyId id) const {
@@ -1508,9 +1528,9 @@ void World::setMotionType(BodyId id, MotionType type) {
     Body& b = body(id);
     if ((b.shape == ShapeType::Plane || b.shape == ShapeType::Mesh) &&
         type != MotionType::Static)
-        throw std::invalid_argument("velox: plane and mesh colliders must remain static");
+        throw std::invalid_argument("Manivecta: plane and mesh colliders must remain static");
     if (type == MotionType::Dynamic && b.invMass <= 0.0f)
-        throw std::invalid_argument("velox: dynamic motion requires positive mass");
+        throw std::invalid_argument("Manivecta: dynamic motion requires positive mass");
     b.motionType = type;
     b.asleep = 0;
     b.sleepTimer = 0.0f;
@@ -1526,29 +1546,29 @@ void World::mutateShape(BodyId id, const ShapeMutation& mutation) {
     Body candidate = bodies_[dense];
     switch (mutation.type) {
     case ShapeMutation::Type::Sphere:
-        requirePositive(mutation.radius, "velox: mutated sphere radius must be positive");
+        requirePositive(mutation.radius, "Manivecta: mutated sphere radius must be positive");
         candidate.shape = ShapeType::Sphere;
         candidate.radius = mutation.radius;
         break;
     case ShapeMutation::Type::Box:
         requireFiniteVec(mutation.halfExtents,
-                         "velox: mutated box extents must be finite");
+                         "Manivecta: mutated box extents must be finite");
         if (mutation.halfExtents.x <= 0.0f || mutation.halfExtents.y <= 0.0f ||
             mutation.halfExtents.z <= 0.0f)
-            throw std::invalid_argument("velox: mutated box extents must be positive");
+            throw std::invalid_argument("Manivecta: mutated box extents must be positive");
         candidate.shape = ShapeType::Box;
         candidate.halfExtents = mutation.halfExtents;
         break;
     case ShapeMutation::Type::Capsule:
     case ShapeMutation::Type::Cylinder:
     case ShapeMutation::Type::Cone:
-        requirePositive(mutation.radius, "velox: mutated primitive radius must be positive");
+        requirePositive(mutation.radius, "Manivecta: mutated primitive radius must be positive");
         if (mutation.type == ShapeMutation::Type::Capsule)
             requireNonNegative(mutation.capsuleHalfHeight,
-                               "velox: mutated capsule half height must be non-negative");
+                               "Manivecta: mutated capsule half height must be non-negative");
         else
             requirePositive(mutation.capsuleHalfHeight,
-                            "velox: mutated primitive half height must be positive");
+                            "Manivecta: mutated primitive half height must be positive");
         candidate.shape = mutation.type == ShapeMutation::Type::Capsule ? ShapeType::Capsule :
                           mutation.type == ShapeMutation::Type::Cylinder ? ShapeType::Cylinder :
                                                                            ShapeType::Cone;
@@ -1557,21 +1577,21 @@ void World::mutateShape(BodyId id, const ShapeMutation& mutation) {
         break;
     case ShapeMutation::Type::RoundedBox:
         requireFiniteVec(mutation.halfExtents,
-                         "velox: mutated rounded box extents must be finite");
+                         "Manivecta: mutated rounded box extents must be finite");
         if (mutation.halfExtents.x <= 0.0f || mutation.halfExtents.y <= 0.0f ||
             mutation.halfExtents.z <= 0.0f)
-            throw std::invalid_argument("velox: mutated rounded box extents must be positive");
-        requirePositive(mutation.radius, "velox: mutated rounded box radius must be positive");
+            throw std::invalid_argument("Manivecta: mutated rounded box extents must be positive");
+        requirePositive(mutation.radius, "Manivecta: mutated rounded box radius must be positive");
         candidate.shape = ShapeType::RoundedBox;
         candidate.halfExtents = mutation.halfExtents;
         candidate.radius = mutation.radius;
         break;
     case ShapeMutation::Type::Ellipsoid:
         requireFiniteVec(mutation.halfExtents,
-                         "velox: mutated ellipsoid radii must be finite");
+                         "Manivecta: mutated ellipsoid radii must be finite");
         if (mutation.halfExtents.x <= 0.0f || mutation.halfExtents.y <= 0.0f ||
             mutation.halfExtents.z <= 0.0f)
-            throw std::invalid_argument("velox: mutated ellipsoid radii must be positive");
+            throw std::invalid_argument("Manivecta: mutated ellipsoid radii must be positive");
         candidate.shape = ShapeType::Ellipsoid;
         candidate.halfExtents = mutation.halfExtents;
         break;
@@ -1621,7 +1641,7 @@ void World::mutateShape(BodyId id, const ShapeMutation& mutation) {
         break;
     }
     default:
-        throw std::invalid_argument("velox: invalid shape mutation type");
+        throw std::invalid_argument("Manivecta: invalid shape mutation type");
     }
     if (!mutation.preserveMassProperties) refreshPrimitiveInertia(candidate);
     bodies_[dense] = candidate;
@@ -1637,9 +1657,9 @@ void World::mutateShape(BodyId id, const ShapeMutation& mutation) {
 
 void World::scaleShape(BodyId id, const ShapeScale& scale) {
     AccessGuard guard(*this, AccessKind::Mutation, "scaleShape");
-    requireFiniteVec(scale.factor, "velox: shape scale must be finite");
+    requireFiniteVec(scale.factor, "Manivecta: shape scale must be finite");
     if (scale.factor.x <= 0.0f || scale.factor.y <= 0.0f || scale.factor.z <= 0.0f)
-        throw std::invalid_argument("velox: shape scale must be positive");
+        throw std::invalid_argument("Manivecta: shape scale must be positive");
     BodyIndex dense = resolve(id);
     const Body& body = bodies_[dense];
     ShapeMutation mutation;
@@ -1653,7 +1673,7 @@ void World::scaleShape(BodyId id, const ShapeScale& scale) {
         break;
     case ShapeType::RoundedBox:
         if (scale.factor.x != scale.factor.y || scale.factor.y != scale.factor.z)
-            throw std::invalid_argument("velox: rounded box scaling must be uniform");
+            throw std::invalid_argument("Manivecta: rounded box scaling must be uniform");
         mutation.type = ShapeMutation::Type::RoundedBox;
         mutation.halfExtents = {body.halfExtents.x * scale.factor.x,
                                 body.halfExtents.y * scale.factor.y,
@@ -1671,7 +1691,7 @@ void World::scaleShape(BodyId id, const ShapeScale& scale) {
     case ShapeType::Cylinder:
     case ShapeType::Cone:
         if (scale.factor.x != scale.factor.y || scale.factor.y != scale.factor.z)
-            throw std::invalid_argument("velox: round primitive scaling must be uniform");
+            throw std::invalid_argument("Manivecta: round primitive scaling must be uniform");
         mutation.type = body.shape == ShapeType::Sphere ? ShapeMutation::Type::Sphere :
                         body.shape == ShapeType::Capsule ? ShapeMutation::Type::Capsule :
                         body.shape == ShapeType::Cylinder ? ShapeMutation::Type::Cylinder :
@@ -1680,14 +1700,14 @@ void World::scaleShape(BodyId id, const ShapeScale& scale) {
         mutation.capsuleHalfHeight = body.capsuleHalfHeight * scale.factor.x;
         break;
     default:
-        throw std::invalid_argument("velox: this collider cannot yet be scaled at runtime");
+        throw std::invalid_argument("Manivecta: this collider cannot yet be scaled at runtime");
     }
     mutateShape(id, mutation);
 }
 
 void World::setCollisionMargin(BodyId id, float margin) {
     AccessGuard guard(*this, AccessKind::Mutation, "setCollisionMargin");
-    requireNonNegative(margin, "velox: collision margin must be non-negative");
+    requireNonNegative(margin, "Manivecta: collision margin must be non-negative");
     Body& body = bodies_[resolve(id)];
     body.ccdTuning.collisionMargin = margin;
     body.asleep = 0;
@@ -1699,28 +1719,28 @@ void World::setCollisionMargin(BodyId id, float margin) {
 void World::setMassProperties(BodyId id, float mass, Vec3 principalInertia,
                               Quat principalOrientation) {
     AccessGuard guard(*this, AccessKind::Mutation, "setMassProperties");
-    requirePositive(mass, "velox: body mass must be finite and positive");
+    requirePositive(mass, "Manivecta: body mass must be finite and positive");
     requireFiniteVec(principalInertia,
-                     "velox: principal inertia must be finite");
+                     "Manivecta: principal inertia must be finite");
     if (principalInertia.x <= 0.0f || principalInertia.y <= 0.0f ||
         principalInertia.z <= 0.0f)
         throw std::invalid_argument(
-            "velox: principal inertia must be positive on every axis");
+            "Manivecta: principal inertia must be positive on every axis");
     if (!finiteQuat(principalOrientation))
         throw std::invalid_argument(
-            "velox: principal inertia orientation must be finite");
+            "Manivecta: principal inertia orientation must be finite");
     float q2 = principalOrientation.x * principalOrientation.x +
                principalOrientation.y * principalOrientation.y +
                principalOrientation.z * principalOrientation.z +
                principalOrientation.w * principalOrientation.w;
     if (q2 < 1e-12f)
         throw std::invalid_argument(
-            "velox: principal inertia orientation must be non-zero");
+            "Manivecta: principal inertia orientation must be non-zero");
     BodyIndex dense = resolve(id);
     Body& b = bodies_[dense];
     if (b.shape == ShapeType::Plane || b.shape == ShapeType::Mesh)
         throw std::invalid_argument(
-            "velox: static-only geometry cannot have mass properties");
+            "Manivecta: static-only geometry cannot have mass properties");
     b.invMass = 1.0f / mass;
     b.invInertia = {1.0f / principalInertia.x,
                     1.0f / principalInertia.y,
@@ -1739,16 +1759,16 @@ void World::setMassProperties(BodyId id, float mass, Vec3 principalInertia,
 
 void World::setTransform(BodyId id, Vec3 position, Quat orientation) {
     AccessGuard guard(*this, AccessKind::Mutation, "setTransform");
-    requireFiniteVec(position, "velox: body position must be finite");
+    requireFiniteVec(position, "Manivecta: body position must be finite");
     if (!finiteQuat(orientation))
-        throw std::invalid_argument("velox: body orientation must be finite");
+        throw std::invalid_argument("Manivecta: body orientation must be finite");
     float q2 = orientation.x * orientation.x + orientation.y * orientation.y +
                orientation.z * orientation.z + orientation.w * orientation.w;
     if (q2 < 1e-12f)
-        throw std::invalid_argument("velox: body orientation must be non-zero");
+        throw std::invalid_argument("Manivecta: body orientation must be non-zero");
     Body& b = body(id);
     if (b.shape == ShapeType::Plane || b.shape == ShapeType::Mesh)
-        throw std::invalid_argument("velox: plane and mesh transforms are baked into geometry");
+        throw std::invalid_argument("Manivecta: plane and mesh transforms are baked into geometry");
     b.position = position;
     b.orientation = normalize(orientation);
     wake(id);
@@ -1756,9 +1776,9 @@ void World::setTransform(BodyId id, Vec3 position, Quat orientation) {
 
 void World::setLinearVelocity(BodyId id, Vec3 velocity) {
     AccessGuard guard(*this, AccessKind::Mutation, "setLinearVelocity");
-    requireFiniteVec(velocity, "velox: linear velocity must be finite");
+    requireFiniteVec(velocity, "Manivecta: linear velocity must be finite");
     Body& b = body(id);
-    if (b.isStatic()) throw std::invalid_argument("velox: static bodies cannot have velocity");
+    if (b.isStatic()) throw std::invalid_argument("Manivecta: static bodies cannot have velocity");
     if (b.isLocked()) {
         b.velocity = {};
         return;
@@ -1769,9 +1789,9 @@ void World::setLinearVelocity(BodyId id, Vec3 velocity) {
 
 void World::setAngularVelocity(BodyId id, Vec3 velocity) {
     AccessGuard guard(*this, AccessKind::Mutation, "setAngularVelocity");
-    requireFiniteVec(velocity, "velox: angular velocity must be finite");
+    requireFiniteVec(velocity, "Manivecta: angular velocity must be finite");
     Body& b = body(id);
-    if (b.isStatic()) throw std::invalid_argument("velox: static bodies cannot have velocity");
+    if (b.isStatic()) throw std::invalid_argument("Manivecta: static bodies cannot have velocity");
     if (b.isRotationLocked()) {
         b.angularVelocity = {};
         return;
@@ -1782,9 +1802,9 @@ void World::setAngularVelocity(BodyId id, Vec3 velocity) {
 
 void World::addForce(BodyId id, Vec3 force) {
     AccessGuard guard(*this, AccessKind::Mutation, "addForce");
-    requireFiniteVec(force, "velox: force must be finite");
+    requireFiniteVec(force, "Manivecta: force must be finite");
     Body& b = body(id);
-    if (!b.isDynamic()) throw std::invalid_argument("velox: forces require a dynamic body");
+    if (!b.isDynamic()) throw std::invalid_argument("Manivecta: forces require a dynamic body");
     if (b.isLocked()) return;
     b.force += force;
     wake(id);
@@ -1792,10 +1812,10 @@ void World::addForce(BodyId id, Vec3 force) {
 
 void World::addForceAtPoint(BodyId id, Vec3 force, Vec3 worldPoint) {
     AccessGuard guard(*this, AccessKind::Mutation, "addForceAtPoint");
-    requireFiniteVec(force, "velox: force must be finite");
-    requireFiniteVec(worldPoint, "velox: force point must be finite");
+    requireFiniteVec(force, "Manivecta: force must be finite");
+    requireFiniteVec(worldPoint, "Manivecta: force point must be finite");
     Body& b = body(id);
-    if (!b.isDynamic()) throw std::invalid_argument("velox: forces require a dynamic body");
+    if (!b.isDynamic()) throw std::invalid_argument("Manivecta: forces require a dynamic body");
     if (b.isLocked()) return;
     b.force += force;
     b.torque += cross(worldPoint - b.position, force);
@@ -1804,9 +1824,9 @@ void World::addForceAtPoint(BodyId id, Vec3 force, Vec3 worldPoint) {
 
 void World::addTorque(BodyId id, Vec3 torque) {
     AccessGuard guard(*this, AccessKind::Mutation, "addTorque");
-    requireFiniteVec(torque, "velox: torque must be finite");
+    requireFiniteVec(torque, "Manivecta: torque must be finite");
     Body& b = body(id);
-    if (!b.isDynamic()) throw std::invalid_argument("velox: torque requires a dynamic body");
+    if (!b.isDynamic()) throw std::invalid_argument("Manivecta: torque requires a dynamic body");
     if (b.isLocked()) return;
     b.torque += torque;
     wake(id);
@@ -1814,9 +1834,9 @@ void World::addTorque(BodyId id, Vec3 torque) {
 
 void World::addLinearImpulse(BodyId id, Vec3 impulse) {
     AccessGuard guard(*this, AccessKind::Mutation, "addLinearImpulse");
-    requireFiniteVec(impulse, "velox: impulse must be finite");
+    requireFiniteVec(impulse, "Manivecta: impulse must be finite");
     Body& b = body(id);
-    if (!b.isDynamic()) throw std::invalid_argument("velox: impulses require a dynamic body");
+    if (!b.isDynamic()) throw std::invalid_argument("Manivecta: impulses require a dynamic body");
     if (b.isLocked()) return;
     b.velocity += impulse * b.solverInvMass();
     wake(id);
@@ -1824,10 +1844,10 @@ void World::addLinearImpulse(BodyId id, Vec3 impulse) {
 
 void World::addImpulseAtPoint(BodyId id, Vec3 impulse, Vec3 worldPoint) {
     AccessGuard guard(*this, AccessKind::Mutation, "addImpulseAtPoint");
-    requireFiniteVec(impulse, "velox: impulse must be finite");
-    requireFiniteVec(worldPoint, "velox: impulse point must be finite");
+    requireFiniteVec(impulse, "Manivecta: impulse must be finite");
+    requireFiniteVec(worldPoint, "Manivecta: impulse point must be finite");
     Body& b = body(id);
-    if (!b.isDynamic()) throw std::invalid_argument("velox: impulses require a dynamic body");
+    if (!b.isDynamic()) throw std::invalid_argument("Manivecta: impulses require a dynamic body");
     if (b.isLocked()) return;
     b.velocity += impulse * b.solverInvMass();
     b.angularVelocity += b.invInertiaMul(cross(worldPoint - b.position, impulse));
@@ -1859,7 +1879,7 @@ bool World::isSensor(BodyId id) const {
 void World::setGravityScale(BodyId id, float scale) {
     AccessGuard guard(*this, AccessKind::Mutation, "setGravityScale");
     if (!finiteFloat(scale))
-        throw std::invalid_argument("velox: gravity scale must be finite");
+        throw std::invalid_argument("Manivecta: gravity scale must be finite");
     body(id).gravityScale = scale;
 }
 
@@ -1871,14 +1891,14 @@ float World::gravityScale(BodyId id) const {
 void World::setLinearDamping(BodyId id, float damping) {
     AccessGuard guard(*this, AccessKind::Mutation, "setLinearDamping");
     if (!finiteFloat(damping) || damping < 0.0f)
-        throw std::invalid_argument("velox: linear damping must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: linear damping must be finite and non-negative");
     body(id).linearDamping = damping;
 }
 
 void World::setAngularDamping(BodyId id, float damping) {
     AccessGuard guard(*this, AccessKind::Mutation, "setAngularDamping");
     if (!finiteFloat(damping) || damping < 0.0f)
-        throw std::invalid_argument("velox: angular damping must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: angular damping must be finite and non-negative");
     body(id).angularDamping = damping;
 }
 
@@ -1955,11 +1975,11 @@ void World::sleepBody(BodyId id) {
 
 void World::explode(Vec3 origin, float radius, float impulse) {
     AccessGuard guard(*this, AccessKind::Mutation, "explode");
-    requireFiniteVec(origin, "velox: explosion origin must be finite");
+    requireFiniteVec(origin, "Manivecta: explosion origin must be finite");
     if (!finiteFloat(radius))
-        throw std::invalid_argument("velox: explosion radius must be finite");
+        throw std::invalid_argument("Manivecta: explosion radius must be finite");
     if (radius < 0.0f)
-        throw std::invalid_argument("velox: explosion radius must be non-negative");
+        throw std::invalid_argument("Manivecta: explosion radius must be non-negative");
     if (radius <= 0.0f || impulse <= 0.0f) return;
     float invRadius = 1.0f / radius;
     for (Body& b : bodies_) {
@@ -1977,7 +1997,7 @@ void World::explode(Vec3 origin, float radius, float impulse) {
 
 void World::shiftOrigin(Vec3 offset) {
     AccessGuard guard(*this, AccessKind::Mutation, "shiftOrigin");
-    requireFiniteVec(offset, "velox: origin shift must be finite");
+    requireFiniteVec(offset, "Manivecta: origin shift must be finite");
     broadPhase_->structureDirty = true; // all stored bounds move wholesale
 
     // Validate every subtraction before mutating anything. Opposite, finite
@@ -1986,7 +2006,7 @@ void World::shiftOrigin(Vec3 offset) {
     auto shifted = [&](const Vec3& value) {
         Vec3 result = value - offset;
         if (!finiteVec(result))
-            throw std::overflow_error("velox: origin shift overflows world coordinates");
+            throw std::overflow_error("Manivecta: origin shift overflows world coordinates");
         return result;
     };
     for (const Body& body : bodies_) {
@@ -1994,7 +2014,7 @@ void World::shiftOrigin(Vec3 offset) {
         if (body.shape == ShapeType::Plane) {
             float planeOffset = body.planeOffset - dot(body.planeNormal, offset);
             if (!finiteFloat(planeOffset))
-                throw std::overflow_error("velox: origin shift overflows plane offset");
+                throw std::overflow_error("Manivecta: origin shift overflows plane offset");
         }
     }
     for (const Vec3& vertex : meshes_.vertices) shifted(vertex);
@@ -2076,7 +2096,7 @@ void World::restoreSnapshot(const WorldSnapshot& snapshot) {
     AccessGuard guard(*this, AccessKind::Mutation, "restoreSnapshot");
     if (snapshot.owner_ != this)
         throw std::invalid_argument(
-            "velox: a snapshot can only be restored to its originating world");
+            "Manivecta: a snapshot can only be restored to its originating world");
     broadPhase_->structureDirty = true; // bodies and geometry replaced wholesale
 
     // Allocate every converted private representation before changing World,
@@ -2129,8 +2149,8 @@ void World::restoreSnapshot(const WorldSnapshot& snapshot) {
 JointId World::addBallJoint(BodyId a, BodyId b, Vec3 worldAnchor) {
     AccessGuard guard(*this, AccessKind::Mutation, "addBallJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: ball-joint anchor must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: ball-joint anchor must be finite");
     Joint j{};
     j.type = JointType::Ball;
     j.a = ia; j.b = ib;
@@ -2142,9 +2162,9 @@ JointId World::addBallJoint(BodyId a, BodyId b, Vec3 worldAnchor) {
 JointId World::addDistanceJoint(BodyId a, BodyId b, Vec3 worldAnchorA, Vec3 worldAnchorB) {
     AccessGuard guard(*this, AccessKind::Mutation, "addDistanceJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchorA, "velox: distance-joint anchor must be finite");
-    requireFiniteVec(worldAnchorB, "velox: distance-joint anchor must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchorA, "Manivecta: distance-joint anchor must be finite");
+    requireFiniteVec(worldAnchorB, "Manivecta: distance-joint anchor must be finite");
     Joint j{};
     j.type = JointType::Distance;
     j.a = ia; j.b = ib;
@@ -2159,9 +2179,9 @@ JointId World::addSpringJoint(BodyId a, BodyId b, Vec3 worldAnchorA,
                               float dampingRatio) {
     AccessGuard guard(*this, AccessKind::Mutation, "addSpringJoint");
     requirePositive(frequencyHz,
-                    "velox: spring frequency must be finite and positive");
+                    "Manivecta: spring frequency must be finite and positive");
     requireNonNegative(dampingRatio,
-                       "velox: spring damping ratio must be finite and non-negative");
+                       "Manivecta: spring damping ratio must be finite and non-negative");
     JointId id = addDistanceJoint(a, b, worldAnchorA, worldAnchorB);
     Joint& spring = joint(id);
     spring.enableSpring = true;
@@ -2173,11 +2193,11 @@ JointId World::addSpringJoint(BodyId a, BodyId b, Vec3 worldAnchorA,
 JointId World::addHingeJoint(BodyId a, BodyId b, Vec3 worldAnchor, Vec3 worldAxis) {
     AccessGuard guard(*this, AccessKind::Mutation, "addHingeJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: hinge anchor must be finite");
-    requireFiniteVec(worldAxis, "velox: hinge axis must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: hinge anchor must be finite");
+    requireFiniteVec(worldAxis, "Manivecta: hinge axis must be finite");
     if (lengthSq(worldAxis) < 1e-12f)
-        throw std::invalid_argument("velox: hinge axis must be non-zero");
+        throw std::invalid_argument("Manivecta: hinge axis must be non-zero");
     Joint j{};
     j.type = JointType::Hinge;
     j.a = ia; j.b = ib;
@@ -2197,11 +2217,11 @@ JointId World::addHingeJoint(BodyId a, BodyId b, Vec3 worldAnchor, Vec3 worldAxi
 JointId World::addConeTwistJoint(BodyId a, BodyId b, Vec3 worldAnchor, Vec3 worldAxis) {
     AccessGuard guard(*this, AccessKind::Mutation, "addConeTwistJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: cone/twist anchor must be finite");
-    requireFiniteVec(worldAxis, "velox: cone/twist axis must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: cone/twist anchor must be finite");
+    requireFiniteVec(worldAxis, "Manivecta: cone/twist axis must be finite");
     if (lengthSq(worldAxis) < 1e-12f)
-        throw std::invalid_argument("velox: cone/twist axis must be non-zero");
+        throw std::invalid_argument("Manivecta: cone/twist axis must be non-zero");
     Vec3 axis = normalize(worldAxis);
     Vec3 ref = std::fabs(axis.x) < 0.9f ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
     ref = normalize(cross(axis, ref));
@@ -2221,8 +2241,8 @@ JointId World::addConeTwistJoint(BodyId a, BodyId b, Vec3 worldAnchor, Vec3 worl
 JointId World::addFixedJoint(BodyId a, BodyId b, Vec3 worldAnchor) {
     AccessGuard guard(*this, AccessKind::Mutation, "addFixedJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: fixed-joint anchor must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: fixed-joint anchor must be finite");
     Joint j{};
     j.type = JointType::Fixed;
     j.a = ia; j.b = ib;
@@ -2241,11 +2261,11 @@ JointId World::addPrismaticJoint(BodyId a, BodyId b, Vec3 worldAnchor,
                                  Vec3 worldAxis) {
     AccessGuard guard(*this, AccessKind::Mutation, "addPrismaticJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: prismatic-joint anchor must be finite");
-    requireFiniteVec(worldAxis, "velox: prismatic-joint axis must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: prismatic-joint anchor must be finite");
+    requireFiniteVec(worldAxis, "Manivecta: prismatic-joint axis must be finite");
     if (lengthSq(worldAxis) < 1e-12f)
-        throw std::invalid_argument("velox: prismatic-joint axis must be non-zero");
+        throw std::invalid_argument("Manivecta: prismatic-joint axis must be non-zero");
     Vec3 axis = normalize(worldAxis);
     Vec3 ref = std::fabs(axis.x) < 0.9f ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
     ref = normalize(cross(axis, ref));
@@ -2266,8 +2286,8 @@ JointId World::addPrismaticJoint(BodyId a, BodyId b, Vec3 worldAnchor,
 JointId World::addSixDofJoint(BodyId a, BodyId b, Vec3 worldAnchor) {
     AccessGuard guard(*this, AccessKind::Mutation, "addSixDofJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: 6DoF-joint anchor must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: 6DoF-joint anchor must be finite");
     Joint j{};
     j.type = JointType::SixDof;
     j.a = ia; j.b = ib;
@@ -2286,11 +2306,11 @@ JointId World::addMotorJoint(BodyId a, BodyId b, Vec3 worldAnchorA, Vec3 worldAn
                              float maxForce, float maxTorque) {
     AccessGuard guard(*this, AccessKind::Mutation, "addMotorJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchorA, "velox: motor joint anchor A must be finite");
-    requireFiniteVec(worldAnchorB, "velox: motor joint anchor B must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchorA, "Manivecta: motor joint anchor A must be finite");
+    requireFiniteVec(worldAnchorB, "Manivecta: motor joint anchor B must be finite");
     if (maxForce < 0.0f || maxTorque < 0.0f)
-        throw std::invalid_argument("velox: motor joint limits must be non-negative");
+        throw std::invalid_argument("Manivecta: motor joint limits must be non-negative");
     Joint j{};
     j.type = JointType::Motor;
     j.a = ia; j.b = ib;
@@ -2311,12 +2331,12 @@ JointId World::addWeldJoint(BodyId a, BodyId b, Vec3 worldAnchor,
                             float breakForce, float breakTorque) {
     AccessGuard guard(*this, AccessKind::Mutation, "addWeldJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: weld-joint anchor must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: weld-joint anchor must be finite");
     if (!finiteFloat(breakForce) || breakForce < 0.0f)
-        throw std::invalid_argument("velox: weld break force must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: weld break force must be finite and non-negative");
     if (!finiteFloat(breakTorque) || breakTorque < 0.0f)
-        throw std::invalid_argument("velox: weld break torque must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: weld break torque must be finite and non-negative");
     Joint j{};
     j.type = JointType::Weld;
     j.a = ia; j.b = ib;
@@ -2336,11 +2356,11 @@ JointId World::addWeldJoint(BodyId a, BodyId b, Vec3 worldAnchor,
 JointId World::addWheelJoint(BodyId a, BodyId b, Vec3 worldAnchor, Vec3 worldAxis) {
     AccessGuard guard(*this, AccessKind::Mutation, "addWheelJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchor, "velox: wheel-joint anchor must be finite");
-    requireFiniteVec(worldAxis, "velox: wheel-joint axis must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchor, "Manivecta: wheel-joint anchor must be finite");
+    requireFiniteVec(worldAxis, "Manivecta: wheel-joint axis must be finite");
     if (lengthSq(worldAxis) < 1e-12f)
-        throw std::invalid_argument("velox: wheel-joint axis must be non-zero");
+        throw std::invalid_argument("Manivecta: wheel-joint axis must be non-zero");
     Vec3 axis = normalize(worldAxis);
     Vec3 ref = std::fabs(axis.x) < 0.9f ? Vec3{1, 0, 0} : Vec3{0, 1, 0};
     ref = normalize(cross(axis, ref));
@@ -2362,10 +2382,10 @@ JointId World::addRopeJoint(BodyId a, BodyId b, Vec3 worldAnchorA, Vec3 worldAnc
                             float maxLength) {
     AccessGuard guard(*this, AccessKind::Mutation, "addRopeJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchorA, "velox: rope-joint anchor A must be finite");
-    requireFiniteVec(worldAnchorB, "velox: rope-joint anchor B must be finite");
-    requirePositive(maxLength, "velox: rope max length must be finite and positive");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchorA, "Manivecta: rope-joint anchor A must be finite");
+    requireFiniteVec(worldAnchorB, "Manivecta: rope-joint anchor B must be finite");
+    requirePositive(maxLength, "Manivecta: rope max length must be finite and positive");
     Joint j{};
     j.type = JointType::Rope;
     j.a = ia; j.b = ib;
@@ -2381,12 +2401,12 @@ JointId World::addPulleyJoint(BodyId a, BodyId b, Vec3 worldAnchorA, Vec3 worldA
                               Vec3 groundAnchorA, Vec3 groundAnchorB, float ratio) {
     AccessGuard guard(*this, AccessKind::Mutation, "addPulleyJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAnchorA, "velox: pulley-joint anchor A must be finite");
-    requireFiniteVec(worldAnchorB, "velox: pulley-joint anchor B must be finite");
-    requireFiniteVec(groundAnchorA, "velox: pulley ground anchor A must be finite");
-    requireFiniteVec(groundAnchorB, "velox: pulley ground anchor B must be finite");
-    requirePositive(ratio, "velox: pulley ratio must be finite and positive");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAnchorA, "Manivecta: pulley-joint anchor A must be finite");
+    requireFiniteVec(worldAnchorB, "Manivecta: pulley-joint anchor B must be finite");
+    requireFiniteVec(groundAnchorA, "Manivecta: pulley ground anchor A must be finite");
+    requireFiniteVec(groundAnchorB, "Manivecta: pulley ground anchor B must be finite");
+    requirePositive(ratio, "Manivecta: pulley ratio must be finite and positive");
     Joint j{};
     j.type = JointType::Pulley;
     j.a = ia; j.b = ib;
@@ -2408,15 +2428,15 @@ JointId World::addGearJoint(BodyId a, BodyId b, Vec3 worldAxisA, Vec3 worldAxisB
                             float ratio) {
     AccessGuard guard(*this, AccessKind::Mutation, "addGearJoint");
     BodyIndex ia = resolve(a), ib = resolve(b);
-    if (ia == ib) throw std::invalid_argument("velox: a joint requires two different bodies");
-    requireFiniteVec(worldAxisA, "velox: gear-joint axis A must be finite");
-    requireFiniteVec(worldAxisB, "velox: gear-joint axis B must be finite");
+    if (ia == ib) throw std::invalid_argument("Manivecta: a joint requires two different bodies");
+    requireFiniteVec(worldAxisA, "Manivecta: gear-joint axis A must be finite");
+    requireFiniteVec(worldAxisB, "Manivecta: gear-joint axis B must be finite");
     if (lengthSq(worldAxisA) < 1e-12f)
-        throw std::invalid_argument("velox: gear-joint axis A must be non-zero");
+        throw std::invalid_argument("Manivecta: gear-joint axis A must be non-zero");
     if (lengthSq(worldAxisB) < 1e-12f)
-        throw std::invalid_argument("velox: gear-joint axis B must be non-zero");
+        throw std::invalid_argument("Manivecta: gear-joint axis B must be non-zero");
     if (!finiteFloat(ratio) || ratio == 0.0f)
-        throw std::invalid_argument("velox: gear ratio must be finite and non-zero");
+        throw std::invalid_argument("Manivecta: gear ratio must be finite and non-zero");
     Joint j{};
     j.type = JointType::Gear;
     j.a = ia; j.b = ib;
@@ -2433,7 +2453,7 @@ float World::hingeAngle(JointId id) const {
     AccessGuard guard(*this, AccessKind::Query, "hingeAngle");
     const Joint& j = joint(id);
     if (j.type != JointType::Hinge)
-        throw std::invalid_argument("velox: hingeAngle requires a hinge joint");
+        throw std::invalid_argument("Manivecta: hingeAngle requires a hinge joint");
     const Body& a = bodies_[j.a];
     const Body& b = bodies_[j.b];
     Vec3 axis = rotate(a.orientation, j.localAxisA);
@@ -2449,7 +2469,7 @@ float World::coneSwingAngle(JointId id) const {
     AccessGuard guard(*this, AccessKind::Query, "coneSwingAngle");
     const Joint& j = joint(id);
     if (j.type != JointType::ConeTwist)
-        throw std::invalid_argument("velox: coneSwingAngle requires a cone/twist joint");
+        throw std::invalid_argument("Manivecta: coneSwingAngle requires a cone/twist joint");
     Vec3 axisA = normalize(rotate(bodies_[j.a].orientation, j.localAxisA));
     Vec3 axisB = normalize(rotate(bodies_[j.b].orientation, j.localAxisB));
     return std::acos(vclamp(dot(axisA, axisB), -1.0f, 1.0f));
@@ -2459,7 +2479,7 @@ float World::coneTwistAngle(JointId id) const {
     AccessGuard guard(*this, AccessKind::Query, "coneTwistAngle");
     const Joint& j = joint(id);
     if (j.type != JointType::ConeTwist)
-        throw std::invalid_argument("velox: coneTwistAngle requires a cone/twist joint");
+        throw std::invalid_argument("Manivecta: coneTwistAngle requires a cone/twist joint");
     Vec3 axis = normalize(rotate(bodies_[j.a].orientation, j.localAxisA));
     Vec3 refA = rotate(bodies_[j.a].orientation, j.localRefA);
     Vec3 refB = rotate(bodies_[j.b].orientation, j.localRefB);
@@ -2474,7 +2494,7 @@ float World::prismaticTranslation(JointId id) const {
     const Joint& j = joint(id);
     if (j.type != JointType::Prismatic)
         throw std::invalid_argument(
-            "velox: prismaticTranslation requires a prismatic joint");
+            "Manivecta: prismaticTranslation requires a prismatic joint");
     const Body& a = bodies_[j.a];
     const Body& b = bodies_[j.b];
     Vec3 pa = a.position + rotate(a.orientation, j.localAnchorA);
@@ -2488,7 +2508,7 @@ Vec3 World::sixDofLinearTranslation(JointId id) const {
     const Joint& j = joint(id);
     if (j.type != JointType::SixDof)
         throw std::invalid_argument(
-            "velox: sixDofLinearTranslation requires a 6DoF joint");
+            "Manivecta: sixDofLinearTranslation requires a 6DoF joint");
     const Body& a = bodies_[j.a];
     const Body& b = bodies_[j.b];
     Vec3 pa = a.position + rotate(a.orientation, j.localAnchorA);
@@ -2504,7 +2524,7 @@ Vec3 World::sixDofAngularRotation(JointId id) const {
     const Joint& j = joint(id);
     if (j.type != JointType::SixDof)
         throw std::invalid_argument(
-            "velox: sixDofAngularRotation requires a 6DoF joint");
+            "Manivecta: sixDofAngularRotation requires a 6DoF joint");
     return sixDofRotationVector(j, bodies_[j.a], bodies_[j.b]);
 }
 
@@ -2566,7 +2586,7 @@ void World::ensureBroadPhase(float dt, bool refit) const {
 }
 
 void World::buildCandidatePairs(float dt) {
-    VELOX_PROFILE_CATEGORY_SCOPE("Broadphase", velox::profile::Category::Broadphase);
+    MANIVECTA_PROFILE_CATEGORY_SCOPE("Broadphase", manivecta::profile::Category::Broadphase);
     ensureBroadPhase(dt, /*refit=*/true);
     const BroadPhaseData& bp = *broadPhase_;
     candidatePairs_.clear();
@@ -2727,11 +2747,11 @@ SoftBodyId World::addSoftBody(const SoftBodyDesc& desc) {
     AccessGuard guard(*this, AccessKind::Mutation, "addSoftBody");
     if (desc.invMasses.size() != desc.positions.size())
         throw std::invalid_argument(
-            "velox: SoftBodyDesc invMasses size must match positions size");
+            "Manivecta: SoftBodyDesc invMasses size must match positions size");
     for (const auto& c : desc.constraints) {
         if (c.a >= desc.positions.size() || c.b >= desc.positions.size())
             throw std::out_of_range(
-                "velox: SoftBodyDesc constraint index out of range");
+                "Manivecta: SoftBodyDesc constraint index out of range");
     }
     SoftBody sb;
     sb.positions = desc.positions;
@@ -2771,7 +2791,7 @@ SoftBody& World::softBody(SoftBodyId id) {
     if (slot >= softBodySlots_.size() ||
         softBodySlots_[slot].generation != id.generation() ||
         softBodySlots_[slot].dense == UINT32_MAX)
-        throw std::out_of_range("velox: invalid SoftBodyId");
+        throw std::out_of_range("Manivecta: invalid SoftBodyId");
     return softBodies_[softBodySlots_[slot].dense];
 }
 
@@ -2781,7 +2801,7 @@ const SoftBody& World::softBody(SoftBodyId id) const {
     if (slot >= softBodySlots_.size() ||
         softBodySlots_[slot].generation != id.generation() ||
         softBodySlots_[slot].dense == UINT32_MAX)
-        throw std::out_of_range("velox: invalid SoftBodyId");
+        throw std::out_of_range("Manivecta: invalid SoftBodyId");
     return softBodies_[softBodySlots_[slot].dense];
 }
 
@@ -2791,7 +2811,7 @@ void World::removeSoftBody(SoftBodyId id) {
     if (slot >= softBodySlots_.size() ||
         softBodySlots_[slot].generation != id.generation() ||
         softBodySlots_[slot].dense == UINT32_MAX)
-        throw std::out_of_range("velox: invalid SoftBodyId");
+        throw std::out_of_range("Manivecta: invalid SoftBodyId");
     uint32_t dense = softBodySlots_[slot].dense;
     uint32_t last = static_cast<uint32_t>(softBodies_.size() - 1);
     if (dense != last) {
@@ -3146,7 +3166,7 @@ uint32_t processHighToi(std::vector<Body>& bodies, const std::vector<Body>& star
 std::vector<MultiToiHit> World::queryMultiToi(BodyId id, float dt) const {
     AccessGuard guard(*this, AccessKind::Query, "queryMultiToi");
     if (!finiteFloat(dt) || dt <= 0.0f)
-        throw std::invalid_argument("velox: multi-TOI timestep must be finite and positive");
+        throw std::invalid_argument("Manivecta: multi-TOI timestep must be finite and positive");
     const BodyIndex sourceIndex = resolve(id);
     const Body& source = bodies_[sourceIndex];
     const BodyCcdTuning& tuning = source.ccdTuning;
@@ -3829,15 +3849,15 @@ void World::step(float dt) {
 
 void World::stepImpl(float dt) {
     using Clock = std::chrono::steady_clock;
-    VELOX_PROFILE_FRAME();
-    VELOX_PROFILE_CATEGORY_SCOPE("World::step", velox::profile::Category::Setup);
+    MANIVECTA_PROFILE_FRAME();
+    MANIVECTA_PROFILE_CATEGORY_SCOPE("World::step", manivecta::profile::Category::Setup);
     const auto stepStart = Clock::now();
     lastStepStats_ = {};
     lastStepStats_.dt = dt;
     lastStepStats_.bodyCount = bodies_.size();
     lastStepStats_.jointCount = joints_.size();
     if (!finiteFloat(dt) || dt < 0.0f)
-        throw std::invalid_argument("velox: timestep must be finite and non-negative");
+        throw std::invalid_argument("Manivecta: timestep must be finite and non-negative");
     drainAsyncQueries();
     if (dt == 0.0f) {
         for (const Body& body : bodies_)
@@ -3851,8 +3871,8 @@ void World::stepImpl(float dt) {
     bodyEvents_.clear();
     bodyEvents_.swap(pendingBodyEvents_);
     pendingBodyEvents_.clear();
-    if (substeps <= 0) throw std::invalid_argument("velox: substeps must be positive");
-    if (!finiteVec(gravity)) throw std::invalid_argument("velox: gravity must be finite");
+    if (substeps <= 0) throw std::invalid_argument("Manivecta: substeps must be positive");
+    if (!finiteVec(gravity)) throw std::invalid_argument("Manivecta: gravity must be finite");
     // Validate mutable public state on every build. Bodies and joints are
     // intentionally editable through the public API, so malformed values
     // must never enter the solver in a Release build.
@@ -3860,47 +3880,47 @@ void World::stepImpl(float dt) {
         validateRuntimeBody(body);
         switch (body.shape) {
         case ShapeType::Sphere:
-            requirePositive(body.radius, "velox: sphere body has an invalid radius");
+            requirePositive(body.radius, "Manivecta: sphere body has an invalid radius");
             break;
         case ShapeType::Box:
             if (!finiteVec(body.halfExtents) || body.halfExtents.x <= 0.0f ||
                 body.halfExtents.y <= 0.0f || body.halfExtents.z <= 0.0f)
-                throw std::invalid_argument("velox: box body has invalid half extents");
+                throw std::invalid_argument("Manivecta: box body has invalid half extents");
             break;
         case ShapeType::Capsule:
-            requirePositive(body.radius, "velox: capsule body has an invalid radius");
+            requirePositive(body.radius, "Manivecta: capsule body has an invalid radius");
             requireNonNegative(body.capsuleHalfHeight,
-                               "velox: capsule body has an invalid half height");
+                               "Manivecta: capsule body has an invalid half height");
             break;
         case ShapeType::Cylinder:
-            requirePositive(body.radius, "velox: cylinder body has an invalid radius");
+            requirePositive(body.radius, "Manivecta: cylinder body has an invalid radius");
             requirePositive(body.capsuleHalfHeight,
-                            "velox: cylinder body has an invalid half height");
+                            "Manivecta: cylinder body has an invalid half height");
             break;
         case ShapeType::Cone:
-            requirePositive(body.radius, "velox: cone body has an invalid radius");
+            requirePositive(body.radius, "Manivecta: cone body has an invalid radius");
             requirePositive(body.capsuleHalfHeight,
-                            "velox: cone body has an invalid half height");
+                            "Manivecta: cone body has an invalid half height");
             break;
         case ShapeType::RoundedBox:
             if (!finiteVec(body.halfExtents) || body.halfExtents.x <= 0.0f ||
                 body.halfExtents.y <= 0.0f || body.halfExtents.z <= 0.0f)
-                throw std::invalid_argument("velox: rounded box body has invalid half extents");
-            requirePositive(body.radius, "velox: rounded box body has an invalid radius");
+                throw std::invalid_argument("Manivecta: rounded box body has invalid half extents");
+            requirePositive(body.radius, "Manivecta: rounded box body has an invalid radius");
             break;
         case ShapeType::Ellipsoid:
             if (!finiteVec(body.halfExtents) || body.halfExtents.x <= 0.0f ||
                 body.halfExtents.y <= 0.0f || body.halfExtents.z <= 0.0f)
-                throw std::invalid_argument("velox: ellipsoid body has invalid radii");
+                throw std::invalid_argument("Manivecta: ellipsoid body has invalid radii");
             break;
         case ShapeType::Plane:
             if (!finiteVec(body.planeNormal) || lengthSq(body.planeNormal) < 1e-12f ||
                 !finiteFloat(body.planeOffset))
-                throw std::invalid_argument("velox: plane body has invalid geometry");
+                throw std::invalid_argument("Manivecta: plane body has invalid geometry");
             break;
         case ShapeType::Mesh:
             if ((size_t)body.meshIndex >= meshes_.meshes.size())
-                throw std::out_of_range("velox: mesh body references an invalid mesh");
+                throw std::out_of_range("Manivecta: mesh body references an invalid mesh");
             break;
         case ShapeType::Hull:
             if (body.hullCount < 4 || (size_t)body.hullFirst + body.hullCount >
@@ -3908,14 +3928,14 @@ void World::stepImpl(float dt) {
                 body.hullFaceCount == 0 ||
                 (size_t)body.hullFaceFirst + size_t(body.hullFaceCount) * 3 >
                     meshes_.hullFaceIndices.size())
-                throw std::out_of_range("velox: hull body references invalid point storage");
+                throw std::out_of_range("Manivecta: hull body references invalid point storage");
             break;
         case ShapeType::Compound:
             if (body.compoundCount == 0 ||
                 (size_t)body.compoundFirst + body.compoundCount >
                     meshes_.compoundChildren.size())
                 throw std::out_of_range(
-                    "velox: compound body references invalid child storage");
+                    "Manivecta: compound body references invalid child storage");
             for (uint32_t i = 0; i < body.compoundCount; ++i) {
                 const CompoundChild& child =
                     meshes_.compoundChildren[body.compoundFirst + i];
@@ -3923,7 +3943,7 @@ void World::stepImpl(float dt) {
                     !finiteQuat(child.localOrientation) ||
                     !isConvexVolume(child.shape))
                     throw std::invalid_argument(
-                        "velox: compound child contains invalid state");
+                        "Manivecta: compound child contains invalid state");
             }
             break;
         }
@@ -3935,7 +3955,7 @@ void World::stepImpl(float dt) {
             !finiteVec(joint.localAnchorA) || !finiteVec(joint.localAnchorB) ||
             !finiteVec(joint.localAxisA) || !finiteVec(joint.localAxisB) ||
             !finiteVec(joint.localRefA) || !finiteVec(joint.localRefB))
-            throw std::invalid_argument("velox: joint contains invalid body endpoints");
+            throw std::invalid_argument("Manivecta: joint contains invalid body endpoints");
         bool framed = joint.type == JointType::Hinge ||
                       joint.type == JointType::ConeTwist ||
                       joint.type == JointType::Fixed ||
@@ -3950,7 +3970,7 @@ void World::stepImpl(float dt) {
                                       joint.localRefA)) < 1e-12f ||
                        lengthSq(cross(joint.localAxisB,
                                       joint.localRefB)) < 1e-12f))
-            throw std::invalid_argument("velox: joint contains an invalid local frame");
+            throw std::invalid_argument("Manivecta: joint contains an invalid local frame");
         if (!finiteFloat(joint.motorSpeed) || !finiteFloat(joint.maxMotorTorque) ||
             joint.maxMotorTorque < 0.0f || !finiteFloat(joint.maxMotorForce) ||
             joint.maxMotorForce < 0.0f || !finiteFloat(joint.lowerLimit) ||
@@ -3961,7 +3981,7 @@ void World::stepImpl(float dt) {
             joint.lowerTwistLimit < -3.14159265f ||
             joint.upperTwistLimit > 3.14159265f ||
             joint.lowerTwistLimit > joint.upperTwistLimit)
-            throw std::invalid_argument("velox: joint contains invalid motor or limit settings");
+            throw std::invalid_argument("Manivecta: joint contains invalid motor or limit settings");
         if ((joint.linearLimitMask & ~uint8_t(0x7)) != 0 ||
             (joint.angularLimitMask & ~uint8_t(0x7)) != 0 ||
             (joint.linearMotorMask & ~uint8_t(0x7)) != 0 ||
@@ -3993,16 +4013,16 @@ void World::stepImpl(float dt) {
             joint.maxAngularMotorTorque.y < 0.0f ||
             joint.maxAngularMotorTorque.z < 0.0f)
             throw std::invalid_argument(
-                "velox: joint contains invalid 6DoF settings");
+                "Manivecta: joint contains invalid 6DoF settings");
         if (!finiteFloat(joint.springFrequencyHz) ||
             !finiteFloat(joint.springDampingRatio) ||
             joint.springFrequencyHz < 0.0f || joint.springDampingRatio < 0.0f ||
             (joint.enableSpring && (joint.type != JointType::Distance ||
                                     joint.springFrequencyHz <= 0.0f)))
-            throw std::invalid_argument("velox: joint contains invalid spring settings");
+            throw std::invalid_argument("Manivecta: joint contains invalid spring settings");
         if (!finiteFloat(joint.breakForce) || !finiteFloat(joint.breakTorque) ||
             joint.breakForce < 0.0f || joint.breakTorque < 0.0f)
-            throw std::invalid_argument("velox: joint contains invalid break thresholds");
+            throw std::invalid_argument("Manivecta: joint contains invalid break thresholds");
     }
     const int nSub = substeps > 0 ? substeps : 1;
     const float h = dt / nSub;
@@ -4035,8 +4055,10 @@ void World::stepImpl(float dt) {
     // Carry forward stable persistent contacts by velocity-extrapolating their
     // anchor points. Skip narrowphase for those pairs entirely. This cuts
     // collision detection cost 30-60% in scenes with many resting contacts.
+    // DISABLED by default: breaks resting contact (re-derived bias0 and anchors
+    // can be inconsistent, causing the solver to compute wrong gap corrections).
     std::vector<Contact> predictedContacts;
-    if (!prevContacts_.empty() && !candidatePairs_.empty()) {
+    if (enablePredictiveContacts_ && !prevContacts_.empty() && !candidatePairs_.empty()) {
         // Build a lookup of previous contacts by pair key.
         std::unordered_map<uint64_t, const Contact*> prevMap;
         prevMap.reserve(prevContacts_.size());
@@ -4159,7 +4181,7 @@ void World::stepImpl(float dt) {
                     !finiteFloat(data.rollingFriction) || data.rollingFriction < 0.0f ||
                     !finiteFloat(data.spinningFriction) || data.spinningFriction < 0.0f)
                     throw std::invalid_argument(
-                        "velox: contact modifier returned invalid contact state");
+                        "Manivecta: contact modifier returned invalid contact state");
 
                 c.point = data.point;
                 c.normal = normalize(data.normal);
@@ -4268,7 +4290,7 @@ void World::stepImpl(float dt) {
     // Each substep: gravity, velocity solve against live gaps, joints, and
     // position integration. Warm starting applies only on the first substep;
     // afterwards the accumulated impulses already live in the velocities.
-    VELOX_PROFILE_GPU_SYNC("advanceSubsteps");
+    MANIVECTA_PROFILE_GPU_SYNC("advanceSubsteps");
     bool advancedOnDevice = backend_->advanceSubsteps(
         bodies_, contacts_, joints_, gravity, h, nSub, solverOptions_);
     lastStepStats_.deviceSubsteps = advancedOnDevice;
@@ -4293,11 +4315,13 @@ void World::stepImpl(float dt) {
                 // Slow bodies integrate less frequently; deferred dt accumulates
                 // and is applied in a larger chunk when the body does integrate.
                 // The solver still runs on all bodies every substep for stability.
-                if (b.rateLevel > 0 && (s & ((1 << b.rateLevel) - 1)) != 0) {
+                // DISABLED by default: breaks resting contact (slow bodies receive
+                // impulses every substep but only integrate every N substeps).
+                if (enableAdaptiveTimeStepping_ && b.rateLevel > 0 && (s & ((1 << b.rateLevel) - 1)) != 0) {
                     b.dtAccumulator += h;
                     continue;
                 }
-                const float effectiveDt = h + b.dtAccumulator;
+                const float effectiveDt = enableAdaptiveTimeStepping_ ? (h + b.dtAccumulator) : h;
                 b.dtAccumulator = 0.0f;
                 b.advanceTransform(effectiveDt);
             }
@@ -4309,7 +4333,13 @@ void World::stepImpl(float dt) {
     // Assign integration rate levels for the next frame based on current speed.
     // Level 0: full rate (speed > 1 m/s), Level 1: half (0.1-1),
     // Level 2: quarter (0.01-0.1), Level 3: eighth (< 0.01, near-sleep).
+    // DISABLED by default: breaks resting contact (slow bodies receive
+    // impulses every substep but only integrate every N substeps).
     for (Body& b : bodies_) {
+        if (!enableAdaptiveTimeStepping_) {
+            b.rateLevel = 0;  // Always integrate every substep when adaptive stepping is off
+            continue;
+        }
         if (!b.isDynamic() || isFullyAsleep(b.asleep)) { b.rateLevel = 3; continue; }
         const float speed = length(b.velocity) + length(b.angularVelocity) * b.radius;
         if (speed > 1.0f) b.rateLevel = 0;
@@ -4450,7 +4480,7 @@ void World::stepImpl(float dt) {
         }
     }
 
-    VELOX_PROFILE_GPU_SYNC("fetchImpulses");
+    MANIVECTA_PROFILE_GPU_SYNC("fetchImpulses");
     backend_->fetchImpulses(contacts_); // GPU-resident impulses -> host contacts
     if (highToiProcessed) backend_->invalidateCaches();
     const auto ccdEnd = Clock::now();
@@ -4750,4 +4780,4 @@ void World::queryStressScores(std::vector<BodyStressInfo>& out) const {
               });
 }
 
-} // namespace velox
+} // namespace manivecta

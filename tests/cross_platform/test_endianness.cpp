@@ -1,4 +1,4 @@
-// Cross-platform endianness and serialization tests for Velox.
+// Cross-platform endianness and serialization tests for Manivecta.
 //
 // Verifies that the serialization format is portable across little-endian
 // and big-endian platforms. All modern targets (x86_64, ARM64) are
@@ -12,17 +12,17 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "../unit/doctest.h"
 
-#include <velox/world.h>
-#include <velox/math.h>
-#include <velox/serialization.h>
-#include <velox/serialization_v2.h>
-#include <velox/platform.h>
+#include <manivecta/world.h>
+#include <manivecta/math.h>
+#include <manivecta/serialization.h>
+#include <manivecta/serialization_v2.h>
+#include <manivecta/platform.h>
 
 #include <cstdint>
 #include <cstring>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -67,7 +67,7 @@ static float readLEFloat(const uint8_t* p) {
 TEST_SUITE("cross_platform.endianness") {
 
     TEST_CASE("Host endianness detection") {
-        // All current Velox targets are little-endian.
+        // All current Manivecta targets are little-endian.
         CHECK(isLittleEndian());
 
         // Verify with a known pattern.
@@ -186,7 +186,7 @@ TEST_SUITE("cross_platform.endianness") {
     TEST_CASE("CRC-32 is endian-independent") {
         // CRC-32 operates on bytes, not words, so it must produce the same
         // result regardless of host endianness.
-        const uint8_t data[] = "Velox cross-platform CRC test";
+        const uint8_t data[] = "Manivecta cross-platform CRC test";
         uint32_t crc = crc32(data, sizeof(data) - 1);
 
         // Known-good CRC for this exact byte sequence (computed with the
@@ -199,7 +199,7 @@ TEST_SUITE("cross_platform.endianness") {
         CHECK(crc == crc2);
 
         // Different input must (almost certainly) produce different output.
-        const uint8_t data2[] = "Velox cross-platform CRC test!";
+        const uint8_t data2[] = "Manivecta cross-platform CRC test!";
         uint32_t crc3 = crc32(data2, sizeof(data2) - 1);
         CHECK(crc3 != crc);
     }

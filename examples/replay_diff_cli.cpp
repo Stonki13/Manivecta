@@ -14,8 +14,8 @@
 // Usage:
 //   replay_diff_cli <expected.trace> <actual.trace> [posTol] [velTol] [oriTol]
 //   replay_diff_cli --selftest
-#include <velox/velox.h>
-#include <velox/rollback.h>
+#include <manivecta/manivecta.h>
+#include <manivecta/rollback.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -27,7 +27,7 @@
 #include <string>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

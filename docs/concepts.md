@@ -1,8 +1,8 @@
-# Velox Concepts
+# Manivecta Concepts
 
 ## Predictive Contact Sweeping
 
-Velox combines speculative contacts with conservative advancement. Broad phase
+Manivecta combines speculative contacts with conservative advancement. Broad phase
 and narrow phase create contacts before surfaces meet when their relative
 motion can close the gap during the step. The iterative solver removes only
 the approach velocity that would exceed that gap. If an object still ends a

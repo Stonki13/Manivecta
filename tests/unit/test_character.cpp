@@ -1,8 +1,8 @@
 #include "doctest.h"
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("CharacterController creation with default descriptor") {
     World world(BackendType::Cpu);

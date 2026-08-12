@@ -5,7 +5,7 @@ failure or a failed device context can be handled without losing the simulation
 frame:
 
 ```cpp
-world.setDeviceLossPolicy(velox::DeviceLossPolicy::FallbackToCPU);
+world.setDeviceLossPolicy(manivecta::DeviceLossPolicy::FallbackToCPU);
 world.step(dt); // retries this frame on CPU if CUDA reports a recoverable failure
 
 if (world.isOnCPUBackend()) {
@@ -15,7 +15,7 @@ if (world.isOnCPUBackend()) {
 }
 ```
 
-`FallbackToCPU` is the default. Before dispatching CUDA work, Velox snapshots
+`FallbackToCPU` is the default. Before dispatching CUDA work, Manivecta snapshots
 the complete observable World state. If CUDA reports out-of-memory, unavailable
 devices, an invalid context, a launch failure, a timeout, or an unknown runtime
 failure, it discards the partial host state, switches to CPU, and re-runs the

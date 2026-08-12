@@ -1,10 +1,10 @@
 #pragma once
 
-#include "velox/world.h"
+#include "manivecta/world.h"
 #include <cmath>
 #include <unordered_map>
 
-namespace velox::geometry_detail {
+namespace manivecta::geometry_detail {
 
 inline void includeEdge(GeometryDiagnostics& out, float length) {
     if (!std::isfinite(length) || length <= 0.0f) return;
@@ -126,4 +126,4 @@ inline GeometryDiagnostics diagnostics(const Body& body, const MeshSoup& soup) {
     return out;
 }
 
-} // namespace velox::geometry_detail
+} // namespace manivecta::geometry_detail

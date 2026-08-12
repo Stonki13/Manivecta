@@ -1,0 +1,10 @@
+^C:\USERS\ADRIA\VELOX-WORKTREES\INTEGRATE\B\CMAKEFILES\D7029696932ABED45333B73019D4405C\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/adria/velox-worktrees/integrate -BC:/Users/adria/velox-worktrees/integrate/b --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/adria/velox-worktrees/integrate/b/manivecta.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

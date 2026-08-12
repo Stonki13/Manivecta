@@ -1,9 +1,9 @@
-#include "velox/character.h"
+#include "manivecta/character.h"
 
 #include <cmath>
-#include "velox/error.h"
+#include "manivecta/error.h"
 
-namespace velox {
+namespace manivecta {
 
 namespace {
 
@@ -30,12 +30,12 @@ CharacterController::CharacterController(World& world, const CharacterController
         desc_.slopeLimitCosine > 1.0f || !std::isfinite(desc_.movementSpeed) ||
         desc_.movementSpeed < 0.0f || !std::isfinite(desc_.ghostPadding) ||
         desc_.ghostPadding < 0.0f)
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::CharacterInvalidDesc, "invalid character controller description");
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::CharacterInvalidDesc, "invalid character controller description");
 }
 
 void CharacterController::SetPosition(Vec3 position) {
     if (!finiteVec3(position))
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::NonFiniteValue, "character position must be finite");
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::NonFiniteValue, "character position must be finite");
     position_ = position;
 }
 
@@ -84,7 +84,7 @@ bool CharacterController::tryStep(Vec3& position, Vec3 remaining,
 
 CharacterControllerResult CharacterController::Move(Vec3 displacement) {
     if (!finiteVec3(displacement))
-        VELOX_THROW(VeloxInvalidArgument, ErrorCode::NonFiniteValue, "character displacement must be finite");
+        MANIVECTA_THROW(ManivectaInvalidArgument, ErrorCode::NonFiniteValue, "character displacement must be finite");
 
     CharacterControllerResult result;
     const Vec3 start = position_;
@@ -145,4 +145,4 @@ CharacterControllerResult CharacterController::Move(Vec3 displacement) {
     return result;
 }
 
-} // namespace velox
+} // namespace manivecta

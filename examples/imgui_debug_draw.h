@@ -1,5 +1,5 @@
 #pragma once
-// Dear ImGui backend for velox::DebugDraw.
+// Dear ImGui backend for manivecta::DebugDraw.
 //
 // Header-only and optional: it only compiles real code when <imgui.h> is
 // reachable, so including it in a project without ImGui is harmless. It renders
@@ -9,33 +9,33 @@
 //
 // Usage inside your frame, after world.step():
 //
-//     static velox::ImGuiDebugDraw draw;
+//     static manivecta::ImGuiDebugDraw draw;
 //     draw.camera.target  = {0, 1, 0};
 //     draw.camera.distance = 12.0f;
-//     draw.setFlags(velox::DebugDrawEverything);
+//     draw.setFlags(manivecta::DebugDrawEverything);
 //     draw.begin(ImGui::GetBackgroundDrawList(), io.DisplaySize);
-//     velox::drawWorld(draw, world);   // forwards every enabled layer
+//     manivecta::drawWorld(draw, world);   // forwards every enabled layer
 //     draw.end();
 //
 // Wire the camera to your input however you like, e.g.:
 //     draw.camera.yaw   += io.MouseDelta.x * 0.005f;
 //     draw.camera.pitch += io.MouseDelta.y * 0.005f;
 
-#include <velox/debug_draw.h>
+#include <manivecta/debug_draw.h>
 
 #if defined(__has_include)
 #  if __has_include(<imgui.h>)
-#    define VELOX_HAVE_IMGUI 1
+#    define MANIVECTA_HAVE_IMGUI 1
 #  endif
 #endif
 
-#ifdef VELOX_HAVE_IMGUI
+#ifdef MANIVECTA_HAVE_IMGUI
 
 #include <imgui.h>
 
 #include <cmath>
 
-namespace velox {
+namespace manivecta {
 
 // Minimal orbit camera: looks at `target` from `distance` away, oriented by
 // yaw/pitch, with a vertical field of view. Projects world-space points into
@@ -86,7 +86,7 @@ struct DebugCamera {
     }
 };
 
-// velox::DebugDraw implementation that rasterizes lines into an ImDrawList.
+// manivecta::DebugDraw implementation that rasterizes lines into an ImDrawList.
 class ImGuiDebugDraw : public DebugDraw {
 public:
     DebugCamera camera;
@@ -161,6 +161,6 @@ private:
     int drawnLines_ = 0;
 };
 
-} // namespace velox
+} // namespace manivecta
 
-#endif // VELOX_HAVE_IMGUI
+#endif // MANIVECTA_HAVE_IMGUI

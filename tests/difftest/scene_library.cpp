@@ -2,7 +2,7 @@
 
 // Canonical differential scenes. Each is deterministic and engine-agnostic;
 // see docs/roadmap/08-differential-testing.md. Ground planes are modeled as
-// large static boxes so Velox and Jolt see identical geometry.
+// large static boxes so Manivecta and Jolt see identical geometry.
 
 namespace difftest {
 namespace {
@@ -23,7 +23,7 @@ SceneDesc sphereDrop() {
     SceneDesc scene;
     scene.name = "sphere_drop";
     scene.frames = 240;
-    // Both bodies share the restitution value so Velox (min combine) and
+    // Both bodies share the restitution value so Manivecta (min combine) and
     // Jolt (max combine) resolve to the same effective bounce coefficient.
     BodyDesc floor = ground();
     floor.restitution = 0.6f;
@@ -124,7 +124,7 @@ SceneDesc ccdWall() {
     wall.position = {10.0f, 4.0f, 0.0f};
     wall.mass = 0.0f;
     wall.friction = 0.5f;
-    // Match the bullet so Velox (min combine) and Jolt (max combine) agree.
+    // Match the bullet so Manivecta (min combine) and Jolt (max combine) agree.
     wall.restitution = 0.1f;
     scene.bodies.push_back(wall);
     BodyDesc bullet;
@@ -189,7 +189,7 @@ SceneDesc leaningStack() {
 
 // 8. Hinge motor: a paddle driven at a constant target angular velocity
 // about a vertical axis with no gravity torque about that axis, isolating
-// the motor solver (Velox's Joint::enableMotor/motorSpeed/maxMotorTorque vs
+// the motor solver (Manivecta's Joint::enableMotor/motorSpeed/maxMotorTorque vs
 // Jolt's HingeConstraint EMotorState::Velocity) from gravity/contact noise.
 SceneDesc hingeMotor() {
     SceneDesc scene;

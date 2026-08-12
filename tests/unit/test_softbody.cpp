@@ -1,8 +1,8 @@
 #include "doctest.h"
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 #include <cmath>
 
-using namespace velox;
+using namespace manivecta;
 
 static void stepN(World& w, int n) {
     for (int i = 0; i < n; ++i) w.step(1.0f / 60.0f);

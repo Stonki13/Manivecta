@@ -1,14 +1,14 @@
 // Raycast vehicle (roadmap 12) verification: static hang, acceleration with
 // automatic upshifts, braking distance, steering response, and anti-roll
 // effect on body roll while cornering.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <string>
 
-using namespace velox;
+using namespace manivecta;
 
 namespace {
 

@@ -1,4 +1,4 @@
-# Velox API Guide
+# Manivecta API Guide
 
 A task-oriented companion to the generated [API reference](api-reference/html/index.html).
 This guide shows *how* to use the public API effectively; the Doxygen reference
@@ -6,15 +6,15 @@ documents *what* every type and method is. For background on the solver design,
 see [concepts](concepts.md); for the build and first simulation, see
 [getting started](getting-started.md).
 
-All symbols live in the `velox` namespace and are exposed through the umbrella
+All symbols live in the `Manivecta` namespace and are exposed through the umbrella
 header:
 
 ```cpp
-#include <velox/velox.h>
+#include <manivecta/Manivecta.h>
 ```
 
 A C binding for embedding and foreign-language interop is available in
-[`<velox/velox_c.h>`](../include/velox/velox_c.h).
+[`<Manivecta/MANIVECTA_c.h>`](../include/Manivecta/MANIVECTA_c.h).
 
 ---
 
@@ -25,25 +25,25 @@ it. You drive it with a fixed timestep and read results back through
 generation-checked handles.
 
 ```cpp
-#include <velox/velox.h>
+#include <manivecta/Manivecta.h>
 
 int main() {
     // 1. Create a world. Auto uses CUDA when available, else the CPU backend.
-    velox::World world(velox::BackendType::Auto);
+    manivecta::World world(manivecta::BackendType::Auto);
     world.setGravity({0.0f, -9.81f, 0.0f});
 
     // 2. Add static level geometry (mass is implicit for the addStatic* calls).
     world.addStaticPlane({0.0f, 1.0f, 0.0f}, 0.0f);
 
     // 3. Add a dynamic body. mass > 0 makes it dynamic.
-    velox::BodyId ball = world.addSphere({0.0f, 5.0f, 0.0f}, 0.5f, 1.0f);
+    manivecta::BodyId ball = world.addSphere({0.0f, 5.0f, 0.0f}, 0.5f, 1.0f);
     world.body(ball).restitution = 0.25f; // borrowed reference, see below
 
     // 4. Step with a fixed timestep and read the result.
     constexpr float dt = 1.0f / 60.0f;
     for (int frame = 0; frame < 600; ++frame) {
         world.step(dt);
-        velox::Vec3 p = world.body(ball).position;
+        manivecta::Vec3 p = world.body(ball).position;
         // ...synchronize your render object from p...
     }
 }
@@ -108,14 +108,14 @@ as moving bodies.
 
 ```cpp
 // A compound "capsule + box" rigid body.
-std::vector<velox::CompoundShape> parts(2);
-parts[0].shape = velox::ShapeType::Capsule;
+std::vector<manivecta::CompoundShape> parts(2);
+parts[0].shape = manivecta::ShapeType::Capsule;
 parts[0].radius = 0.3f;
 parts[0].capsuleHalfHeight = 0.6f;
-parts[1].shape = velox::ShapeType::Box;
+parts[1].shape = manivecta::ShapeType::Box;
 parts[1].halfExtents = {0.4f, 0.1f, 0.4f};
 parts[1].localPosition = {0.0f, 0.9f, 0.0f};
-velox::BodyId character = world.addCompound({0, 2, 0}, parts, 70.0f);
+manivecta::BodyId character = world.addCompound({0, 2, 0}, parts, 70.0f);
 ```
 
 > **Note:** A dynamic compound is recentered on its computed center of mass, so
@@ -137,7 +137,7 @@ world.clearForces(id);                           // cancel accumulated force/tor
 ### Controlling motion
 
 ```cpp
-world.setMotionType(id, velox::MotionType::Kinematic); // script-driven body
+world.setMotionType(id, manivecta::MotionType::Kinematic); // script-driven body
 world.setLinearVelocity(id, {1, 0, 0});
 world.setFixedRotation(id, true);   // e.g. a character that must stay upright
 world.setGravityScale(id, 0.0f);    // float in place
@@ -154,10 +154,10 @@ category. Queries share the same model through `QueryFilter`.
 // Player is category 2, collides with world (1) and enemies (4), not pickups (8).
 world.setCollisionFilter(player, /*category*/ 0x2, /*mask*/ 0x1 | 0x4);
 
-velox::QueryFilter filter;
+manivecta::QueryFilter filter;
 filter.maskBits = 0x1;            // only hit the "world" category
 filter.includeSensors = false;    // skip sensor volumes
-velox::RayHit hit = world.rayCast(from, dir, 100.0f, filter);
+manivecta::RayHit hit = world.rayCast(from, dir, 100.0f, filter);
 ```
 
 ### Sensors
@@ -174,12 +174,12 @@ remain valid until the next `step()`:
 ```cpp
 world.step(dt);
 
-for (const velox::ContactEvent& e : world.contactEvents()) {
-    if (e.type == velox::ContactEventType::Begin && !e.sensor) {
+for (const manivecta::ContactEvent& e : world.contactEvents()) {
+    if (e.type == manivecta::ContactEventType::Begin && !e.sensor) {
         // e.a, e.b, e.point, e.normal, e.impulse
     }
 }
-for (const velox::JointBreakEvent& e : world.jointBreakEvents()) {
+for (const manivecta::JointBreakEvent& e : world.jointBreakEvents()) {
     // a joint exceeded its breakForce / breakTorque
 }
 ```
@@ -189,8 +189,8 @@ for (const velox::JointBreakEvent& e : world.jointBreakEvents()) {
 Create a joint, then configure motors and limits through the returned reference:
 
 ```cpp
-velox::JointId hinge = world.addHingeJoint(door, frame, anchor, axis);
-velox::Joint& j = world.joint(hinge); // borrowed reference
+manivecta::JointId hinge = world.addHingeJoint(door, frame, anchor, axis);
+manivecta::Joint& j = world.joint(hinge); // borrowed reference
 j.enableLimit = true;
 j.lowerLimit = 0.0f;
 j.upperLimit = 1.5f;        // radians
@@ -210,22 +210,22 @@ six-DOF, and motor. Read joint state with `hingeAngle`, `coneSwingAngle`,
 
 ```cpp
 // Nearest ray hit.
-velox::RayHit hit = world.rayCast(origin, dir, maxDist);
+manivecta::RayHit hit = world.rayCast(origin, dir, maxDist);
 
 // Every hit, nearest first.
-std::vector<velox::RayHit> hits;
+std::vector<manivecta::RayHit> hits;
 world.rayCastAll(origin, dir, maxDist, hits);
 
 // Overlap tests.
-std::vector<velox::BodyId> inside;
+std::vector<manivecta::BodyId> inside;
 world.overlapSphere(center, radius, inside);
 world.overlapBox(center, halfExtents, orientation, inside);
 
 // Swept shapes (continuous).
-velox::ShapeCastHit sweep = world.sphereCast(center, radius, dir, maxDist);
+manivecta::ShapeCastHit sweep = world.sphereCast(center, radius, dir, maxDist);
 
 // Gap between two bodies (negative ⇒ overlapping).
-velox::ClosestPointResult gap = world.closestPoints(a, b);
+manivecta::ClosestPointResult gap = world.closestPoints(a, b);
 ```
 
 For issuing many queries at once, or from another thread, use the batched and
@@ -234,7 +234,7 @@ async APIs — see [batched and async queries](batched-queries.md).
 ### Snapshots and rollback
 
 ```cpp
-velox::WorldSnapshot checkpoint = world.saveSnapshot();
+manivecta::WorldSnapshot checkpoint = world.saveSnapshot();
 // ...simulate speculatively...
 world.restoreSnapshot(checkpoint); // roll back to the checkpoint
 ```
@@ -247,7 +247,7 @@ use the serialization APIs (see [serialization](serialization.md)).
 Install a callback to adjust or disable individual contacts before solving:
 
 ```cpp
-world.setContactModifier([](velox::ContactModifyData& c) {
+world.setContactModifier([](manivecta::ContactModifyData& c) {
     if (c.a == slippery || c.b == slippery) {
         c.friction1 = c.friction2 = 0.0f; // ice
     }
@@ -276,8 +276,8 @@ full [threading contract](threading.md).
 | `Concurrent` | allowed, serialized | allowed, serialized | owner thread only |
 
 ```cpp
-velox::World world;
-world.setThreadSafetyPolicy(velox::ThreadSafetyPolicy::Concurrent);
+manivecta::World world;
+world.setThreadSafetyPolicy(manivecta::ThreadSafetyPolicy::Concurrent);
 // Workers may now call rayCast/overlap*/*Cast/bodyState and the supported
 // mutations while the owner thread calls step().
 ```
@@ -329,7 +329,7 @@ Rules of thumb:
   (the default) solves independent contact islands concurrently on the worker
   pool with bitwise-identical results. Adjust the pool with `setWorkerCount()`,
   or inject your own scheduler with `setTaskSystem()`.
-- **GPU backend.** Build with `VELOX_ENABLE_CUDA` and use `BackendType::Auto` or
+- **GPU backend.** Build with `MANIVECTA_ENABLE_CUDA` and use `BackendType::Auto` or
   `Cuda` for large scenes. `setGPUResidentMode(GPUResidentMode::Resident)` keeps
   data on the device across steps, eliminating per-substep PCIe transfers when
   the workload allows it.
@@ -348,33 +348,33 @@ Rules of thumb:
 
 ## Migration Guide from Other Engines
 
-Velox's API is intentionally small: one `World`, generation-checked handles, and
+Manivecta's API is intentionally small: one `World`, generation-checked handles, and
 plain-data bodies. The table and notes below map common concepts from other
 engines.
 
 ### Concept mapping
 
-| Concept | Box2D (v2/v3) | Bullet | PhysX | Velox |
+| Concept | Box2D (v2/v3) | Bullet | PhysX | Manivecta |
 | --- | --- | --- | --- | --- |
-| World | `b2World` | `btDiscreteDynamicsWorld` | `PxScene` | `velox::World` |
-| Body handle | `b2BodyId` / `b2Body*` | `btRigidBody*` | `PxRigidActor*` | `velox::BodyId` |
+| World | `b2World` | `btDiscreteDynamicsWorld` | `PxScene` | `manivecta::World` |
+| Body handle | `b2BodyId` / `b2Body*` | `btRigidBody*` | `PxRigidActor*` | `manivecta::BodyId` |
 | Body types | static/kinematic/dynamic | static/kinematic/dynamic | static/kinematic/dynamic | `MotionType::Static/Kinematic/Dynamic` |
 | Shape | `b2Shape` | `btCollisionShape` | `PxShape` | `ShapeType` + `Body` fields, `CompoundShape` |
 | Step | `b2World::Step` | `stepSimulation` | `PxScene::simulate/fetchResults` | `World::step(dt)` |
-| Joint | `b2*Joint` | `btTypedConstraint` | `PxJoint` | `World::add*Joint`, `velox::Joint` |
+| Joint | `b2*Joint` | `btTypedConstraint` | `PxJoint` | `World::add*Joint`, `manivecta::Joint` |
 | Raycast | `b2World::CastRay` | `rayTest` | `PxScene::raycast` | `World::rayCast` / `rayCastAll` |
 | Contact events | contact listeners | contact callbacks | contact callbacks | `World::contactEvents()` |
 | Filtering | filter bits | collision groups | filter data | `categoryBits` / `maskBits` |
 
 ### From Box2D
 
-- Velox follows the Box2D v3 handle model: `BodyId`/`JointId` are
+- Manivecta follows the Box2D v3 handle model: `BodyId`/`JointId` are
   generation-checked values, not pointers. `world.isValid(id)` replaces
   dangling-pointer checks.
 - `World::substeps` mirrors Box2D v3's substep approach. A Box2D
   `Step(dt, subStepCount, iterations)` maps to setting `world.substeps` (and
   solver options) then calling `world.step(dt)`.
-- Box2D's `b2BodyDef::type` maps to `MotionType`. Velox infers dynamic vs
+- Box2D's `b2BodyDef::type` maps to `MotionType`. Manivecta infers dynamic vs
   static from mass at creation (`mass > 0` is dynamic) and via the dedicated
   `addStatic*` methods.
 - Contact listening: instead of registering a listener object, drain
@@ -389,7 +389,7 @@ engines.
   manage; geometry is value-owned by the world.
 - `btDiscreteDynamicsWorld::stepSimulation(dt, maxSubSteps, fixedDt)` maps to
   the fixed-timestep loop above with `world.substeps`.
-- `btTypedConstraint` motors/limits map to fields on `velox::Joint` obtained via
+- `btTypedConstraint` motors/limits map to fields on `manivecta::Joint` obtained via
   `world.joint(id)` (e.g. `enableMotor`, `motorSpeed`, `enableLimit`,
   `lowerLimit`, `upperLimit`).
 - `rayTest` closest results map to `rayCast`; `rayTestAll` to `rayCastAll`.
@@ -402,7 +402,7 @@ engines.
   `addStatic*` vs dynamic `add*` creation calls.
 - `PxFilterData` word masks map to `categoryBits`/`maskBits` and `QueryFilter`.
 - `PxJoint` types map one-to-one onto the `World::add*Joint` methods.
-- PhysX `PxScene` requires a CPU dispatcher; Velox manages its own worker pool
+- PhysX `PxScene` requires a CPU dispatcher; Manivecta manages its own worker pool
   (`setWorkerCount`) or accepts an external `TaskSystem` (`setTaskSystem`).
 
 ### General porting checklist
@@ -419,7 +419,7 @@ engines.
    `bodyEvents()`, and `jointBreakEvents()`.
 7. If you need cross-thread queries or determinism, pick a
    `ThreadSafetyPolicy` and, for reproducible CPU replay, build with
-   `VELOX_STRICT_FLOATING_POINT` and select `DeterminismMode::Strict`.
+   `MANIVECTA_STRICT_FLOATING_POINT` and select `DeterminismMode::Strict`.
 
 ---
 

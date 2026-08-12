@@ -1,7 +1,7 @@
 #include "doctest.h"
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("serialization round-trip empty world") {
     World world(BackendType::Cpu);

@@ -12,19 +12,19 @@
 #include "benchmark_cli.h"
 #include "benchmark_scenes.h"
 
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <string>
 
-using namespace veloxbench;
+using namespace manivectabench;
 
 namespace {
 
 /// Run one broadphase-focused case at a given body count.
 BenchResult runBroadphase(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::sphereRain(world, bodyCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "broadphase/sphere_rain_" + std::to_string(bodyCount);
@@ -49,9 +49,9 @@ BenchResult runBroadphase(const Options& opts, int bodyCount) {
 /// almost no overlapping pairs, so broadPhaseMs is dominated by the AABB tree
 /// update rather than pair emission.
 BenchResult runStaticField(const Options& opts, int bodyCount) {
-    velox::World world(velox::BackendType::Cpu);
+    manivecta::World world(manivecta::BackendType::Cpu);
     scenes::staticField(world, bodyCount);
-    velox::WorldSnapshot baseline = world.saveSnapshot();
+    manivecta::WorldSnapshot baseline = world.saveSnapshot();
 
     BenchConfig config;
     config.name = "broadphase/static_field_" + std::to_string(bodyCount);

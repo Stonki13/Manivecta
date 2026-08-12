@@ -13,7 +13,7 @@
 //
 // The simulation runs on a fixed 60 FPS timestep and prints an ASCII side
 // view every half second so the swinging chain is visible in the console.
-#include <velox/velox.h>
+#include <manivecta/manivecta.h>
 
 #include <cmath>
 #include <cstdio>
@@ -22,7 +22,7 @@
 
 namespace {
 
-using namespace velox;
+using namespace manivecta;
 
 bool finite(Vec3 v) {
     return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);

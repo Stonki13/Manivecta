@@ -1,6 +1,6 @@
 # Continuous Collision Detection (CCD)
 
-Velox implements continuous collision detection to prevent **tunneling** — the
+Manivecta implements continuous collision detection to prevent **tunneling** — the
 failure mode where a fast-moving body passes entirely through a thin obstacle
 between discrete simulation steps. CCD computes the exact **time of impact
 (TOI)** within a timestep and schedules collision response at that instant.
@@ -32,7 +32,7 @@ between discrete simulation steps. CCD computes the exact **time of impact
 ## Swept Volume Computation
 
 The first CCD stage computes a **swept volume** — the region of space a shape
-occupies during its entire trajectory over `[0, dt]`. Velox uses conservative
+occupies during its entire trajectory over `[0, dt]`. Manivecta uses conservative
 axis-aligned bounding boxes (AABBs) for broad-phase pruning.
 
 ### Linear Sweep
@@ -102,7 +102,7 @@ equals the contact threshold.
 ## Rotational CCD
 
 Standard CCD only considers linear motion, which fails for spinning objects
-whose extremal points sweep arcs. Velox's rotational CCD:
+whose extremal points sweep arcs. Manivecta's rotational CCD:
 
 1. Computes `angularSweepAngle = |ω| × dt` for each body.
 2. Inflates the swept AABB by `boundingRadius × angularSweepAngle`.
@@ -199,7 +199,7 @@ world.setCcdTuning(bodyId, tuning);
 ## Multi-TOI Event Scheduling
 
 When multiple collisions occur within a single timestep (e.g., a ball bouncing
-between two walls), Velox uses a **multi-TOI event scheduler**:
+between two walls), Manivecta uses a **multi-TOI event scheduler**:
 
 1. **Collect**: find TOI for all eligible high-quality body pairs.
 2. **Sort**: order events chronologically (ties broken by body index).

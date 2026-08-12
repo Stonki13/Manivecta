@@ -7,7 +7,7 @@ Eliminate per-substep host-device data transfers by keeping body state, contact 
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 
 enum class GPUResidentMode : uint8_t {
     Disabled = 0,       // current behavior: copy per substep
@@ -20,12 +20,12 @@ public:
     void setGPUResidentMode(GPUResidentMode mode);
 };
 
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures
 
-- `GPUResidentMode` enum — new, lives in `include/velox/world.h`.
+- `GPUResidentMode` enum — new, lives in `include/Manivecta/world.h`.
 - `World::gpuResidentMode_` member — added to World.
 - New CUDA buffer objects: device-side body array, contact array, joint array that persist across substeps.
 
@@ -64,7 +64,7 @@ public:
 
 ## Files
 
-- `include/velox/world.h` — add GPUResidentMode enum and accessor methods
+- `include/Manivecta/world.h` — add GPUResidentMode enum and accessor methods
 - `src/backend_cuda.cu` — implement resident buffer management, multi-substep kernel launches
 - `cmake/cuda.cmake` — document CUDA residency requirements (new file)
 
@@ -87,4 +87,4 @@ public:
 
 - Resident buffers consume GPU memory proportional to the maximum scene size. For scenes with highly variable body counts (e.g., particle effects), this can waste VRAM. Must document the memory overhead and provide a max-body-count configuration.
 - CUDA Graph capture has limitations: certain kernel launches (e.g., those with dynamic memory allocation) cannot be captured. The resident path must avoid dynamic allocations during the graph-captured region.
-- Debugging GPU-resident simulations is harder because state inspection requires device-to-host downloads at arbitrary points. Must provide a `VELOX_DEBUG_RESIDENT` flag that forces per-substep copies for debugging.
+- Debugging GPU-resident simulations is harder because state inspection requires device-to-host downloads at arbitrary points. Must provide a `MANIVECTA_DEBUG_RESIDENT` flag that forces per-substep copies for debugging.

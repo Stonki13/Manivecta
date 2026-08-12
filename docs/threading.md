@@ -27,8 +27,8 @@ for the frame-boundary contract.
 Use `ThreadSafetyPolicy::Concurrent` before handing a world to worker code:
 
 ```cpp
-velox::World world;
-world.setThreadSafetyPolicy(velox::ThreadSafetyPolicy::Concurrent);
+manivecta::World world;
+world.setThreadSafetyPolicy(manivecta::ThreadSafetyPolicy::Concurrent);
 
 // A worker may now call rayCast(), overlap*, *Cast(), bodyState(), and the
 // supported mutation methods while the owner thread calls step().
@@ -58,11 +58,11 @@ by ThreadSanitizer.
 World destruction and direct access through any borrowed reference always
 require external synchronization.
 
-## Thread-Safety Utilities (`<velox/thread_safety.h>`)
+## Thread-Safety Utilities (`<Manivecta/thread_safety.h>`)
 
-Velox ships a small, header-only concurrency toolkit for code that shares data
+Manivecta ships a small, header-only concurrency toolkit for code that shares data
 with a `World` or runs its own workers. It depends only on the C++17 standard
-library and is included by the `<velox/velox.h>` umbrella header.
+library and is included by the `<Manivecta/Manivecta.h>` umbrella header.
 
 ### Thread-safe wrapper types
 
@@ -75,7 +75,7 @@ library and is included by the `<velox/velox.h>` umbrella header.
 | `MutexGuarded<T>` | Bundles a value with the mutex that protects it. The value is reachable only through `lock()` (an RAII `LockedPtr`) or `withLock(fn)`, so the data and its lock cannot drift apart. |
 
 ```cpp
-velox::MutexGuarded<std::vector<velox::BodyId>> pending;
+manivecta::MutexGuarded<std::vector<manivecta::BodyId>> pending;
 pending.withLock([](auto& v) { v.push_back(id); });
 {
     auto locked = pending.lock(); // holds the lock for this scope
@@ -91,16 +91,16 @@ pending.withLock([](auto& v) { v.push_back(id); });
 | `MpmcQueue<T, Capacity>` | Lock-free, ABA-safe (Vyukov sequence counters); `Capacity` must be a power of two | Any number of producers and consumers. |
 
 Both are bounded fixed-capacity ring buffers; `tryPush`/`tryPop` return `false`
-when full/empty rather than blocking. Pair them with `velox::Backoff` to avoid
+when full/empty rather than blocking. Pair them with `manivecta::Backoff` to avoid
 spinning a core at 100% while waiting:
 
 ```cpp
-velox::SpscQueue<velox::BodyId, 1024> queue;
+manivecta::SpscQueue<manivecta::BodyId, 1024> queue;
 // producer
-while (!queue.tryPush(id)) velox::Backoff::cpuRelax();
+while (!queue.tryPush(id)) manivecta::Backoff::cpuRelax();
 // consumer
-velox::BodyId id;
-while (!queue.tryPop(id)) velox::Backoff::cpuRelax();
+manivecta::BodyId id;
+while (!queue.tryPop(id)) manivecta::Backoff::cpuRelax();
 ```
 
 ### Thread-local storage helpers
@@ -119,11 +119,11 @@ reuse it.
 ### Compile-time annotations
 
 The header also defines Clang Thread Safety Analysis macros
-(`VELOX_GUARDED_BY`, `VELOX_CAPABILITY`, `VELOX_REQUIRES`, …). They expand to
+(`MANIVECTA_GUARDED_BY`, `MANIVECTA_CAPABILITY`, `MANIVECTA_REQUIRES`, …). They expand to
 nothing unless a translation unit is compiled with `-Wthread-safety`, so they
-never change codegen or break a build on MSVC/GCC. Velox uses them internally
+never change codegen or break a build on MSVC/GCC. Manivecta uses them internally
 to document which lock guards which member (for example, the async-query
-bookkeeping in `World` is `VELOX_GUARDED_BY(asyncQueryMutex_)`). Enable
+bookkeeping in `World` is `MANIVECTA_GUARDED_BY(asyncQueryMutex_)`). Enable
 `-Wthread-safety` in your own build to have the compiler statically verify that
 guarded data is only touched while its lock is held.
 
@@ -153,13 +153,13 @@ guarded data is only touched while its lock is held.
    partially-solved state — it is safe even under `Strict`. Resolve results
    with `getAsyncResult()`.
 
-6. **Do not hold a Velox lock across your own blocking calls.** The world lock
+6. **Do not hold a Manivecta lock across your own blocking calls.** The world lock
    is reentrant only on the owner thread; a worker that blocks while holding
    query serialization can stall the owner's `step()`.
 
 7. **Match the queue to the producer/consumer shape.** One producer + one
    consumer → `SpscQueue`. Many of either → `MpmcQueue` (power-of-two
-   capacity). Always back off with `velox::Backoff` instead of a bare spin.
+   capacity). Always back off with `manivecta::Backoff` instead of a bare spin.
 
 8. **Keep per-thread counters off the shared cacheline.** Use
    `ThreadLocalAccumulator` for statistics each worker bumps every frame, and

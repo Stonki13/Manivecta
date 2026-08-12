@@ -1,6 +1,6 @@
 // manifold_clipping.h — Design sketch for Sutherland-Hodgman convex face clipping.
 // Self-contained: includes only what's needed for compilation in isolation.
-// TODO: integrate with velox::Vec3, velox::Convex, velox::MeshSoupView.
+// TODO: integrate with manivecta::Vec3, manivecta::Convex, manivecta::MeshSoupView.
 
 #pragma once
 
@@ -8,14 +8,14 @@
 #include <vector>
 #include <array>
 
-// Forward declarations — replace with #include "velox/backend.h" etc. when integrating.
-namespace velox {
+// Forward declarations — replace with #include "manivecta/backend.h" etc. when integrating.
+namespace manivecta {
     struct Vec3;
     struct Convex;
     struct MeshSoupView;
 }
 
-namespace velox {
+namespace manivecta {
 
 // A 2D point in the clipping plane (local 2D coordinates after projection).
 struct ClipPoint2D {
@@ -126,4 +126,4 @@ ClippedManifold GeneratePersistentManifold(
     const Vec3& penetrationPoint,     // deepest point on A's surface
     float gap);                       // signed distance at detection
 
-} // namespace velox
+} // namespace manivecta

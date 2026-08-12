@@ -1,10 +1,10 @@
 # Debugging and Debug Visualization
 
-Velox ships a renderer-agnostic debug-visualization pipeline so you can see
+Manivecta ships a renderer-agnostic debug-visualization pipeline so you can see
 exactly what the solver sees: collider wireframes, broad-phase AABBs, contact
 points and normals, joint anchors and axes, velocity and force vectors,
 per-body centers of mass, and solver-island coloring. Nothing here depends on a
-graphics API — Velox emits colored line segments, and you forward them to
+graphics API — Manivecta emits colored line segments, and you forward them to
 whatever renderer you already have (OpenGL, Vulkan, Dear ImGui, a software
 rasterizer, or a headless test harness).
 
@@ -13,28 +13,28 @@ There are two layers:
 - **`World::debugLines(std::vector<DebugLine>&, uint32_t flags)`** — fills a
   vector of `{a, b, color}` line segments for the requested layers. This is the
   low-level data source and needs no extra header.
-- **`#include <velox/debug_draw.h>`** — a small `DebugDraw` interface plus a
+- **`#include <manivecta/debug_draw.h>`** — a small `DebugDraw` interface plus a
   `drawWorld(draw, world)` bridge that feeds those line segments to your
   renderer. This is the recommended entry point.
 
 ## Quick start
 
 ```cpp
-#include <velox/debug_draw.h>
-#include <velox/velox.h>
+#include <manivecta/debug_draw.h>
+#include <manivecta/Manivecta.h>
 
-struct MyDraw : velox::DebugDraw {
-    void drawLine(velox::Vec3 a, velox::Vec3 b, uint32_t color) override {
+struct MyDraw : manivecta::DebugDraw {
+    void drawLine(manivecta::Vec3 a, manivecta::Vec3 b, uint32_t color) override {
         // Forward (a, b) and the 0xRRGGBBAA color to your renderer.
-        // velox::unpackDebugColor(color) splits it into r/g/b/a bytes.
+        // manivecta::unpackDebugColor(color) splits it into r/g/b/a bytes.
     }
 };
 
-velox::World world;
+manivecta::World world;
 // ... add bodies, joints ...
 
 MyDraw draw;
-draw.setFlags(velox::DebugDrawEverything);
+draw.setFlags(manivecta::DebugDrawEverything);
 
 while (running) {
     world.step(1.0f / 60.0f);
@@ -53,13 +53,13 @@ If you only want the raw data (e.g. to serialize or post-process), call
 `World::debugLines` directly:
 
 ```cpp
-std::vector<velox::DebugLine> lines;
-world.debugLines(lines, velox::DebugDrawShapes | velox::DebugDrawContacts);
+std::vector<manivecta::DebugLine> lines;
+world.debugLines(lines, manivecta::DebugDrawShapes | manivecta::DebugDrawContacts);
 ```
 
 ## Layer reference
 
-Each layer is an independent bit in `DebugDrawFlags` (`include/velox/world.h`).
+Each layer is an independent bit in `DebugDrawFlags` (`include/Manivecta/world.h`).
 Combine freely with bitwise OR.
 
 | Flag | What it draws | Color |
@@ -93,7 +93,7 @@ bounds grew — expected, but worth knowing when diagnosing "why is the broad ph
 doing so many tests?".
 
 **Contacts.** A cross marks the contact point; the arrow points along the contact
-normal (from body B toward body A). Velox uses *speculative* contacts, so you may
+normal (from body B toward body A). Manivecta uses *speculative* contacts, so you may
 see contacts slightly before bodies visibly touch — that is Predictive Contact
 Sweeping creating the constraint early, not a bug. The number of crosses matches
 `lastStepStats().generatedContacts`.
@@ -130,7 +130,7 @@ large islands that keep more of the scene awake than intended.
 Not every bug needs a window. `examples/debug_visualizer` implements `DebugDraw`
 without any renderer, renders each layer, and reports how many line segments each
 produced — returning non-zero if a layer that should have geometry comes back
-empty. It is wired into CTest as `velox.debug_visualizer`:
+empty. It is wired into CTest as `Manivecta.debug_visualizer`:
 
 ```bash
 cmake --build build --target debug_visualizer
@@ -143,7 +143,7 @@ scene, which is handy for auto-framing a camera.
 
 ## Interactive debugging with Dear ImGui
 
-`examples/imgui_debug_draw.h` provides `velox::ImGuiDebugDraw`, a `DebugDraw`
+`examples/imgui_debug_draw.h` provides `manivecta::ImGuiDebugDraw`, a `DebugDraw`
 implementation that rasterizes the line lists into an `ImDrawList` through a small
 software orbit camera — no GPU backend of its own. It is header-only and guarded
 by `__has_include(<imgui.h>)`, so it is inert in projects without ImGui.
@@ -153,17 +153,17 @@ Inside your frame, after `world.step()`:
 ```cpp
 #include "imgui_debug_draw.h"
 
-static velox::ImGuiDebugDraw draw;
+static manivecta::ImGuiDebugDraw draw;
 draw.camera.target   = {0, 1, 0};
 draw.camera.distance = 12.0f;
-draw.setFlags(velox::DebugDrawEverything);
+draw.setFlags(manivecta::DebugDrawEverything);
 
 // Drive the camera from input however you like:
 draw.camera.yaw   += io.MouseDelta.x * 0.005f;
 draw.camera.pitch += io.MouseDelta.y * 0.005f;
 
 draw.begin(ImGui::GetBackgroundDrawList(), io.DisplaySize);
-velox::drawWorld(draw, world);
+manivecta::drawWorld(draw, world);
 draw.end();
 ```
 
@@ -171,7 +171,7 @@ draw.end();
 is **off by default** so the core build never depends on ImGui; enable it with:
 
 ```bash
-cmake -S . -B build -DVELOX_BUILD_IMGUI_EXAMPLE=ON -DCMAKE_PREFIX_PATH=<imgui-install>
+cmake -S . -B build -DMANIVECTA_BUILD_IMGUI_EXAMPLE=ON -DCMAKE_PREFIX_PATH=<imgui-install>
 ```
 
 If ImGui is not found, the example still builds as a dependency-free stub that
@@ -187,9 +187,9 @@ prints setup instructions.
 - **Too many lines?** Static meshes draw every triangle. Combine
   `DebugDrawShapes` selectively, or drop `DebugDrawAabbs`/mesh-heavy scenes when
   profiling renderer throughput rather than physics.
-- **Colors.** All colors are packed `0xRRGGBBAA`. Use `velox::unpackDebugColor`
-  (bytes) or `velox::unpackDebugColorF` (normalized floats) to map them to your
-  vertex format; `velox::debugColor(r, g, b, a)` packs your own.
+- **Colors.** All colors are packed `0xRRGGBBAA`. Use `manivecta::unpackDebugColor`
+  (bytes) or `manivecta::unpackDebugColorF` (normalized floats) to map them to your
+  vertex format; `manivecta::debugColor(r, g, b, a)` packs your own.
 - **Thread safety.** `debugLines` takes the world's query lock, so it is safe to
   call from a render thread under the `Relaxed`/`Concurrent` thread-safety
   policies, but not concurrently with `step()` under the default `Strict` policy.

@@ -7,7 +7,7 @@ Add a dedicated geometry fuzzer that generates random degenerate shapes (near-co
 ## Public API
 
 ```cpp
-namespace velox {
+namespace manivecta {
 namespace fuzz {
 
 // Fuzz configuration: controls the distribution and constraints of generated shapes.
@@ -50,7 +50,7 @@ struct SoakScene {
 SoakScene generateSoakScene(int bodyCount, float scale);
 
 } // namespace fuzz
-} // namespace velox
+} // namespace manivecta
 ```
 
 ## Data structures

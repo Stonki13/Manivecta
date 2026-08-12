@@ -1,6 +1,6 @@
 // articulation.h — Design sketch for reduced-coordinate articulated bodies.
 // Self-contained: includes only what's needed for compilation in isolation.
-// TODO: integrate with velox::World, velox::BodyId, velox::JointId, velox::Vec3, velox::Quat.
+// TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::JointId, manivecta::Vec3, manivecta::Quat.
 
 #pragma once
 
@@ -9,8 +9,8 @@
 #include <array>
 #include <functional>
 
-// Forward declarations — replace with #include "velox/world.h" etc. when integrating.
-namespace velox {
+// Forward declarations — replace with #include "manivecta/world.h" etc. when integrating.
+namespace manivecta {
     struct Vec3;
     struct Quat;
     class World;
@@ -18,7 +18,7 @@ namespace velox {
     using JointId = uint64_t;
 }
 
-namespace velox {
+namespace manivecta {
 
 // A single degree of freedom in an articulated body. Each DOF has a coordinate
 // (position), velocity, and optionally a motor force/torque applied to it.
@@ -159,4 +159,4 @@ public:
                                                 const std::vector<JointDesc>& joints);
 };
 
-} // namespace velox
+} // namespace manivecta

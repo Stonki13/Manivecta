@@ -1,6 +1,6 @@
 #include "doctest.h"
-#include <velox/arena.h>
-#include <velox/velox.h>
+#include <manivecta/arena.h>
+#include <manivecta/manivecta.h>
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
@@ -8,7 +8,7 @@
 #include <thread>
 #include <vector>
 
-using namespace velox;
+using namespace manivecta;
 
 TEST_CASE("ArenaAllocator basic allocation") {
     ArenaAllocator arena(1024);

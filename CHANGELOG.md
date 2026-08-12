@@ -1,8 +1,67 @@
 # Changelog
 
-All notable changes to Velox are documented here. The project follows
+All notable changes to Manivecta are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is
 frozen for backward compatibility. Breaking changes require a major version bump.
+
+## [2.0.0]
+
+### Changed — project renamed from Velox to Manivecta (BREAKING)
+
+The project is now **Manivecta**. This is a source-breaking change for every
+existing consumer; nothing else in this release removes or alters behaviour.
+
+Migration — mechanical, and a case-sensitive find/replace covers almost all of it:
+
+| Before | After |
+|---|---|
+| `#include <velox/velox.h>` | `#include <manivecta/manivecta.h>` |
+| `#include <velox/…>` | `#include <manivecta/…>` |
+| `namespace velox` / `velox::` | `namespace manivecta` / `manivecta::` |
+| `velox_World`, `velox_Vec3`, `velox_World_Create`, … | `manivecta_World`, `manivecta_Vec3`, `manivecta_World_Create`, … |
+| `VELOX_BACKEND_CPU`, `VELOX_SHAPE_SPHERE`, … | `MANIVECTA_BACKEND_CPU`, `MANIVECTA_SHAPE_SPHERE`, … |
+| `VELOX_HAS_CUDA`, `VELOX_API`, `VELOX_HD` | `MANIVECTA_HAS_CUDA`, `MANIVECTA_API`, `MANIVECTA_HD` |
+| `find_package(Velox)` / `velox::velox` | `find_package(Manivecta)` / `manivecta::manivecta` |
+| `-DVELOX_ENABLE_CUDA=…`, `-DVELOX_BUILD_…` | `-DMANIVECTA_ENABLE_CUDA=…`, `-DMANIVECTA_BUILD_…` |
+
+The C API keeps its two-case convention: lowercase `manivecta_` for types and
+functions, uppercase `MANIVECTA_` for macros and enum constants.
+
+No compatibility shims are provided — the old names are gone rather than
+deprecated, which is why this is a major version bump.
+
+### Fixed — resting contact regression (bodies sank through surfaces)
+
+Three defects introduced in "10 novel features, realistic vehicle physics,
+sandbox visuals, AI/ML design" are fixed. Symptom: a radius-0.5 sphere resting
+on a ground plane settled at y=0.339 instead of y=0.500, and the soak test
+reported bodies falling through the floor. 9 CTest suites and 13 stress checks
+were failing; all now pass (58/58).
+
+- **Adaptive time stepping** — bodies were assigned an integration rate from
+  their speed, so a body at rest integrated only once every 8 substeps while
+  the contact solver ran every substep. Penetration could never be resolved,
+  and the failure was self-reinforcing (a sunk body is slow, and a slow body
+  stops integrating). Now **disabled by default**; opt in with
+  `World::setEnableAdaptiveTimeStepping(true)`.
+- **Predictive contacts** — contacts carried forward with the narrow phase
+  skipped re-derived `bias0` and their local anchors inconsistently, corrupting
+  the solver's live-gap term. Now **disabled by default**; opt in with
+  `World::setEnablePredictiveContacts(true)`.
+- **Vehicle suspension damping** — the compression/rebound conditional was
+  inverted (the suspension "down" vector points downward, so a positive
+  compression rate is extension, not compression), applying compression damping
+  during rebound and vice versa. This caused oscillation and the vehicle
+  "static hang: no lateral drift" failure.
+
+Both performance features are retained behind their flags rather than removed,
+so they can be corrected and re-enabled later.
+
+### Fixed — UTF-8 BOMs in source files
+
+250 tracked files had acquired a UTF-8 BOM. GLSL forbids any token before
+`#version`, so `glslc` rejected the compute shaders and the build failed; BOMs
+in `.github/workflows/*.yml` can also break YAML parsing. All stripped.
 
 ## [Unreleased]
 
@@ -95,7 +154,7 @@ frozen for backward compatibility. Breaking changes require a major version bump
 
 ### Added
 
-- **C API wrapper** (`include/velox/velox_c.h`) for C-compatible FFI integrations.
+- **C API wrapper** (`include/Manivecta/MANIVECTA_c.h`) for C-compatible FFI integrations.
 - Recording and replay exposed through the C API.
 - C API coverage for joints, motors, character control, vehicles, and ragdolls.
 
@@ -126,7 +185,7 @@ frozen for backward compatibility. Breaking changes require a major version bump
 - `enableSleep` and `fixedRotation` flags on `Body` struct, respected by the solver.
 - `TaskSystem` interface for external task system injection (game engine job schedulers).
 - `BodyEvent` struct and `World::bodyEvents()` for body lifecycle tracking (Moved events).
-- `VELOX_API` symbol visibility macro for shared library builds (dllexport/dllimport/visibility).
+- `MANIVECTA_API` symbol visibility macro for shared library builds (dllexport/dllimport/visibility).
 - `alignas(64)` on `Body` and `Contact` structs for cache-line alignment.
 - Benchmark regression detection script (`scripts/benchmark_regression.py`).
 - Unit tests for World API (body creation, removal, property setters, snapshot, explosion),
@@ -155,8 +214,8 @@ frozen for backward compatibility. Breaking changes require a major version bump
 
 ### Added
 
-- Public version constants and `velox::versionString()`.
-- `VELOX_DEPRECATED(message)` for source-compatible API transitions.
+- Public version constants and `manivecta::versionString()`.
+- `MANIVECTA_DEPRECATED(message)` for source-compatible API transitions.
 - Opt-in strict CPU determinism mode and cross-platform trace CI.
 
 ### Changed
