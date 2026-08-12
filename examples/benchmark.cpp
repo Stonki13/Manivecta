@@ -1,4 +1,4 @@
-﻿// Manivecta benchmark: CPU vs CUDA backend on three scenes.
+// Manivecta benchmark: CPU vs CUDA backend on three scenes.
 //   A) N-sphere rain into a walled floor (dense dynamic-dynamic contact)
 //   B) sphere rain onto a procedurally bumpy triangle-mesh terrain (BVH)
 //   C) independent distance constraints (joint solver throughput)

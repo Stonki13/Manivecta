@@ -1,4 +1,4 @@
-﻿#include "manivecta/serialization_v2.h"
+#include "manivecta/serialization_v2.h"
 #include "manivecta/serialization.h" // V1 compat: serializeWorld / deserializeWorld
 
 #include <algorithm>

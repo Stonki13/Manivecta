@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /**
  * @file softbody.h
  * @brief XPBD soft-body solver: cloth and deformable volumetric primitives.

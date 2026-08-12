@@ -1,4 +1,4 @@
-﻿# 19 — Extra Shapes
+# 19 — Extra Shapes
 
 ## Goal
 

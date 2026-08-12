@@ -1,4 +1,4 @@
-﻿# PROTO01 - Persistent Contact Manifolds: Review Status
+# PROTO01 - Persistent Contact Manifolds: Review Status
 
 ## Status
 

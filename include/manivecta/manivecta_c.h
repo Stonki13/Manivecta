@@ -1,4 +1,4 @@
-﻿#ifndef MANIVECTA_C_H
+#ifndef MANIVECTA_C_H
 #define MANIVECTA_C_H
 
 #include <stdint.h>

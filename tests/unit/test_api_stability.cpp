@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file test_api_stability.cpp
  * @brief Unit tests for API version macros, ABI layout guarantees, the
  *        stable C API vtable, and deprecation infrastructure.

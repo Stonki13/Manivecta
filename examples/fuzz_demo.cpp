@@ -1,4 +1,4 @@
-﻿// Randomized property fuzzing and long-duration soak testing.
+// Randomized property fuzzing and long-duration soak testing.
 //
 //   fuzz_demo [scenes] [seed]   — randomized scenes, invariant checks
 //   fuzz_demo soak [steps]      — one dense scene stepped for a long time

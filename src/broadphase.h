@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "aabb_tree.h"
 #include "manivecta/body.h"
 

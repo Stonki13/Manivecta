@@ -1,4 +1,4 @@
-﻿# Thread-Safety Contract Notes
+# Thread-Safety Contract Notes
 
 ## Design
 

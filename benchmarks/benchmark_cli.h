@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Shared command-line handling and output dispatch for the benchmark suite.
 //
 // Every benchmark_*.cpp program parses its argv through Options::parse so the

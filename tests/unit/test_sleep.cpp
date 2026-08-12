@@ -1,4 +1,4 @@
-﻿#include "doctest.h"
+#include "doctest.h"
 #include <manivecta/manivecta.h>
 #include <chrono>
 #include <cmath>

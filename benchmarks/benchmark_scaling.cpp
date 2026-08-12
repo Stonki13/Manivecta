@@ -1,4 +1,4 @@
-﻿// Scaling benchmark.
+// Scaling benchmark.
 //
 // Measures whole-step wall time (StepStats::totalMs) as the body count grows,
 // producing the data behind the scaling curves in docs/performance.md. The

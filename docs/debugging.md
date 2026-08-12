@@ -1,4 +1,4 @@
-﻿# Debugging and Debug Visualization
+# Debugging and Debug Visualization
 
 Manivecta ships a renderer-agnostic debug-visualization pipeline so you can see
 exactly what the solver sees: collider wireframes, broad-phase AABBs, contact

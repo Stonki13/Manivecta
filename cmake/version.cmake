@@ -1,4 +1,4 @@
-﻿function(MANIVECTA_read_version header output)
+function(MANIVECTA_read_version header output)
     file(READ "${header}" contents)
     foreach(component Major Minor Patch)
         string(REGEX MATCH "kVersion${component} = ([0-9]+)" match "${contents}")

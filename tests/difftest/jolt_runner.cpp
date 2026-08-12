@@ -1,4 +1,4 @@
-﻿#include "diff_test.h"
+#include "diff_test.h"
 
 // Jolt execution of the shared scene descriptors. Boilerplate follows Jolt's
 // HelloWorld sample: two broad-phase layers (static / moving).

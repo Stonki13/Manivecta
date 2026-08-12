@@ -1,4 +1,4 @@
-﻿# Contributing To Manivecta
+# Contributing To Manivecta
 
 Use a focused branch and keep commits narrowly scoped. Do not weaken or remove
 an existing test to make a change pass.

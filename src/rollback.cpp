@@ -1,4 +1,4 @@
-﻿#include "manivecta/rollback.h"
+#include "manivecta/rollback.h"
 #include "manivecta/error.h"
 
 #include <cstring>

@@ -1,4 +1,4 @@
-﻿# Manivecta Concepts
+# Manivecta Concepts
 
 ## Predictive Contact Sweeping
 

@@ -1,4 +1,4 @@
-﻿# 14 — Joint Completeness
+# 14 — Joint Completeness
 
 ## Goal
 

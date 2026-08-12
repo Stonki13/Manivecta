@@ -1,4 +1,4 @@
-﻿# vcpkg port for Manivecta. Together with the sibling vcpkg.json this directory is a
+# vcpkg port for Manivecta. Together with the sibling vcpkg.json this directory is a
 # valid overlay/registry port: `vcpkg install manivecta --overlay-ports=<this dir>`
 # builds and installs the library, public headers, and the CMake package config
 # consumed via find_package(Manivecta).

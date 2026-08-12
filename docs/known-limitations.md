@@ -1,4 +1,4 @@
-﻿# Known Limitations
+# Known Limitations
 
 Honest, current gaps and caveats — collected here so they don't have to be
 rediscovered per issue. If something you hit isn't listed, it's either not

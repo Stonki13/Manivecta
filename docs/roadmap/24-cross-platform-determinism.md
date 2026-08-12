@@ -1,4 +1,4 @@
-﻿# 24 — Cross-Platform Determinism
+# 24 — Cross-Platform Determinism
 
 ## Goal
 

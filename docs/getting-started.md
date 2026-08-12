@@ -1,4 +1,4 @@
-﻿# Getting Started
+# Getting Started
 
 Manivecta is a C++17 rigid-body physics library. A `World` owns every body,
 joint, collision cache, and snapshot created through it. Keep its handles in

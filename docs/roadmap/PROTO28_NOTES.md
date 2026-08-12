@@ -1,4 +1,4 @@
-﻿# Release Automation Notes
+# Release Automation Notes
 
 ## Design
 

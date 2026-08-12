@@ -1,4 +1,4 @@
-﻿#include "manivecta/world.h"
+#include "manivecta/world.h"
 #include "manivecta/profiler.h"
 #include "broadphase.h"
 #include "geometry_diagnostics.h"

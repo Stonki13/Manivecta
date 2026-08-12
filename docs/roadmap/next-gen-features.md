@@ -1,4 +1,4 @@
-﻿# Manivecta Next-Gen Feature Roadmap
+# Manivecta Next-Gen Feature Roadmap
 
 **Status:** DRAFT — pending AI/ML fork design agent
 **Date:** 2026-07-25

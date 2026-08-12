@@ -1,4 +1,4 @@
-﻿# Manivecta Roadmap — Master Index
+# Manivecta Roadmap — Master Index
 
 Production-readiness layout for Manivecta, a C++17 rigid-body physics engine with GPU acceleration. Each item below has a detail file describing the public API, data structures, algorithm, affected files, tests, acceptance criteria, size estimate, and risks.
 

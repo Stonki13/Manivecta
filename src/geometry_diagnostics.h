@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "manivecta/world.h"
 #include <cmath>

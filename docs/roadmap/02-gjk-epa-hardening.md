@@ -1,4 +1,4 @@
-﻿# 02 — GJK/EPA Hardening
+# 02 — GJK/EPA Hardening
 
 ## Goal
 

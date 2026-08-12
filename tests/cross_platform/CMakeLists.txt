@@ -1,4 +1,4 @@
-﻿# Cross-platform test suite for manivecta.
+# Cross-platform test suite for manivecta.
 #
 # These tests verify bitwise determinism, floating-point consistency,
 # endianness portability, and struct alignment across all supported

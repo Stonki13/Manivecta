@@ -1,4 +1,4 @@
-﻿# 08 — Differential Testing
+# 08 — Differential Testing
 
 ## Goal
 

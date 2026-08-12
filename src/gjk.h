@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "manivecta/backend.h"
 #include "manivecta/simd.h"
 

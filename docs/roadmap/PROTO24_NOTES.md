@@ -1,4 +1,4 @@
-﻿# PROTO24 - Cross-Platform Determinism: Foundation Status
+# PROTO24 - Cross-Platform Determinism: Foundation Status
 
 ## Status
 

@@ -1,4 +1,4 @@
-﻿# Batched Async Query Notes
+# Batched Async Query Notes
 
 ## Design
 

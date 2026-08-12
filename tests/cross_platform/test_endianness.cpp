@@ -1,4 +1,4 @@
-﻿// Cross-platform endianness and serialization tests for Manivecta.
+// Cross-platform endianness and serialization tests for Manivecta.
 //
 // Verifies that the serialization format is portable across little-endian
 // and big-endian platforms. All modern targets (x86_64, ARM64) are

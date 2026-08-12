@@ -1,4 +1,4 @@
-﻿#include <manivecta/manivecta.h>
+#include <manivecta/manivecta.h>
 
 #include <cstdio>
 #include <cstdint>

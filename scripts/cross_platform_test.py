@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Cross-platform test runner and determinism comparator for Velox.
 
 Runs the cross-platform test suite on the local machine, collects

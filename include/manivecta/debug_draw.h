@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Renderer-agnostic debug visualization for Manivecta.
 //
 // World::debugLines() turns the simulation state into colored line lists for a

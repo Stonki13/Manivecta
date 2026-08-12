@@ -1,4 +1,4 @@
-﻿// water.cpp — buoyancy, drag, and a surface current.
+// water.cpp — buoyancy, drag, and a surface current.
 //
 // Physics demonstrated:
 //   * Manivecta has no built-in fluid, so water is modeled with per-body forces

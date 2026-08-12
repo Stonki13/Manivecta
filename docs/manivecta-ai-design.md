@@ -1,4 +1,4 @@
-﻿# Manivecta AI — Design Document
+# Manivecta AI — Design Document
 
 **Differentiable Physics Engine for AI/ML**
 Fork of Manivecta 1.0.0 (C++17 rigid body engine with CUDA/Vulkan backends)

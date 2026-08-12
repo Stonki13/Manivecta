@@ -1,4 +1,4 @@
-﻿# Packaging And Releases
+# Packaging And Releases
 
 Manivecta installs a standard CMake package named `Manivecta`:
 

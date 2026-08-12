@@ -1,4 +1,4 @@
-﻿// vehicle.h — Design sketch for raycast vehicle model with suspension and drivetrain.
+// vehicle.h — Design sketch for raycast vehicle model with suspension and drivetrain.
 // Self-contained: includes only what's needed for compilation in isolation.
 // TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::Vec3, manivecta::Quat.
 //

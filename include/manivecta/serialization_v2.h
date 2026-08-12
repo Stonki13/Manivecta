@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Serialization V2 — production-grade scene persistence for Manivecta.
 //
 // Improvements over the V1 format (serialization.h):

@@ -1,4 +1,4 @@
-﻿# 23 — Performance Telemetry
+# 23 — Performance Telemetry
 
 ## Goal
 

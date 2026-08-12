@@ -1,4 +1,4 @@
-﻿#include "diff_test.h"
+#include "diff_test.h"
 
 #include <cmath>
 #include <cstdio>

@@ -1,4 +1,4 @@
-﻿# 29 — Community Infrastructure
+# 29 — Community Infrastructure
 
 ## Goal
 

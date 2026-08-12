@@ -1,4 +1,4 @@
-﻿#include "narrowphase.h"
+#include "narrowphase.h"
 #include "manivecta/arena.h"
 #include "manivecta/profiler.h"
 #include "manivecta/simd.h"

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Affine Body Dynamics (Feature 5): 12-DOF affine transform representation
 // with orthogonality projection for intersection-free, jitter-free simulation.
 //

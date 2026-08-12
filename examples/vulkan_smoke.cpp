@@ -1,4 +1,4 @@
-﻿// Smoke + parity test for the cross-vendor Vulkan compute backend.
+// Smoke + parity test for the cross-vendor Vulkan compute backend.
 // Runs the same scene on BackendType::Cpu and BackendType::Vulkan and
 // compares final state within a behavioral tolerance: the Vulkan backend
 // solves contacts in graph-colored order on the GPU while the CPU reference

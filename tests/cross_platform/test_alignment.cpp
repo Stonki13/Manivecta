@@ -1,4 +1,4 @@
-﻿// Cross-platform struct alignment and layout tests for Manivecta.
+// Cross-platform struct alignment and layout tests for Manivecta.
 //
 // Verifies that critical data structures have consistent size, alignment,
 // and field offsets across all supported platforms and compilers. This is

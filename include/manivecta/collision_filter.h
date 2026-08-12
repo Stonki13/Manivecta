@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "body.h"
 #include <cstdint>
 #include <functional>

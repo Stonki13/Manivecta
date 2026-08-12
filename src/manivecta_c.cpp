@@ -1,4 +1,4 @@
-﻿#include <manivecta/manivecta_c.h>
+#include <manivecta/manivecta_c.h>
 #include "manivecta/manivecta.h"
 #include <new>
 

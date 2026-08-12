@@ -1,4 +1,4 @@
-﻿# Continuous Collision Detection (CCD)
+# Continuous Collision Detection (CCD)
 
 Manivecta implements continuous collision detection to prevent **tunneling** — the
 failure mode where a fast-moving body passes entirely through a thin obstacle

@@ -1,4 +1,4 @@
-﻿# 17 — Runtime Collider Mutation
+# 17 — Runtime Collider Mutation
 
 ## Goal
 

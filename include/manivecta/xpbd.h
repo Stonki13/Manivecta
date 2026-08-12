@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Multigrid-Accelerated XPBD Unified Solver (Feature 8): a single constraint
 // solver for rigid bodies, soft bodies, cloth, and fluids using XPBD with
 // algebraic multigrid (AMG) acceleration.

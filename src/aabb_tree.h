@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "manivecta/math.h"
 #include <cstdint>
 #include <vector>

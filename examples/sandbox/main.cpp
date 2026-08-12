@@ -1,4 +1,4 @@
-﻿#include "input.h"
+#include "input.h"
 #include "renderer.h"
 #include "window.h"
 

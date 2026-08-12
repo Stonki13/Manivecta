@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to Manivecta are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is

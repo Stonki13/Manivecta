@@ -1,4 +1,4 @@
-﻿// Stress tests for Predictive Contact Sweeping — each case targets a classic
+// Stress tests for Predictive Contact Sweeping — each case targets a classic
 // CCD failure mode. Exits nonzero if any invariant is violated.
 #include <manivecta/manivecta.h>
 #include "../src/gjk.h"

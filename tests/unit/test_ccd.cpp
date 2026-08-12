@@ -1,4 +1,4 @@
-﻿#include "doctest.h"
+#include "doctest.h"
 #include "manivecta/ccd.h"
 #include "manivecta/math.h"
 

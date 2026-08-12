@@ -1,4 +1,4 @@
-﻿// manifold_clipping.h — Design sketch for Sutherland-Hodgman convex face clipping.
+// manifold_clipping.h — Design sketch for Sutherland-Hodgman convex face clipping.
 // Self-contained: includes only what's needed for compilation in isolation.
 // TODO: integrate with manivecta::Vec3, manivecta::Convex, manivecta::MeshSoupView.
 

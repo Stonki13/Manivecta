@@ -1,4 +1,4 @@
-﻿# Collision Filtering
+# Collision Filtering
 
 Manivecta provides a flexible, three-tier collision filtering system that controls which body pairs generate contacts. Filtering is evaluated in a fixed priority order:
 

@@ -1,4 +1,4 @@
-﻿# 28 — Release Automation
+# 28 — Release Automation
 
 ## Goal
 

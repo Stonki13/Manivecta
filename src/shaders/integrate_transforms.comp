@@ -1,4 +1,4 @@
-﻿#version 450
+#version 450
 // Position/orientation integration for the fused Vulkan substep loop
 // (VulkanBackend::advanceSubsteps). Ports Body::advanceTransform's ISOTROPIC
 // path only (position advance + the simple quaternion exponential-map

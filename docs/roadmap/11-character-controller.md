@@ -1,4 +1,4 @@
-﻿# 11 — Character Controller
+# 11 — Character Controller
 
 ## Goal
 

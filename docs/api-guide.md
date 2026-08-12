@@ -1,4 +1,4 @@
-﻿# Manivecta API Guide
+# Manivecta API Guide
 
 A task-oriented companion to the generated [API reference](api-reference/html/index.html).
 This guide shows *how* to use the public API effectively; the Doxygen reference

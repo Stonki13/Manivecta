@@ -1,4 +1,4 @@
-﻿// CUDA backend: integration and the full narrow phase (GJK, manifolds, mesh
+// CUDA backend: integration and the full narrow phase (GJK, manifolds, mesh
 // BVH traversal) run on the GPU via the same MANIVECTA_HD code the CPU uses.
 // Contact and supported joint constraints use graph-colored device passes;
 // small or unsupported joint workloads retain the lower-latency CPU path.

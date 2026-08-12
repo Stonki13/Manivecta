@@ -1,4 +1,4 @@
-﻿name: CUDA hardware validation
+name: CUDA hardware validation
 
 on:
   workflow_dispatch:

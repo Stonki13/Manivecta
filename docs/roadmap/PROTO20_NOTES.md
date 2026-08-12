@@ -1,4 +1,4 @@
-﻿# PROTO20 - Parallel Island Solving: Review Status
+# PROTO20 - Parallel Island Solving: Review Status
 
 ## Status
 

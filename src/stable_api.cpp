@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file stable_api.cpp
  * @brief Implementation of the versioned stable C API (manivecta_Api_Init, etc.).
  */

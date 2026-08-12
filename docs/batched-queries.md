@@ -1,4 +1,4 @@
-﻿# Batched and Async Queries
+# Batched and Async Queries
 
 `World::batchQueries()` evaluates a list of value-owned `QueryDesc` requests
 against one locked World state and returns results in the same order. A bad

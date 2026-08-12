@@ -1,4 +1,4 @@
-﻿# 10 — Real-Workload Scene
+# 10 — Real-Workload Scene
 
 ## Goal
 

@@ -1,4 +1,4 @@
-﻿// Serialization (roadmap 18) verification: bitwise round trip, resume
+// Serialization (roadmap 18) verification: bitwise round trip, resume
 // determinism, container pack/unpack, version rejection, and replay
 // verification incl. tamper detection.
 #include <manivecta/manivecta.h>

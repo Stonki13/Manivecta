@@ -1,4 +1,4 @@
-﻿#include "manivecta/ragdoll.h"
+#include "manivecta/ragdoll.h"
 
 #include <cmath>
 #include <mutex>

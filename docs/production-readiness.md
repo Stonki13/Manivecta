@@ -1,4 +1,4 @@
-﻿# Production Readiness
+# Production Readiness
 
 Manivecta 1.x is released only after the repository gates below are green. These
 gates are intentionally split between portable hosted CI and hardware-backed

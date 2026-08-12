@@ -1,4 +1,4 @@
-﻿#include "manivecta/vehicle.h"
+#include "manivecta/vehicle.h"
 
 #include <algorithm>
 #include <cmath>

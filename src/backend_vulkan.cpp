@@ -1,4 +1,4 @@
-﻿// Vulkan compute backend: cross-vendor GPU acceleration (NVIDIA, AMD, Intel —
+// Vulkan compute backend: cross-vendor GPU acceleration (NVIDIA, AMD, Intel —
 // any driver exposing a Vulkan 1.1 compute queue), complementing the
 // NVIDIA-only CUDA backend.
 //

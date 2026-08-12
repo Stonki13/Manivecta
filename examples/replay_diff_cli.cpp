@@ -1,4 +1,4 @@
-﻿// replay_diff_cli: a standalone tool for the deterministic-multiplayer
+// replay_diff_cli: a standalone tool for the deterministic-multiplayer
 // debugging workflow this plan targets -- given two recorded ReplayRecording
 // traces of the same nominal simulation (e.g. a client's predicted history
 // and the server's authoritative one, or the same replay re-run on two

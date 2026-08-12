@@ -1,4 +1,4 @@
-﻿// character_controller.h — Design sketch for capsule sweep-and-slide character controller.
+// character_controller.h — Design sketch for capsule sweep-and-slide character controller.
 // Self-contained: includes only what's needed for compilation in isolation.
 // TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::Vec3, manivecta::Quat.
 //

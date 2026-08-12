@@ -1,4 +1,4 @@
-﻿# PROTO08 - Differential Testing vs Jolt: Review Status
+# PROTO08 - Differential Testing vs Jolt: Review Status
 
 ## Status
 

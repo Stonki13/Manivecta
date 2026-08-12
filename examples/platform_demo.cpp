@@ -1,4 +1,4 @@
-﻿#include <manivecta/platform.h>
+#include <manivecta/platform.h>
 
 #include <cstdio>
 

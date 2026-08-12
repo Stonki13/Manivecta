@@ -1,4 +1,4 @@
-﻿#include "renderer.h"
+#include "renderer.h"
 #include "vk_loader.h"
 #include "window.h"
 

@@ -1,4 +1,4 @@
-﻿# 26 — Interactive Sandbox
+# 26 — Interactive Sandbox
 
 ## Goal
 

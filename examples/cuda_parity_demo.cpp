@@ -1,4 +1,4 @@
-﻿// CPU/CUDA parity + fallback check for the CUDA backend (Phase 2: profile
+// CPU/CUDA parity + fallback check for the CUDA backend (Phase 2: profile
 // before optimizing, then verify any transfer-path change did not change
 // results). Two scenes exercise the two paths advanceSubsteps takes through
 // solveVelocities: one with real contacts (device stays resident across the

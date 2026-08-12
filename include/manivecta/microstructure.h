@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Material Micro-Structure (Feature 7): direction-dependent friction from
 // surface micro-geometry, plus Archard wear law for evolving surfaces.
 //

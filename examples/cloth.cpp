@@ -1,4 +1,4 @@
-﻿// cloth.cpp — a cloth sheet that drapes over a sphere with collision.
+// cloth.cpp — a cloth sheet that drapes over a sphere with collision.
 //
 // Physics demonstrated:
 //   * Cloth is a grid of point masses joined by spring-damper constraints

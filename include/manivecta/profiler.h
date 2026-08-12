@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Manivecta — hierarchical performance profiler.
 //
 // A self-contained, header-only instrumentation toolkit whose job is to make

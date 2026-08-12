@@ -1,4 +1,4 @@
-﻿include(FetchContent)
+include(FetchContent)
 
 # Jolt Physics as the differential reference engine. Fetched only when
 # MANIVECTA_BUILD_DIFFTEST=ON; keep options minimal and match manivecta's /MD runtime.

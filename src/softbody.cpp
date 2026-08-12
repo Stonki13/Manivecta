@@ -1,4 +1,4 @@
-﻿#include "manivecta/softbody.h"
+#include "manivecta/softbody.h"
 #include "manivecta/body.h"
 #include <algorithm>
 #include <cmath>

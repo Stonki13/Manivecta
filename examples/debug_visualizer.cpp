@@ -1,4 +1,4 @@
-﻿// debug_visualizer — exercises every Manivecta debug-visualization layer headlessly.
+// debug_visualizer — exercises every Manivecta debug-visualization layer headlessly.
 //
 // There is no window here: the example implements the renderer-agnostic
 // manivecta::DebugDraw interface, feeds it each World debug layer, and reports how

@@ -1,4 +1,4 @@
-﻿# 03 — Multi-TOI CCD
+# 03 — Multi-TOI CCD
 
 ## Goal
 

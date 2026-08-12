@@ -1,4 +1,4 @@
-﻿# 01 — Persistent Contact Manifolds
+# 01 — Persistent Contact Manifolds
 
 ## Goal
 

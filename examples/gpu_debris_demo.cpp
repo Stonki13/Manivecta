@@ -1,4 +1,4 @@
-﻿// gpu_debris_demo: a large-body/debris scene sized to land in the regime
+// gpu_debris_demo: a large-body/debris scene sized to land in the regime
 // Phase 2's profiling showed CUDA actually wins in (dense dynamic-dynamic
 // contact scenes at 2000+ bodies) -- a weld-joint wall breaks apart under an
 // explosion into thousands of independent debris cubes, then piles up.

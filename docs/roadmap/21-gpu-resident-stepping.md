@@ -1,4 +1,4 @@
-﻿# 21 — GPU Resident Stepping
+# 21 — GPU Resident Stepping
 
 ## Goal
 

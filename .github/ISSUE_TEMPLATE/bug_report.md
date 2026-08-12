@@ -1,4 +1,4 @@
-﻿---
+---
 name: Physics bug report
 about: Report an incorrect collision, constraint, query, or determinism result
 labels: bug

@@ -1,4 +1,4 @@
-﻿#include "diff_test.h"
+#include "diff_test.h"
 
 // Canonical differential scenes. Each is deterministic and engine-agnostic;
 // see docs/roadmap/08-differential-testing.md. Ground planes are modeled as

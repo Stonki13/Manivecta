@@ -1,4 +1,4 @@
-﻿# CUDA Error Recovery Notes
+# CUDA Error Recovery Notes
 
 ## Design
 

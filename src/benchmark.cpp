@@ -1,4 +1,4 @@
-﻿#include "manivecta/benchmark.h"
+#include "manivecta/benchmark.h"
 #include <algorithm>
 #include <numeric>
 

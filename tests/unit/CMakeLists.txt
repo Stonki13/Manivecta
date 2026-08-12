@@ -1,4 +1,4 @@
-﻿if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/doctest.h")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/doctest.h")
     message(STATUS "manivecta: downloading doctest single header")
     file(DOWNLOAD
         "https://raw.githubusercontent.com/doctest/doctest/v2.4.11/doctest/doctest.h"

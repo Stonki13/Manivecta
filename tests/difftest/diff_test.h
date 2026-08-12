@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Differential testing: run identical scenes through Manivecta and a reference
 // engine (Jolt) and compare trajectories statistically. Scenes are plain
 // engine-agnostic descriptors so each runner only implements execution.

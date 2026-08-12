@@ -1,4 +1,4 @@
-﻿# 05 — Thread-Safety Contract
+# 05 — Thread-Safety Contract
 
 ## Goal
 

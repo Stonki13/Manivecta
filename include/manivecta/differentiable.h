@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // End-to-End Differentiable Physics (Feature 9): gradients flow through the
 // entire simulation pipeline — integration, contact solving, constraint
 // resolution — enabling gradient-based optimization of physics parameters.

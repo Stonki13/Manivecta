@@ -1,4 +1,4 @@
-﻿#include "manivecta/manifold.h"
+#include "manivecta/manifold.h"
 #include "manivecta/math.h"
 #include <algorithm>
 #include <cmath>

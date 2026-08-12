@@ -1,4 +1,4 @@
-﻿# 09 — Geometry Fuzzing and Long Soaks
+# 09 — Geometry Fuzzing and Long Soaks
 
 ## Goal
 

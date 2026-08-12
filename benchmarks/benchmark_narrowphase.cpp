@@ -1,4 +1,4 @@
-﻿// Narrowphase benchmark.
+// Narrowphase benchmark.
 //
 // Measures contact-generation cost via StepStats::narrowPhaseMs and reports the
 // number of contacts produced as a secondary metric. Two workloads are

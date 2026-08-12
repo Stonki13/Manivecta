@@ -1,4 +1,4 @@
-﻿#include "doctest.h"
+#include "doctest.h"
 #include <manivecta/thread_safety.h>
 #include <manivecta/manivecta.h>
 

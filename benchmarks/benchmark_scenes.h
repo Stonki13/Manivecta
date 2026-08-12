@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Shared scene builders for the manivecta benchmark suite.
 //
 // Each helper populates a freshly constructed manivecta::World with a reproducible

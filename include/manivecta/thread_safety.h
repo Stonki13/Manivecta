@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 // Thread-safety utilities for the Manivecta public API.
 //

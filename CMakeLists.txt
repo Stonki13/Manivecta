@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.20)
 include(cmake/version.cmake)
 MANIVECTA_read_version("${CMAKE_CURRENT_SOURCE_DIR}/include/manivecta/version.h" MANIVECTA_VERSION)
 project(manivecta VERSION ${MANIVECTA_VERSION} LANGUAGES CXX)

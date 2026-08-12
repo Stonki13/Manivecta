@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "joint.h"
 #include "solver.h"
 #include "task_system.h"

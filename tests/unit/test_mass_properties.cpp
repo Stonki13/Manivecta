@@ -1,4 +1,4 @@
-﻿#include "doctest.h"
+#include "doctest.h"
 #include "mass_properties.h"
 #include "manivecta/error.h"
 #include <cmath>

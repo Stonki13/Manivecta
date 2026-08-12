@@ -1,4 +1,4 @@
-﻿---
+---
 name: Performance regression
 about: Report a measurable simulation, query, or build-performance regression
 labels: performance

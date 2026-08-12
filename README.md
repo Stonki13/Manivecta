@@ -1,4 +1,4 @@
-﻿# Manivecta
+# Manivecta
 
 **C++17 3D rigid-body physics with CCD, persistent contact manifolds, strict CPU replay, and optional NVIDIA CUDA acceleration.**
 

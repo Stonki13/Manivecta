@@ -1,4 +1,4 @@
-﻿# PROTO12 - Raycast Vehicle: Review Status
+# PROTO12 - Raycast Vehicle: Review Status
 
 ## Status
 

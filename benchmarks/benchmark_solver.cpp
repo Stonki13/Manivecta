@@ -1,4 +1,4 @@
-﻿// Constraint solver benchmark.
+// Constraint solver benchmark.
 //
 // Measures the two solver stages the engine times separately:
 //

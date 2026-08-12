@@ -1,4 +1,4 @@
-﻿# PROTO11 - Capsule Character Controller: Review Status
+# PROTO11 - Capsule Character Controller: Review Status
 
 ## Status
 

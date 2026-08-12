@@ -1,4 +1,4 @@
-﻿# Runtime Collider Mutation Notes
+# Runtime Collider Mutation Notes
 
 ## Primitive Transaction
 

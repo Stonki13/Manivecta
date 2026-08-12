@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Procedural unit meshes for the solid render pass. All generators produce
 // positions+normals in local space; instances scale them per body.
 #include <array>

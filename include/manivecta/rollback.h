@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Deterministic multiplayer toolkit: canonical state hashing, compact delta
 // snapshots, a bounded local rollback buffer, and first-divergence
 // diagnostics — the missing pieces for client-side prediction and

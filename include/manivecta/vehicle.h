@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Raycast vehicle (roadmap 12): the chassis is a regular dynamic Body; each
 // wheel is a virtual suspension that raycasts to the ground, applies
 // spring/damper force at the hub, and slip-based tire forces at the contact.

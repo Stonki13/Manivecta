@@ -1,4 +1,4 @@
-﻿# PROTO18 - Serialization: Review Status
+# PROTO18 - Serialization: Review Status
 
 ## Status
 

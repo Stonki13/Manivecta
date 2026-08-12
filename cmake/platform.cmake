@@ -1,4 +1,4 @@
-﻿# Centralized platform policy. Architecture selection remains the compiler's
+# Centralized platform policy. Architecture selection remains the compiler's
 # responsibility: forcing -mcpu=apple-m1 would make a package built on CI fail
 # on newer or older Apple Silicon targets.
 function(MANIVECTA_configure_platform target)

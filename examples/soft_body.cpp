@@ -1,4 +1,4 @@
-﻿// soft_body.cpp — a mass-spring soft body that squashes and rebounds.
+// soft_body.cpp — a mass-spring soft body that squashes and rebounds.
 //
 // Physics demonstrated:
 //   * A soft body is built as a lattice of point masses (small spheres)

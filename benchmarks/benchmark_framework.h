@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Manivecta benchmark framework (header-only).
 //
 // A small, dependency-free harness shared by every benchmark_*.cpp program in

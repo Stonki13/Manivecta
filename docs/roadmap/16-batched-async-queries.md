@@ -1,4 +1,4 @@
-﻿# 16 — Batched Async Queries
+# 16 — Batched Async Queries
 
 ## Goal
 

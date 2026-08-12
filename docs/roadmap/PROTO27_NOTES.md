@@ -1,4 +1,4 @@
-﻿# Roadmap 27: Platform Coverage
+# Roadmap 27: Platform Coverage
 
 ## Delivered
 

@@ -1,4 +1,4 @@
-﻿#include "manivecta/sound.h"
+#include "manivecta/sound.h"
 
 #include <algorithm>
 #include <cmath>

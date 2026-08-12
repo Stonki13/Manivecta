@@ -1,4 +1,4 @@
-﻿# 25 — Large Worlds (Double Precision)
+# 25 — Large Worlds (Double Precision)
 
 ## Goal
 

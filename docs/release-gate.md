@@ -1,4 +1,4 @@
-﻿# Real-Workload Release Gate
+# Real-Workload Release Gate
 
 `release_gate` is a deterministic 3,600-frame CPU reference workload used to
 catch failures that isolated unit tests do not expose. It is registered as

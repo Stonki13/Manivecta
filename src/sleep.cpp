@@ -1,4 +1,4 @@
-﻿#include "manivecta/sleep.h"
+#include "manivecta/sleep.h"
 #include "manivecta/backend.h"
 #include "manivecta/joint.h"
 #include <algorithm>

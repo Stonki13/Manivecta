@@ -1,4 +1,4 @@
-﻿# 27 — Platform Coverage
+# 27 — Platform Coverage
 
 ## Goal
 

@@ -1,4 +1,4 @@
-﻿// Prototype test for persistent contact manifolds with Sutherland-Hodgman clipping.
+// Prototype test for persistent contact manifolds with Sutherland-Hodgman clipping.
 // Tests face extraction, polygon clipping, and feature ID persistence.
 
 #include "../src/narrowphase.h"

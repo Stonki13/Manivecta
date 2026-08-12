@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // JGS2 GPU Solver (Feature 10): Near second-order converging Jacobi/Gauss-Seidel
 // for GPU elastodynamics. Achieves Jacobi-level parallelism with Newton-level
 // convergence by precomputing optimal local correction matrices.

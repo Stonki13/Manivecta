@@ -1,4 +1,4 @@
-﻿# API Stability Policy
+# API Stability Policy
 
 This document defines the versioning, deprecation, and ABI stability
 guarantees for the Manivecta physics engine public API.

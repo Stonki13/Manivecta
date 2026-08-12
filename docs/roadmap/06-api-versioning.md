@@ -1,4 +1,4 @@
-﻿# 06 — API Versioning
+# 06 — API Versioning
 
 ## Goal
 

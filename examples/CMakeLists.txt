@@ -1,4 +1,4 @@
-﻿add_executable(bullet_demo bullet_demo.cpp)
+add_executable(bullet_demo bullet_demo.cpp)
 target_link_libraries(bullet_demo PRIVATE manivecta)
 
 add_executable(hello_manivecta hello_manivecta.cpp)

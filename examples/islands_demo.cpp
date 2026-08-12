@@ -1,4 +1,4 @@
-﻿// Parallel island solving (roadmap 20) verification:
+// Parallel island solving (roadmap 20) verification:
 //  1. Bitwise determinism: a many-island scene solved with 1 worker
 //     (sequential reference) and with the full worker pool in Parallel mode
 //     must produce byte-identical body transforms after 300 frames.

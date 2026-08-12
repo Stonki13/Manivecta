@@ -1,4 +1,4 @@
-﻿# Manivecta Serialization Format Specification
+# Manivecta Serialization Format Specification
 
 **Version:** 2 (V2)
 **Status:** Production

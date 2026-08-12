@@ -1,4 +1,4 @@
-﻿# Roadmap 13: Ragdoll Articulation
+# Roadmap 13: Ragdoll Articulation
 
 ## Delivered
 

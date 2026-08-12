@@ -1,4 +1,4 @@
-﻿#include <manivecta/character.h>
+#include <manivecta/character.h>
 
 #include <cmath>
 #include <cstdio>

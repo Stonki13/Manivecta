@@ -1,4 +1,4 @@
-﻿# Cross-Platform Support
+# Cross-Platform Support
 
 Manivecta targets consistent, deterministic behavior across all major desktop
 platforms and both dominant CPU architectures. This document describes the

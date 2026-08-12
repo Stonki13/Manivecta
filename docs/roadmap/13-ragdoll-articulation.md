@@ -1,4 +1,4 @@
-﻿# 13 — Ragdoll Articulation
+# 13 — Ragdoll Articulation
 
 ## Goal
 

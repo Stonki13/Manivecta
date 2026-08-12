@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Versioned binary scene save/load and deterministic replay (roadmap 18).
 //
 // A serialized scene is the complete simulation state — bodies, joints,

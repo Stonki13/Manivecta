@@ -1,4 +1,4 @@
-﻿# 22 — CUDA Error Recovery
+# 22 — CUDA Error Recovery
 
 ## Goal
 

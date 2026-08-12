@@ -1,4 +1,4 @@
-﻿# Sleeping
+# Sleeping
 
 Manivecta uses **island-based sleeping** to eliminate simulation cost for bodies
 that have come to rest. When every dynamic body in a connected island has been

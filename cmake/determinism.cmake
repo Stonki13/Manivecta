@@ -1,4 +1,4 @@
-﻿function(MANIVECTA_configure_floating_point target strict)
+function(MANIVECTA_configure_floating_point target strict)
     if(strict)
         target_compile_definitions(${target} PUBLIC MANIVECTA_STRICT_FLOATING_POINT=1)
         if(MSVC)

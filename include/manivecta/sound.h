@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Physics-based sound synthesis (Feature 4): generates impact and contact
 // sounds directly from simulation data using modal vibration models.
 // No pre-recorded samples — procedural audio from collision events.

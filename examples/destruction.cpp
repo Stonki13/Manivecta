@@ -1,4 +1,4 @@
-﻿// destruction.cpp — breakable objects that shatter into debris.
+// destruction.cpp — breakable objects that shatter into debris.
 //
 // Physics demonstrated:
 //   * Weld joints hold a tower of blocks together as a single rigid body.

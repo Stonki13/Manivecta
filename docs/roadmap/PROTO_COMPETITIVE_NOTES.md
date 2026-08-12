@@ -1,4 +1,4 @@
-﻿# Competitive Positioning: Manivecta vs Jolt Physics
+# Competitive Positioning: Manivecta vs Jolt Physics
 
 ## Status
 

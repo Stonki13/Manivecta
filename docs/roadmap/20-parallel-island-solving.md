@@ -1,4 +1,4 @@
-﻿# 20 — Parallel Island Solving
+# 20 — Parallel Island Solving
 
 ## Goal
 

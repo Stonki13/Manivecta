@@ -1,4 +1,4 @@
-﻿# PROTO26B - Interactive Sandbox v2: Review Status
+# PROTO26B - Interactive Sandbox v2: Review Status
 
 ## Status
 

@@ -1,4 +1,4 @@
-﻿# Platform Support
+# Platform Support
 
 ## CPU
 

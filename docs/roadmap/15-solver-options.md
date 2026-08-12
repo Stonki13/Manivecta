@@ -1,4 +1,4 @@
-﻿# 15 — Solver Options
+# 15 — Solver Options
 
 ## Goal
 

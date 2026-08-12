@@ -1,4 +1,4 @@
-﻿include(FetchContent)
+include(FetchContent)
 
 # GLFW for windowing + Vulkan surface creation.
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)

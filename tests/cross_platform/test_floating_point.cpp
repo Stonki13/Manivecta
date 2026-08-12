@@ -1,4 +1,4 @@
-﻿// Cross-platform floating-point behavior tests for Manivecta.
+// Cross-platform floating-point behavior tests for Manivecta.
 //
 // Verifies that IEEE 754 single-precision semantics are consistent across
 // platforms and compilers. These tests catch:

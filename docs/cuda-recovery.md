@@ -1,4 +1,4 @@
-﻿# CUDA Recovery
+# CUDA Recovery
 
 `World(BackendType::Auto)` uses CUDA when it is available. A CUDA allocation
 failure or a failed device context can be handled without losing the simulation

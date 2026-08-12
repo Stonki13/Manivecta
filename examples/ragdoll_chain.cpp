@@ -1,4 +1,4 @@
-﻿// ragdoll_chain.cpp — a chain of ragdolls linked together by constraints.
+// ragdoll_chain.cpp — a chain of ragdolls linked together by constraints.
 //
 // Physics demonstrated:
 //   * RagdollBuilder assembles each humanoid from rigid bones (capsules /

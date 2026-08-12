@@ -1,4 +1,4 @@
-﻿// Broadphase benchmark.
+// Broadphase benchmark.
 //
 // Measures the broad-phase stage in isolation by reading the per-step
 // StepStats::broadPhaseMs the engine records. Scenes vary body count and

@@ -1,4 +1,4 @@
-﻿// serialization.h — Design sketch for versioned scene serialization and replay.
+// serialization.h — Design sketch for versioned scene serialization and replay.
 // Self-contained: includes only what's needed for compilation in isolation.
 // TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::JointId, manivecta::Vec3, manivecta::Quat.
 //

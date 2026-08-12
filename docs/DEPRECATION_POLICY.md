@@ -1,4 +1,4 @@
-﻿# Deprecation Policy
+# Deprecation Policy
 
 Manivecta is pre-1.0 software. Source compatibility is a goal, but the ABI is not
 stable until a 1.0 release explicitly says otherwise.

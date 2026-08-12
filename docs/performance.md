@@ -1,4 +1,4 @@
-﻿# Performance Guide
+# Performance Guide
 
 How Manivecta spends its time, how that cost scales with scene size, and how to
 measure and tune it. This guide pairs with the benchmark suite in

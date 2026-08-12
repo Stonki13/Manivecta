@@ -1,4 +1,4 @@
-﻿# 04 — CCD Quality Controls
+# 04 — CCD Quality Controls
 
 ## Goal
 

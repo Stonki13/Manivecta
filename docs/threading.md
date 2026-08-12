@@ -1,4 +1,4 @@
-﻿# Threading Contract
+# Threading Contract
 
 `World` is created with `ThreadSafetyPolicy::Strict`. In this mode every
 method must be called from the thread that constructed the world. This is the

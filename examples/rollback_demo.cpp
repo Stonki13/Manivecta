@@ -1,4 +1,4 @@
-﻿// Headless demo of the deterministic multiplayer toolkit (rollback.h):
+// Headless demo of the deterministic multiplayer toolkit (rollback.h):
 // a "client" predicts locally, a "server" simulates authoritatively with a
 // late input, and the client rewinds via RollbackBuffer + re-simulates once
 // it detects a canonical-hash mismatch against the server's snapshot.

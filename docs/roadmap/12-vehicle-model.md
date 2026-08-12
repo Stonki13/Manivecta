@@ -1,4 +1,4 @@
-﻿# 12 — Vehicle Model
+# 12 — Vehicle Model
 
 ## Goal
 

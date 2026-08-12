@@ -1,4 +1,4 @@
-﻿#include "manivecta/world.h"
+#include "manivecta/world.h"
 #include "manivecta/sleep.h"
 #include "narrowphase.h"
 #include <cmath>

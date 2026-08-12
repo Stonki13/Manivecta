@@ -1,4 +1,4 @@
-﻿#include "manivecta/serialization.h"
+#include "manivecta/serialization.h"
 
 #include <cstring>
 #include "manivecta/error.h"

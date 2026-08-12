@@ -1,4 +1,4 @@
-﻿// articulation.h — Design sketch for reduced-coordinate articulated bodies.
+// articulation.h — Design sketch for reduced-coordinate articulated bodies.
 // Self-contained: includes only what's needed for compilation in isolation.
 // TODO: integrate with manivecta::World, manivecta::BodyId, manivecta::JointId, manivecta::Vec3, manivecta::Quat.
 

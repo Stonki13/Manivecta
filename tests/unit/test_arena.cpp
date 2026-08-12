@@ -1,4 +1,4 @@
-﻿#include "doctest.h"
+#include "doctest.h"
 #include <manivecta/arena.h>
 #include <manivecta/manivecta.h>
 #include <algorithm>

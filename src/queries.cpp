@@ -1,4 +1,4 @@
-﻿// Scene queries: raycasts and overlap tests against every collider type,
+// Scene queries: raycasts and overlap tests against every collider type,
 // accelerated by the World's incremental broad-phase AABB tree.
 #include "manivecta/world.h"
 #include "broadphase.h"

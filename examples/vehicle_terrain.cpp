@@ -1,4 +1,4 @@
-﻿// vehicle_terrain.cpp — a raycast vehicle driving over heightfield terrain.
+// vehicle_terrain.cpp — a raycast vehicle driving over heightfield terrain.
 //
 // Physics demonstrated:
 //   * World::addStaticHeightfield builds a triangle-mesh heightfield from a

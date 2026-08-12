@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // Dear ImGui backend for manivecta::DebugDraw.
 //
 // Header-only and optional: it only compiles real code when <imgui.h> is

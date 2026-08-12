@@ -1,4 +1,4 @@
-﻿// Scene-query benchmark.
+// Scene-query benchmark.
 //
 // Queries (raycasts, overlaps, shape casts) run outside step(), so they are
 // timed directly rather than read from StepStats. Each measured iteration

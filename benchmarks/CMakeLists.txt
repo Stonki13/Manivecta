@@ -1,4 +1,4 @@
-﻿# manivecta benchmark suite.
+# manivecta benchmark suite.
 #
 # Each benchmark is a standalone executable sharing the header-only framework
 # (benchmark_framework.h), the scene builders (benchmark_scenes.h), and the

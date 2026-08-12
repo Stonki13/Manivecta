@@ -1,4 +1,4 @@
-﻿// Physics Sandbox — a headless, production-shaped soak test that exercises
+// Physics Sandbox — a headless, production-shaped soak test that exercises
 // the engine end-to-end: rigid bodies, joints, character controller, vehicle,
 // soft bodies, queries, contact events, and serialization save/load.
 //

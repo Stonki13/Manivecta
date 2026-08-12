@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 // SDF Contact Manifolds (Feature 6): signed distance field evaluation for
 // all primitive shapes, enabling smooth differentiable contact normals.
 //

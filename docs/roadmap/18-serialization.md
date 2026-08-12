@@ -1,4 +1,4 @@
-﻿# 18 — Serialization
+# 18 — Serialization
 
 ## Goal
 

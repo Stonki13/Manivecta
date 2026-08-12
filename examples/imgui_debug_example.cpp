@@ -1,4 +1,4 @@
-﻿// imgui_debug_example — interactive physics debugging with Dear ImGui.
+// imgui_debug_example — interactive physics debugging with Dear ImGui.
 //
 // Demonstrates wiring manivecta::ImGuiDebugDraw (see imgui_debug_draw.h) into an
 // ImGui frame so you can orbit a scene and toggle physics debug layers live.
