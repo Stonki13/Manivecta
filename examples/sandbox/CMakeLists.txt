@@ -23,6 +23,9 @@ FetchContent_Declare(
 
 # Vulkan-Headers only: the loader (vulkan-1.dll / libvulkan) is resolved at
 # runtime, so no LunarG SDK or import library is needed to build or run.
+# Only the C headers are used. Vulkan-Headers enables its C++20 module
+# on GCC 14+ even with Unix Makefiles, which cannot generate module builds.
+set(VULKAN_HEADERS_ENABLE_MODULE OFF CACHE BOOL "Build the Vulkan-Hpp module")
 FetchContent_Declare(
     vulkan_headers
     GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
