@@ -32,7 +32,9 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
       - name: Build
-        run: cmake --build build --config Release --parallel
+        # Unix Makefiles interprets bare --parallel as unlimited jobs. Bound
+        # concurrent C++ compilations on the memory-limited hosted runners.
+        run: cmake --build build --config Release --parallel 3
       - name: Test (stress + fuzz + soak)
         run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
       - name: Install package
