@@ -6,11 +6,11 @@ documents *what* every type and method is. For background on the solver design,
 see [concepts](concepts.md); for the build and first simulation, see
 [getting started](getting-started.md).
 
-All symbols live in the `Manivecta` namespace and are exposed through the umbrella
+All symbols live in the `manivecta` namespace and are exposed through the umbrella
 header:
 
 ```cpp
-#include <manivecta/Manivecta.h>
+#include <manivecta/manivecta.h>
 ```
 
 A C binding for embedding and foreign-language interop is available in
@@ -25,7 +25,7 @@ it. You drive it with a fixed timestep and read results back through
 generation-checked handles.
 
 ```cpp
-#include <manivecta/Manivecta.h>
+#include <manivecta/manivecta.h>
 
 int main() {
     // 1. Create a world. Auto uses CUDA when available, else the CPU backend.

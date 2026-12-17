@@ -8,11 +8,12 @@ across structural changes.
 ## Build
 
 ```powershell
-cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=ON
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
+To try NVIDIA acceleration, configure with `-DMANIVECTA_ENABLE_CUDA=ON`.
 `World(BackendType::Auto)` uses CUDA when an NVIDIA backend is available and
 otherwise uses the portable CPU backend. The CPU path is supported on Intel
 and AMD processors. Use `BackendType::Cpu` for a predictable reference path.
@@ -20,7 +21,7 @@ and AMD processors. Use `BackendType::Cpu` for a predictable reference path.
 ## First Simulation
 
 ```cpp
-#include <manivecta/Manivecta.h>
+#include <manivecta/manivecta.h>
 
 manivecta::World world(manivecta::BackendType::Cpu);
 world.gravity = {0.0f, -9.81f, 0.0f};

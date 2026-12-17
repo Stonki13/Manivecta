@@ -3,9 +3,13 @@ name: CI
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
   pull_request:
   schedule:
     - cron: '17 3 * * *'
+
+permissions:
+  contents: read
 
 jobs:
   cpu:
@@ -24,35 +28,35 @@ jobs:
             name: macOS Apple Silicon ARM64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build --config Release --parallel
       - name: Test (stress + fuzz + soak)
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
       - name: Install package
         run: cmake --install build --config Release --prefix install
       - name: Verify installed package
         run: |
           cmake -S tests/package_consumer -B package-consumer -DCMAKE_PREFIX_PATH="${{ github.workspace }}/install"
           cmake --build package-consumer --config Release --parallel
-          ctest --test-dir package-consumer -C Release --output-on-failure
+          ctest --test-dir package-consumer -C Release --output-on-failure --no-tests=error
 
   sanitizers:
     name: Linux / Clang + ASan + UBSan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          -DCMAKE_CXX_COMPILER=clang++ -DMANIVECTA_ENABLE_CUDA=OFF
+          -DCMAKE_CXX_COMPILER=clang++ -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF
           -DMANIVECTA_BUILD_EXAMPLES=ON
           -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
           -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --target stress_demo fuzz_demo --parallel
       - name: Stress suite (sanitized)
         run: build/examples/stress_demo
       - name: Fuzz (sanitized, reduced)
@@ -64,24 +68,24 @@ jobs:
     name: Linux / Clang + ThreadSanitizer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          -DCMAKE_CXX_COMPILER=clang++ -DMANIVECTA_ENABLE_CUDA=OFF
+          -DCMAKE_CXX_COMPILER=clang++ -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF
           -DMANIVECTA_BUILD_EXAMPLES=ON
           -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer"
           -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread"
       - name: Build thread-safety regression
         run: cmake --build build --target test_thread_safety --parallel
       - name: Run eight-worker access test
-        run: ctest --test-dir build -R "^manivecta.unit.test_thread_safety$" --output-on-failure
+        run: ctest --test-dir build -R "^manivecta.unit.test_thread_safety$" --output-on-failure --no-tests=error
 
   full-integration:
     name: Linux / full optional-feature integration
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # GLFW's X11 backend is exercised by this optional sandbox build. The
       # hosted Ubuntu image intentionally does not guarantee these dev files.
       - name: Install sandbox build dependencies
@@ -93,20 +97,20 @@ jobs:
       - name: Configure shared full-feature build
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DBUILD_SHARED_LIBS=ON -DMANIVECTA_ENABLE_CUDA=OFF
+          -DBUILD_SHARED_LIBS=ON -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF
           -DMANIVECTA_BUILD_SANDBOX=ON -DMANIVECTA_BUILD_DIFFTEST=ON
           -DGLFW_BUILD_WAYLAND=OFF
       - name: Build
         run: cmake --build build --parallel
       - name: Run complete integration suite
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --no-tests=error
       - name: Install shared package
         run: cmake --install build --prefix install
       - name: Run installed gameplay consumer
         run: |
           cmake -S tests/package_consumer -B package-consumer -DCMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/install"
           cmake --build package-consumer --parallel
-          ctest --test-dir package-consumer --output-on-failure
+          ctest --test-dir package-consumer --output-on-failure --no-tests=error
 
   strict-cpu:
     name: Strict CPU / ${{ matrix.name }}
@@ -124,16 +128,16 @@ jobs:
             name: macOS Apple Silicon ARM64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure strict reference build
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
+          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
           -DMANIVECTA_STRICT_FLOATING_POINT=ON
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --target determinism_demo --parallel
       - name: Strict replay test
-        run: ctest --test-dir build -C Release -R "^manivecta.determinism$" --output-on-failure
+        run: ctest --test-dir build -C Release -R "^manivecta.determinism$" --output-on-failure --no-tests=error
       - name: Produce strict trace
         shell: bash
         run: |
@@ -142,7 +146,7 @@ jobs:
             executable=build/examples/Release/determinism_demo.exe
           fi
           "$executable" --trace | grep '^MANIVECTA_STRICT_TRACE' > strict-trace-${{ matrix.os }}-${{ runner.arch }}.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: strict-trace-${{ matrix.os }}-${{ runner.arch }}
           path: strict-trace-${{ matrix.os }}-${{ runner.arch }}.txt
@@ -153,7 +157,7 @@ jobs:
     needs: strict-cpu
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: strict-trace-*
           path: traces
@@ -169,7 +173,7 @@ jobs:
     name: Documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Doxygen
         run: sudo apt-get update && sudo apt-get install --yes doxygen
       - name: Build API reference
@@ -195,16 +199,16 @@ jobs:
             name: macOS Apple Silicon ARM64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure with strict FP
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
+          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
           -DMANIVECTA_STRICT_FLOATING_POINT=ON -DBUILD_TESTING=ON
       - name: Build
-        run: cmake --build build --config Release --parallel
+        run: cmake --build build --config Release --target test_determinism test_alignment test_endianness test_floating_point --parallel
       - name: Run cross-platform tests
-        run: ctest --test-dir build -C Release -R "manivecta\.xplatform\." --output-on-failure
+        run: ctest --test-dir build -C Release -R "manivecta\.xplatform\." --output-on-failure --no-tests=error
       - name: Extract determinism trace
         shell: bash
         run: |
@@ -212,20 +216,20 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             exe=build/tests/cross_platform/Release/test_determinism.exe
           fi
-          "$exe" | grep '^MANIVECTA_XPLATFORM_TRACE' > xplatform-trace-${{ matrix.os }}-${{ runner.arch }}.txt || true
-      - uses: actions/upload-artifact@v4
+          "$exe" | grep '^MANIVECTA_XPLATFORM_TRACE' > xplatform-trace-${{ matrix.os }}-${{ runner.arch }}.txt
+      - uses: actions/upload-artifact@v7
         with:
           name: xplatform-trace-${{ matrix.os }}-${{ runner.arch }}
           path: xplatform-trace-${{ matrix.os }}-${{ runner.arch }}.txt
-          if-no-files-found: warn
+          if-no-files-found: error
 
   cross-platform-parity:
     name: Cross-platform determinism parity
     needs: cross-platform
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: xplatform-trace-*
           path: traces
@@ -255,7 +259,7 @@ jobs:
             --compare-only \
             --trace-dir traces \
             --output-dir reports
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cross-platform-report
           path: reports/
@@ -265,16 +269,16 @@ jobs:
     name: Extended reliability
     # Scheduled coverage detects long-term regressions; allow an explicit
     # dispatch for release validation without waiting for the next cron slot.
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure CPU release build
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
+          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=ON
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --target fuzz_demo geometry_fuzz --parallel
       - name: Extended fuzz corpus
         run: build/examples/fuzz_demo 1000
       - name: Extended geometry metamorphics

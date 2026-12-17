@@ -8,15 +8,14 @@
 # CMakeLists defines MANIVECTA_BUILDING_SHARED / MANIVECTA_USING_SHARED from the resolved
 # target type, so both linkages export/import symbols correctly.
 
-vcpkg_from_github(
-    OUT_SOURCE_PATH SOURCE_PATH
-    REPO Stonki13/manivecta
-    REF "v${VERSION}"
-    # SHA-512 of https://github.com/Stonki13/manivecta/archive/refs/tags/v1.0.0.tar.gz.
-    # Update this only after creating and verifying the corresponding signed tag.
-    SHA512 8febc652815a3c32acb0e214a66add01c9275198b8abd6e47bfbff400d787d5f1911a50c48fabc8a8a2e5ad78cc383c5a5528b257a069516b2460e634ff5472e
-    HEAD_REF main
-)
+# This is a source-tree overlay. Use the same checkout as the manifest,
+# including for new releases before a matching tag exists. No remote fetch.
+set(SOURCE_PATH "${CURRENT_PORT_DIR}")
+include("${SOURCE_PATH}/cmake/version.cmake")
+MANIVECTA_read_version("${SOURCE_PATH}/include/manivecta/version.h" source_version)
+if(NOT "${source_version}" STREQUAL "${VERSION}")
+    message(FATAL_ERROR "Manivecta header and vcpkg manifest versions differ")
+endif()
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
@@ -28,6 +27,8 @@ vcpkg_cmake_configure(
     OPTIONS
         ${FEATURE_OPTIONS}
         -DMANIVECTA_BUILD_EXAMPLES=OFF
+        -DMANIVECTA_BUILD_BENCHMARKS=OFF
+        -DMANIVECTA_ENABLE_VULKAN=OFF
         -DMANIVECTA_BUILD_SANDBOX=OFF
         -DMANIVECTA_BUILD_DIFFTEST=OFF
         -DBUILD_TESTING=OFF

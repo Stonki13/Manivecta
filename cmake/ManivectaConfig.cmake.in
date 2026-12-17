@@ -6,6 +6,10 @@ if("@MANIVECTA_PACKAGE_NEEDS_CUDA@" STREQUAL "ON")
     find_dependency(CUDAToolkit)
 endif()
 
+if("@MANIVECTA_HAS_VULKAN@" STREQUAL "1")
+    find_dependency(Vulkan)
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/ManivectaTargets.cmake")
 
 check_required_components(Manivecta)

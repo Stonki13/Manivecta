@@ -341,6 +341,19 @@ int main() {
         const CharacterResult Manivecta = runVeloxCharacter(scene);
         const CharacterResult jolt = runJoltCharacter(scene);
         const CharacterDiffResult result = compareCharacter(scene, Manivecta, jolt);
+        // Negative controls guard against a green test with divergent states.
+        auto invalid = jolt;
+        invalid.grounded = !Manivecta.grounded;
+        if (compareCharacter(scene, Manivecta, invalid).passed) {
+            std::fprintf(stderr, "%s accepted a ground mismatch\n", scene.name.c_str());
+            ++failures;
+        }
+        invalid = jolt;
+        invalid.finalPosition.x += 15.0f;
+        if (compareCharacter(scene, Manivecta, invalid).passed) {
+            std::fprintf(stderr, "%s accepted 15 m of drift\n", scene.name.c_str());
+            ++failures;
+        }
         std::printf("%-24s %5s/%-5s %5s/%-5s %10.3f %8s  %s\n",
                     scene.name.c_str(),
                     Manivecta.grounded ? "Y" : "N", jolt.grounded ? "Y" : "N",

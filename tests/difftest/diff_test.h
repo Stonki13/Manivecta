@@ -143,6 +143,13 @@ struct CharacterSceneDesc {
     float capsuleRadius = 0.3f;
     float capsuleHalfHeight = 0.9f;
     float slopeLimitCosine = 0.7071f; ///< ~45 degrees.
+
+    // Place the capsule at z = 0 with 3 cm of clearance along the ramp
+    // normal. The box center is at y = -0.5 and its half thickness is 0.5.
+    float startHeight() const {
+        const float cosine = std::cos(slopeAngleDeg * 3.14159265f / 180.0f);
+        return -0.5f + capsuleHalfHeight + (0.5f + capsuleRadius + 0.03f) / cosine;
+    }
 };
 
 /// Outcome of one engine's character run.

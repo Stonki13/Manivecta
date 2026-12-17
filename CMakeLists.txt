@@ -176,6 +176,7 @@ if(MANIVECTA_BUILD_DIFFTEST)
     add_subdirectory(tests/difftest)
 endif()
 
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/manivecta)
 install(TARGETS manivecta EXPORT ManivectaTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

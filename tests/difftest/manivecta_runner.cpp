@@ -114,9 +114,9 @@ CharacterResult runVeloxCharacter(const CharacterSceneDesc& scene) {
     desc.movementSpeed = manivecta::length(toVelox(scene.targetVelocity));
 
     manivecta::CharacterController controller(world, desc);
-    // Start at the low end of the slope.
-    float startY = scene.capsuleHalfHeight + scene.capsuleRadius + 0.5f;
-    controller.SetPosition({0, startY, -5.0f});
+    // Use the same clearance as the reference controller.
+    float startY = scene.startHeight();
+    controller.SetPosition({0, startY, 0.0f});
 
     manivecta::Vec3 vel = toVelox(scene.targetVelocity);
     float verticalVel = 0.0f;
@@ -136,7 +136,7 @@ CharacterResult runVeloxCharacter(const CharacterSceneDesc& scene) {
     result.finalPosition = fromVelox(finalPos);
     result.heightGained = finalPos.y - startY;
     result.horizontalDistance = std::sqrt(
-        finalPos.x * finalPos.x + (finalPos.z + 5.0f) * (finalPos.z + 5.0f));
+        finalPos.x * finalPos.x + finalPos.z * finalPos.z);
     return result;
 }
 

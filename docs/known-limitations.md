@@ -29,11 +29,8 @@ for the full comparison; the headline gaps:
   runs the broad and narrow phases on-device. The Vulkan backend
   (`BackendType::Vulkan`, NVIDIA/AMD/Intel) runs velocity integration and
   the graph-colored contact solve on the GPU, with collision detection on
-  the CPU — measured ~25% faster than the best CPU configuration on a
-  dense 8192-body contact scene, a wash at 2048 bodies, and slower on
-  small or joint-dominated scenes (per-step dispatch overhead; joints and
-  the `ConeBlockSolver`/`Adaptive` solver configurations delegate to the
-  CPU path). Its crossover point is therefore higher than CUDA's. Neither
+  the CPU. See the [benchmark table](../README.md#vulkan-cross-vendor)
+  for measured crossover points. Neither
   GPU backend is part of the strict bitwise determinism guarantee; use
   `BackendType::Cpu` for lockstep replay.
 - **CUDA has a crossover point.** Measured (see
@@ -44,14 +41,13 @@ for the full comparison; the headline gaps:
   based on scene shape — it is a static choice made at `World`
   construction time.
 - **Cross-engine character-controller comparison is behavioral only.**
-  The difftest corpus (`tests/difftest/`) now includes 3 character-slope
-  scenes (flat, gentle, steep) comparing Manivecta's `CharacterController`
-  against Jolt's `CharacterVirtual`. The comparison checks climb/slide
-  agreement and approximate final position — not identical trajectories,
-  since the two controllers use fundamentally different sweep and slide
-  algorithms. Grounded-state reporting may differ (Manivecta reports grounded
-  on flat/gentle slopes where Jolt does not, due to different ground
-  detection thresholds).
+  Four scenarios compare ground state, direction of travel and final
+  position. Flat walking, climbing a 20° ramp and sliding passively on a
+  55° ramp have a 10 cm tolerance. When the character pushes uphill on
+  the steep ramp, the two solvers handle input differently. The permitted
+  offset also includes the uphill input projected onto the ramp (3.44 m
+  over two seconds). Both characters must slide downhill and finish
+  without walkable ground beneath them.
 
 ## Resolved test issues
 

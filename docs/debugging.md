@@ -21,7 +21,7 @@ There are two layers:
 
 ```cpp
 #include <manivecta/debug_draw.h>
-#include <manivecta/Manivecta.h>
+#include <manivecta/manivecta.h>
 
 struct MyDraw : manivecta::DebugDraw {
     void drawLine(manivecta::Vec3 a, manivecta::Vec3 b, uint32_t color) override {

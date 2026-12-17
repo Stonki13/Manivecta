@@ -3,7 +3,7 @@
 Manivecta installs a standard CMake package named `Manivecta`:
 
 ```powershell
-cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
 cmake --build build --config Release
 cmake --install build --config Release --prefix install
 ```
@@ -12,7 +12,7 @@ A consumer then uses:
 
 ```cmake
 find_package(Manivecta CONFIG REQUIRED)
-target_link_libraries(my_game PRIVATE manivecta::Manivecta)
+target_link_libraries(my_game PRIVATE manivecta::manivecta)
 ```
 
 The CI package-consumer smoke test configures and links this exact path after
@@ -26,7 +26,7 @@ simulation without depending on the source tree's include paths.
 from `include/manivecta/version.h`; it does not download opaque prebuilt binaries.
 
 ```powershell
-conan create . --build=missing -o Manivecta/*:with_cuda=False
+conan create . --build=missing -o manivecta/*:with_cuda=False
 ```
 
 The `with_cuda` option defaults to off, making the generated package portable
@@ -42,20 +42,22 @@ its version from the `vcpkg.json` `version` field, which must be kept in sync
 with `kVersionMajor/Minor/Patch` in `include/manivecta/version.h` (vcpkg cannot read
 the header at manifest-parse time).
 
-Manivecta is currently distributed as an overlay/registry port from this repository;
-it is not claimed to be in the public vcpkg registry. Install it from a checkout:
+Use the source-tree overlay from a clean checkout of the desired version.
+For a reproducible 2.0 build, check out the signed `v2.0.0` tag first.
+Run this command from the repository root in PowerShell.
 
 ```powershell
-vcpkg install Manivecta --overlay-ports=C:\path\to\Manivecta
+vcpkg install manivecta --classic "--overlay-ports=$PWD"
 ```
 
-The portfile pins the signed `v1.0.0` source archive with its SHA-512. Update
-that hash only after creating and verifying the corresponding signed release
-tag. Link it from CMake exactly as with the Conan package:
+The overlay builds local sources and checks the header version against
+the manifest. Local edits affect the build. The port does not download a
+second copy or depend on a public registry entry. Use the vcpkg CMake
+toolchain in your application and link the installed target.
 
 ```cmake
 find_package(Manivecta CONFIG REQUIRED)
-target_link_libraries(my_game PRIVATE manivecta::Manivecta)
+target_link_libraries(my_game PRIVATE manivecta::manivecta)
 ```
 
 Notes:
@@ -65,14 +67,14 @@ Notes:
   `MANIVECTA_BUILDING_SHARED` / `MANIVECTA_USING_SHARED` from the resolved target type,
   so both linkages export and import symbols correctly.
 - The optional CUDA backend is opt-in via the `cuda` feature:
-  `vcpkg install Manivecta[cuda]`. As with Conan, the default is CPU-only so the
+  `vcpkg install "manivecta[cuda]" --classic "--overlay-ports=$PWD"`. As with Conan, the default is CPU-only so the
   package stays portable across Intel and AMD machines without an NVIDIA toolkit.
 
 ## Tagged Releases
 
 The `Release` workflow runs for `v*` tags or manual dispatch. It creates
 CPU-only Windows x64, Linux x64, macOS x64, and macOS arm64 install trees,
-archives each one, produces SHA-256 manifests, and attaches the artifacts to
-the GitHub release. Publishing to Conan Center or the public vcpkg registry
+archives each one and checks the installed library with a separate application.
+Only a tag run publishes the four archives and SHA256SUMS to GitHub. Publishing to Conan Center or the public vcpkg registry
 remains a separate maintainer action after a tagged artifact passes this
 pipeline.

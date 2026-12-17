@@ -361,7 +361,10 @@ std::vector<CharacterSceneDesc> characterScenes() {
     steep.targetVelocity = {0, 0, 3};
     steep.frames = 120;
 
-    return {flat, gentle, steep};
+    CharacterSceneDesc slide = steep;
+    slide.name = "character_passive_slide";
+    slide.targetVelocity = {0, 0, 0};
+    return {flat, gentle, steep, slide};
 }
 
 } // namespace difftest

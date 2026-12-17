@@ -25,15 +25,15 @@ int main() {
     const uint64_t inputFrame = 20;   // the frame the server's late input lands on
     const uint64_t totalFrames = 40;
 
-    // "Server": authoritative simulation. An impulse arrives at inputFrame
-    // that the client, predicting ahead of the network, does not yet know about.
+    // "Server": authoritative simulation. A velocity change at inputFrame
+    // reaches the predicting client five frames later.
     World server(BackendType::Cpu);
     BodyId serverBody = buildScene(server);
 
     // "Client": predicts every frame optimistically, keeping a bounded
     // rollback history so it can rewind and replay once corrected.
     World client(BackendType::Cpu);
-    buildScene(client);
+    const BodyId clientBody = buildScene(client);
     RollbackBuffer history(16);
 
     bool correctedOnce = false;
@@ -51,16 +51,27 @@ int main() {
             CanonicalHash serverHash = computeCanonicalHash(server);
             CanonicalHash clientHash = computeCanonicalHash(client);
             if (serverHash != clientHash) {
-                // Rewind to the last frame both agreed on, adopt the
-                // server's authoritative state there, and re-simulate
-                // forward through the frames the client had predicted.
+                // The input for frame 20 has arrived. Rewind the local
+                // world to frame 19 and replay through the current frame.
+                // Apply the velocity after stepping, just as the server did.
                 const uint64_t rewindFrame = inputFrame - 1;
-                if (!history.contains(rewindFrame)) {
+                if (!history.restore(rewindFrame, client)) {
                     std::fprintf(stderr, "rollback_demo: rewind target evicted, buffer too small\n");
                     return 1;
                 }
-                SerializedScene serverScene = serializeWorld(server, "server correction");
-                deserializeWorld(client, serverScene);
+                for (uint64_t replay = rewindFrame + 1; replay <= frame; ++replay) {
+                    client.step(dt);
+                    if (replay == inputFrame)
+                        client.setLinearVelocity(clientBody, {3.0f, 2.0f, 0.0f});
+                    history.push(replay, client);
+                }
+                if (computeCanonicalHash(client) != serverHash) {
+                    std::fprintf(stderr, "rollback_demo: replay failed to match server at correction\n");
+                    return 1;
+                }
+                std::printf("rollback_demo: restored frame %llu, replayed %llu frames, hashes match\n",
+                            static_cast<unsigned long long>(rewindFrame),
+                            static_cast<unsigned long long>(frame - rewindFrame));
                 correctedOnce = true;
             }
         }
@@ -71,7 +82,7 @@ int main() {
         return 1;
     }
 
-    // After adopting the server's corrected state, both simulations must
+    // After replaying the delayed input, both simulations must
     // read identically from here on (same CPU backend, same inputs).
     for (uint64_t frame = totalFrames + 1; frame <= totalFrames + 10; ++frame) {
         server.step(dt);
@@ -106,8 +117,8 @@ int main() {
     }
 
     DivergenceReport report = findFirstDivergence(predictedRecording, authoritativeRecording);
-    if (!report.diverged) {
-        std::fprintf(stderr, "rollback_demo: expected findFirstDivergence to detect the late input\n");
+    if (!report.diverged || report.frame != inputFrame || report.field != "velocity") {
+        std::fprintf(stderr, "rollback_demo: expected velocity divergence on the input frame\n");
         return 1;
     }
     std::printf("rollback_demo: client corrected after server disagreement at frame %llu\n",

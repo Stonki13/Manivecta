@@ -9,7 +9,7 @@ Manivecta provides a flexible, three-tier collision filtering system that contro
 ## Quick Start
 
 ```cpp
-#include <manivecta/Manivecta.h>
+#include <manivecta/manivecta.h>
 
 manivecta::World world(manivecta::BackendType::Cpu);
 world.setGravity({0, -9.81f, 0});

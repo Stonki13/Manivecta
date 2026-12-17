@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   package:
@@ -19,11 +19,12 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure CPU package
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
+          -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DMANIVECTA_BUILD_EXAMPLES=OFF
+          -DMANIVECTA_BUILD_BENCHMARKS=OFF -DBUILD_TESTING=OFF
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Install
@@ -32,16 +33,16 @@ jobs:
         run: |
           cmake -S tests/package_consumer -B package-consumer -DCMAKE_PREFIX_PATH="${{ github.workspace }}/package/manivecta"
           cmake --build package-consumer --config Release --parallel
-          ctest --test-dir package-consumer -C Release --output-on-failure
+          ctest --test-dir package-consumer -C Release --output-on-failure --no-tests=error
       - name: Archive and hash
         shell: pwsh
         run: |
-          $name = "manivecta-${{ github.ref_name }}-${{ runner.os }}-${{ runner.arch }}"
+          $name = "manivecta-$($env:GITHUB_REF_NAME.Replace('/', '-'))-$env:RUNNER_OS-$env:RUNNER_ARCH"
           Push-Location package
           cmake -E tar cf "../$name.zip" --format=zip manivecta
           Pop-Location
           (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" | Set-Content "$name.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: manivecta-${{ runner.os }}-${{ runner.arch }}
           path: |
@@ -52,17 +53,35 @@ jobs:
   publish:
     name: Publish release assets
     needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
-      - name: Create combined manifest
-        run: cat artifacts/*.sha256 > SHA256SUMS
-      - uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@v7
         with:
-          generate_release_notes: true
-          files: |
-            artifacts/*.zip
-            SHA256SUMS
+          path: source
+          persist-credentials: false
+      - name: Verify all archives and combine checksums
+        working-directory: artifacts
+        run: |
+          test "$(ls -1 *.zip | wc -l)" -eq 4
+          test "$(ls -1 *.sha256 | wc -l)" -eq 4
+          cat *.sha256 | tr -d '\r' > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v heading="## [${GITHUB_REF_NAME#v}]" '
+            /^## \[/ { if (printing) exit; printing = index($0, heading) == 1; next }
+            printing {print}
+          ' source/CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Manivecta ${GITHUB_REF_NAME#v}" --notes-file notes.md \
+            artifacts/*.zip artifacts/SHA256SUMS

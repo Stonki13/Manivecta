@@ -272,9 +272,9 @@ CharacterResult runJoltCharacter(const CharacterSceneDesc& scene) {
     settings.mMaxSlopeAngle = std::acos(scene.slopeLimitCosine);
     settings.mBackFaceMode = JPH::EBackFaceMode::IgnoreBackFaces;
 
-    float startY = scene.capsuleHalfHeight + scene.capsuleRadius + 0.5f;
+    float startY = scene.startHeight();
     JPH::CharacterVirtual character(&settings,
-        JPH::RVec3(0, startY, -5.0f), JPH::Quat::sIdentity(), &physics);
+        JPH::RVec3(0, startY, 0.0f), JPH::Quat::sIdentity(), &physics);
 
     JPH::Vec3 desiredVel = toJolt(scene.targetVelocity);
 
@@ -283,10 +283,15 @@ CharacterResult runJoltCharacter(const CharacterSceneDesc& scene) {
     JPH::BodyFilter bodyFilter;
     JPH::ShapeFilter shapeFilter;
 
+    float verticalVel = 0.0f;
     CharacterResult result;
     for (int i = 0; i < scene.frames; ++i) {
         physics.Update(scene.dt, 1, &tempAllocator, &jobSystem);
 
+        // CharacterVirtual::Update applies gravity to contacted bodies.
+        // Integrate the character's own vertical input as in the CPU runner.
+        verticalVel -= 9.81f * scene.dt;
+        desiredVel.SetY(verticalVel);
         character.SetLinearVelocity(desiredVel);
         character.Update(scene.dt, JPH::Vec3(0, -9.81f, 0),
                          broadPhaseLayerFilter, objectLayerFilter,
@@ -294,6 +299,7 @@ CharacterResult runJoltCharacter(const CharacterSceneDesc& scene) {
 
         result.grounded = character.GetGroundState() ==
                           JPH::CharacterVirtual::EGroundState::OnGround;
+        if (result.grounded) verticalVel = 0.0f;
     }
 
     JPH::RVec3 finalPos = character.GetPosition();
@@ -301,7 +307,7 @@ CharacterResult runJoltCharacter(const CharacterSceneDesc& scene) {
                             float(finalPos.GetZ())};
     result.heightGained = float(finalPos.GetY()) - startY;
     float dx = float(finalPos.GetX());
-    float dz = float(finalPos.GetZ()) + 5.0f;
+    float dz = float(finalPos.GetZ());
     result.horizontalDistance = std::sqrt(dx * dx + dz * dz);
     return result;
 }

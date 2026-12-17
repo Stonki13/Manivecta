@@ -1,6 +1,6 @@
 # Production Readiness
 
-Manivecta 1.x is released only after the repository gates below are green. These
+Manivecta 2.x is released only after the repository gates below are green. These
 gates are intentionally split between portable hosted CI and hardware-backed
 validation; a hosted runner cannot prove that a CUDA kernel executed on a real
 GPU.
@@ -22,14 +22,14 @@ GPU.
 `.github/workflows/cuda.yml` is intentionally dispatched on a self-hosted
 runner labelled `self-hosted`, `windows`, `x64`, and `gpu`. It requires a CUDA
 toolkit and a real NVIDIA device. The workflow records `nvidia-smi`, compiles
-the CUDA backend, and runs `Manivecta.cuda_smoke`, `stress_demo`, and
+the CUDA backend, and runs `manivecta.cuda_smoke`, `stress_demo`, and
 `proto_manifold`. It is manually dispatched and capped at 90 minutes because
 the clean `sm_120` CUDA build is substantially more expensive than CPU builds.
 CUDA 13+ builds use the compiler's `min` fast-compile mode by default; set
 `MANIVECTA_CUDA_FAST_COMPILE=0` to restore every device optimization when an
 offline release build can absorb the longer compilation time.
 
-`Manivecta.cuda_smoke` fails if `BackendType::Cuda` falls back to CPU, if GPU
+`manivecta.cuda_smoke` fails if `BackendType::Cuda` falls back to CPU, if GPU
 substeps were not used, or if a 240-frame CPU/CUDA scene diverges beyond its
 documented tolerance. Dispatch it with `cuda_architectures=120` for an RTX
 50-series runner, or `native` to let a recent CMake select the installed GPU.
@@ -54,4 +54,4 @@ the same hardware workflow.
    Windows, Linux, and macOS install trees and publishes SHA-256 manifests.
 
 The CPU backend is portable across Intel and AMD processors. CUDA acceleration
-remains NVIDIA-only; AMD and Intel GPU deployments use the CPU backend.
+remains NVIDIA-only; the optional Vulkan backend also supports AMD and Intel compute devices.

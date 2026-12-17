@@ -25,7 +25,7 @@ add_executable(MANIVECTA_difftest
     main.cpp
     compare.cpp
     scene_library.cpp
-    MANIVECTA_runner.cpp
+    manivecta_runner.cpp
     jolt_runner.cpp
 )
 target_link_libraries(MANIVECTA_difftest PRIVATE manivecta Jolt)
@@ -35,7 +35,7 @@ add_executable(MANIVECTA_difftest_diag EXCLUDE_FROM_ALL
     diag.cpp
     compare.cpp
     scene_library.cpp
-    MANIVECTA_runner.cpp
+    manivecta_runner.cpp
     jolt_runner.cpp
 )
 target_link_libraries(MANIVECTA_difftest_diag PRIVATE manivecta Jolt)

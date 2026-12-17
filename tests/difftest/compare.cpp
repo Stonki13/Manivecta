@@ -137,10 +137,22 @@ CharacterDiffResult compareCharacter(const CharacterSceneDesc& scene,
     float dy = a.finalPosition.y - b.finalPosition.y;
     float dz = a.finalPosition.z - b.finalPosition.z;
     result.positionDelta = std::sqrt(dx * dx + dy * dy + dz * dz);
-    // Pass if both agree on grounded/climb behavior and positions are
-    // within a generous behavioral tolerance (different solver approaches
-    // produce different slide distances on steep slopes).
-    result.passed = result.agreeOnClimb && result.positionDelta < 20.0f;
+    const float cosine = std::cos(scene.slopeAngleDeg * 3.14159265f / 180.0f);
+    const bool walkable = cosine >= scene.slopeLimitCosine;
+    const bool uphill = walkable && scene.slopeAngleDeg > 0.0f;
+    // On unwalkable slopes Jolt rejects uphill input, while the query
+    // controller projects it onto the tangent. Bound that difference by the
+    // requested travel along the ramp. Passive sliding still gets 10 cm.
+    const float tolerance = 0.10f + (walkable ? 0.0f :
+        std::abs(scene.targetVelocity.z) * scene.dt * scene.frames * cosine);
+    const auto valid = [&](const CharacterResult& r) {
+        if (r.grounded != walkable || !std::isfinite(r.heightGained)) return false;
+        if (!walkable) return r.heightGained < -0.1f && r.finalPosition.z < -0.1f;
+        if (r.finalPosition.z < 1.0f) return false;
+        return uphill ? r.heightGained > 0.1f : std::abs(r.heightGained) < 0.1f;
+    };
+    result.passed = valid(a) && valid(b) && result.agreeOnClimb &&
+                    result.positionDelta <= tolerance;
     return result;
 }
 

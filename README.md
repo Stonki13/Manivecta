@@ -1,5 +1,7 @@
 # Manivecta
 
+[![CI](https://github.com/Stonki13/Manivecta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Stonki13/Manivecta/actions/workflows/ci.yml) · [Releases](https://github.com/Stonki13/Manivecta/releases) · [Installation](docs/packaging.md) · [Migration from Velox](CHANGELOG.md)
+
 **C++17 3D rigid-body physics: CCD, persistent contact manifolds, bitwise-deterministic CPU replay, a rollback-netcode toolkit, XPBD soft bodies, and GPU compute on NVIDIA (CUDA) or any vendor (Vulkan).**
 
 Manivecta 2.0 is an MIT-licensed physics library for games and realtime
@@ -12,10 +14,25 @@ and a renderer-independent debug-line interface.
 Behaviour is validated against [Jolt Physics](https://github.com/jrouwe/JoltPhysics)
 by an optional differential suite: 11 rigid-body scenes (difficult stacks,
 joints and motors, mesh terrain, high-speed and grazing CCD, gyroscopic motion,
-sleep/wake) plus 3 character-controller scenes (flat walk, gentle slope, steep
-slope). It compares behavioural invariants and statistical tolerances rather
+sleep/wake) plus 4 character-controller scenes (flat walk, gentle climb, steep
+slope with uphill input, passive slide). It compares behavioural invariants and statistical tolerances rather
 than exact trajectories, because two independent engines should agree on
 physics, not on floating-point noise.
+
+## Try a CPU simulation
+
+With CMake 3.20+ and a C++17 compiler, run these commands from the repository root.
+
+```sh
+cmake -S . -B build-cpu-demo -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DMANIVECTA_BUILD_EXAMPLES=ON
+cmake --build build-cpu-demo --config Release --target hello_manivecta rollback_demo
+ctest --test-dir build-cpu-demo -C Release -V -R '^manivecta[.](hello|rollback_demo)$' --no-tests=error
+```
+
+The sphere settles at about `y=0.500`. The second example detects a late
+input at frame 25, restores frame 19 and replays frames 20–25. The client
+and server must produce the same state hash after the correction.
+See the [source](examples/rollback_demo.cpp) and [installation guide](docs/packaging.md).
 
 ## Capabilities
 
@@ -77,8 +94,7 @@ Two GPU backends are available, with deliberately different scope.
 | On CPU | — | broad phase, narrow phase, joints |
 | Selected by `Auto` | yes | no — opt in with `BackendType::Vulkan` |
 
-Neither is part of the strict determinism guarantee. Both are opt-in at build
-time and degrade to the CPU backend when unavailable.
+Neither is part of the strict determinism guarantee. CMake probes for both by default. The CPU-only build below disables both probes.
 
 ### CUDA
 
@@ -273,7 +289,7 @@ treat non-convex meshes.
 ## Build
 
 ```bash
-cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF
+cmake -S . -B build -DMANIVECTA_ENABLE_CUDA=OFF -DMANIVECTA_ENABLE_VULKAN=OFF
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
@@ -286,9 +302,8 @@ CCD example; on a single-config generator, run `./build/examples/bullet_demo`.
 
 `ctest` runs 58 suites — unit tests, randomized fuzzing, long-duration soak,
 cross-platform determinism traces, and headless smoke tests for every example.
-The 2.0.0 release was verified green on all 58 (Windows, MSVC 19.44, CPU +
-Vulkan). Add `-DMANIVECTA_BUILD_DIFFTEST=ON` to fetch Jolt Physics and build the
-optional 14-scene differential suite; it is off by default so the normal build
+CUDA builds add a hardware smoke test. Add `-DMANIVECTA_BUILD_DIFFTEST=ON` to fetch Jolt Physics and build the
+optional 15-scene differential suite; it is off by default so the normal build
 has no network dependency.
 
 ## Documentation

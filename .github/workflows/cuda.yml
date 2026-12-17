@@ -8,6 +8,9 @@ on:
         required: false
         default: native
 
+permissions:
+  contents: read
+
 jobs:
   cuda:
     name: CUDA / self-hosted GPU
@@ -16,21 +19,25 @@ jobs:
     # on a clean Windows runner. Keep this dedicated manual validation bounded.
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Record CUDA environment
         run: |
           nvidia-smi
           nvcc --version
       - name: Configure CUDA build
+        env:
+          CUDA_ARCHS: ${{ inputs.cuda_architectures }}
         run: >
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           -DMANIVECTA_ENABLE_CUDA=ON
-          -DMANIVECTA_CUDA_ARCHITECTURES=${{ inputs.cuda_architectures }}
+          "-DMANIVECTA_CUDA_ARCHITECTURES=$env:CUDA_ARCHS"
           -DMANIVECTA_BUILD_SANDBOX=OFF -DMANIVECTA_BUILD_DIFFTEST=OFF
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Require CUDA execution and CPU/CUDA parity
         run: |
-          ctest --test-dir build -C Release -R "^manivecta.cuda_smoke$" --output-on-failure
+          ctest --test-dir build -C Release -R "^manivecta.cuda_smoke$" --output-on-failure --no-tests=error
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           build\examples\Release\stress_demo.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           build\examples\Release\proto_manifold.exe

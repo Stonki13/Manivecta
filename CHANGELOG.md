@@ -4,12 +4,28 @@ All notable changes to Manivecta are documented here. The project follows
 [Semantic Versioning](https://semver.org/). As of 1.0.0, the public API is
 frozen for backward compatibility. Breaking changes require a major version bump.
 
-## [2.0.0]
+## [2.0.0] - 2026-12-17
+
+Manivecta 2.0 ships a C++17 library with deterministic CPU replay, rollback
+tools and optional CUDA and Vulkan backends. The four binary packages are
+CPU-only. Extract an archive and point `CMAKE_PREFIX_PATH` at its
+`manivecta` directory. Build from source for GPU support.
+
+[Quick start](https://github.com/Stonki13/Manivecta/tree/v2.0.0#try-a-cpu-simulation) · [Installation](https://github.com/Stonki13/Manivecta/blob/v2.0.0/docs/packaging.md)
+
+### Packaging and validation
+
+- Corrected case-sensitive Linux builds, package discovery and public examples.
+- Fixed Conan source builds and switched the vcpkg overlay to the checked-out sources.
+- The rollback example now restores a local checkpoint, replays a delayed input
+  and checks that the resulting client and server hashes agree.
+- The Jolt comparison now checks grounding and slope behaviour in four
+  character scenes alongside eleven rigid-body scenes.
 
 ### Changed — project renamed from Velox to Manivecta (BREAKING)
 
 The project is now **Manivecta**. This is a source-breaking change for every
-existing consumer; nothing else in this release removes or alters behaviour.
+existing consumer. Review the changes to physics defaults below before upgrading.
 
 Migration — mechanical, and a case-sensitive find/replace covers almost all of it:
 
@@ -62,8 +78,6 @@ so they can be corrected and re-enabled later.
 250 tracked files had acquired a UTF-8 BOM. GLSL forbids any token before
 `#version`, so `glslc` rejected the compute shaders and the build failed; BOMs
 in `.github/workflows/*.yml` can also break YAML parsing. All stripped.
-
-## [Unreleased]
 
 ### Added — Vehicle physics realism (research-backed)
 

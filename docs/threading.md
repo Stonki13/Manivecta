@@ -62,7 +62,7 @@ require external synchronization.
 
 Manivecta ships a small, header-only concurrency toolkit for code that shares data
 with a `World` or runs its own workers. It depends only on the C++17 standard
-library and is included by the `<manivecta/Manivecta.h>` umbrella header.
+library and is included by the `<manivecta/manivecta.h>` umbrella header.
 
 ### Thread-safe wrapper types
 

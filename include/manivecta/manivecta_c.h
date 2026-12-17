@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 /**
- * @file MANIVECTA_c.h
+ * @file manivecta_c.h
  * @brief C language binding for the Manivecta physics engine.
  *
  * This header exposes a flat, opaque-handle API for embedding Manivecta in C
