@@ -28,8 +28,19 @@ function(MANIVECTA_configure_floating_point target strict)
         # std::isfinite to a constant and silently deletes every NaN/Inf
         # validation path. Keep this free of -march/-mtune so one CPU build
         # runs on both Intel and AMD hosts.
+        # GCC on FMA-capable targets can fuse different operations after
+        # inlining, changing GJK support decisions and replay after restore.
+        # Apply the same rule to the in-tree users of inline physics code.
+        # Keep explicit SIMD kernels enabled in this throughput build.
         target_compile_options(${target} PRIVATE
-            $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -fno-math-errno -ffp-contract=fast>)
+            $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -fno-math-errno>)
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(${target} PUBLIC
+                $<BUILD_INTERFACE:$<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=off>>)
+        else()
+            target_compile_options(${target} PRIVATE
+                $<$<COMPILE_LANGUAGE:CXX>:-ffp-contract=fast>)
+        endif()
     else()
         message(STATUS "manivecta: no compiler-specific floating-point flags for ${CMAKE_CXX_COMPILER_ID}")
     endif()

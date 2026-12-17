@@ -89,6 +89,11 @@ struct Writer {
         canonical.fixedRotation = value.fixedRotation;
         canonical.asleep = value.asleep;
         canonical.sleepTimer = value.sleepTimer;
+        canonical.stressScore = value.stressScore;
+        canonical.lodLevel = value.lodLevel;
+        canonical.lodHysteresis = value.lodHysteresis;
+        canonical.rateLevel = value.rateLevel;
+        canonical.dtAccumulator = value.dtAccumulator;
         canonical.shape = value.shape;
         canonical.radius = value.radius;
         canonical.halfExtents = value.halfExtents;
@@ -129,6 +134,8 @@ struct Writer {
         canonical.rollingImpulse1 = value.rollingImpulse1;
         canonical.rollingImpulse2 = value.rollingImpulse2;
         canonical.spinningImpulse = value.spinningImpulse;
+        canonical.age = value.age;
+        canonical.predicted = value.predicted;
         writeRaw(canonical);
     }
 

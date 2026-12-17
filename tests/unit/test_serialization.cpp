@@ -40,15 +40,28 @@ TEST_CASE("serialization round-trip preserves body state") {
     for (int i = 0; i < 10; ++i)
         world.step(1.0f / 60.0f);
 
-    Vec3 posBefore = world.body(id).position;
-    Vec3 velBefore = world.body(id).velocity;
+    Body& state = world.body(id);
+    state.lodLevel = 2;
+    state.lodHysteresis = 7;
+    state.stressScore = 0.125f;
+    state.rateLevel = 1;
+    state.dtAccumulator = 0.005f;
+    const Body before = state;
 
     SerializedScene scene = serializeWorld(world);
 
     World restored(BackendType::Cpu);
     deserializeWorld(restored, scene);
 
-    CHECK(restored.bodyCount() == world.bodyCount());
+    REQUIRE(restored.bodyCount() == world.bodyCount());
+    const Body after = restored.bodyState(id);
+    CHECK(lengthSq(after.position - before.position) == 0.0f);
+    CHECK(lengthSq(after.velocity - before.velocity) == 0.0f);
+    CHECK(after.lodLevel == before.lodLevel);
+    CHECK(after.lodHysteresis == before.lodHysteresis);
+    CHECK(after.stressScore == before.stressScore);
+    CHECK(after.rateLevel == before.rateLevel);
+    CHECK(after.dtAccumulator == before.dtAccumulator);
 }
 
 TEST_CASE("pack/unpack round-trip") {
